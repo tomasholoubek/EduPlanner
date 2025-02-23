@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: EduPlanner
+
+springdoc:
+  api-docs:
+    path: /docs
+
