@@ -1,5 +1,7 @@
 package com.example.eduplannerbe.enums;
 
-public class UserRole {
-
+public enum UserRole {
+  ADMIN,
+  HEADMASTER,
+  TEACHER
 }

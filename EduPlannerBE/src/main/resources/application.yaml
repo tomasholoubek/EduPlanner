@@ -2,6 +2,15 @@ spring:
   application:
     name: EduPlannerBE
 
+  data:
+    mongodb:
+      authentication-database: admin
+      username: rootuser
+      password: rootpass
+      database: eduplanner
+      port: 27017
+      host: localhost
+
 springdoc:
   api-docs:
     path: /api-docs
