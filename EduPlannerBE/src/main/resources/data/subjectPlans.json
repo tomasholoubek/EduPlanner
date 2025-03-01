@@ -1,84 +1,141 @@
 [
   {
-    "schoolYear": 2024,
-    "subject": {
-      "name": "Matematika"
-    },
-    "grade": "FIRST",
-    "versions": [
+    "_id": "subjectPlanVersion1",
+    "label": "Rozpracovaný plán",
+    "status": "ACTIVE",
+    "isApproved": true,
+    "monthlyPlans": [
       {
-        "label": "Verze 1",
-        "status": "DRAFT",
-        "isApproved": false,
-        "monthlyPlans": [
+        "month": "SEPTEMBER",
+        "topics": [
           {
-            "month": "JANUARY",
-            "description": "Plán pro leden",
-            "outcome": "Vysvětlení témat v lednu",
-            "topics": [
-              {
-                "title": "Téma 1",
-                "estimatedLessons": 2
-              },
-              {
-                "title": "Téma 2",
-                "estimatedLessons": 1
-              }
-            ]
-          },
-          {
-            "month": "FEBRUARY",
-            "description": "Plán pro únor",
-            "outcome": "Vysvětlení témat v únoru",
-            "topics": [
-              {
-                "title": "Téma 3",
-                "estimatedLessons": 3
-              },
-              {
-                "title": "Téma 4",
-                "estimatedLessons": 2
-              }
-            ]
+            "title": "Sekvence a posloupnosti",
+            "estimatedLessons": 14
           }
         ],
-        "createdBy": {
-          "_id": "testUser3",
-          "username": "teacher"
-        },
-        "createdAt": {
-          "$date": "2025-03-01T12:00:00Z"
-        }
+        "description": "Teorie sekvencí a posloupností",
+        "outcome": "Žáci by měli pochopit aritmetické a geometrické posloupnosti."
       },
       {
-        "label": "Verze 2",
-        "status": "FINAL",
-        "isApproved": false,
-        "monthlyPlans": [
+        "month": "OCTOBER",
+        "topics": [
           {
-            "month": "JANUARY",
-            "description": "Plán pro leden (upravený)",
-            "outcome": "Nová témata v lednu",
-            "topics": [
-              {
-                "title": "Téma 1",
-                "estimatedLessons": 2
-              },
-              {
-                "title": "Téma 2",
-                "estimatedLessons": 1
-              }
-            ]
+            "title": "Funkce",
+            "estimatedLessons": 12
           }
         ],
-        "createdBy": {
-          "_id": "testUser3",
-          "username": "teacher"
-        },
-        "createdAt": {
-          "$date": "2025-03-02T12:00:00Z"
-        }
+        "description": "Funkce a jejich vlastnosti",
+        "outcome": "Žáci by měli umět pracovat s různými typy funkcí."
+      },
+      {
+        "month": "NOVEMBER",
+        "topics": [
+          {
+            "title": "Vektory",
+            "estimatedLessons": 10
+          }
+        ],
+        "description": "Úvod do vektorů",
+        "outcome": "Žáci by měli chápat operace s vektory a jejich geometrické interpretace."
+      },
+      {
+        "month": "DECEMBER",
+        "topics": [
+          {
+            "title": "Matematické důkazy",
+            "estimatedLessons": 18
+          }
+        ],
+        "description": "Úvod do matematických důkazů",
+        "outcome": "Žáci by měli být schopni psát a chápat základní matematické důkazy."
+      },
+      {
+        "month": "JANUARY",
+        "topics": [
+          {
+            "title": "Algebra",
+            "estimatedLessons": 10
+          },
+          {
+            "title": "Geometrie",
+            "estimatedLessons": 8
+          }
+        ],
+        "description": "Plán pro první měsíc",
+        "outcome": "Žáci by měli pochopit základní algebru a geometrii."
+      },
+      {
+        "month": "FEBRUARY",
+        "topics": [
+          {
+            "title": "Trigonometrie",
+            "estimatedLessons": 12
+          }
+        ],
+        "description": "Základy trigonometrie",
+        "outcome": "Žáci by měli pochopit základní trigonometrické funkce."
+      },
+      {
+        "month": "MARCH",
+        "topics": [
+          {
+            "title": "Kalkulus",
+            "estimatedLessons": 15
+          }
+        ],
+        "description": "Úvod do kalkulu",
+        "outcome": "Žáci by měli chápat limity a derivace."
+      },
+      {
+        "month": "APRIL",
+        "topics": [
+          {
+            "title": "Statistika",
+            "estimatedLessons": 10
+          }
+        ],
+        "description": "Úvod do statistiky",
+        "outcome": "Žáci by měli být schopni analyzovat data pomocí základních statistických metod."
+      },
+      {
+        "month": "MAY",
+        "topics": [
+          {
+            "title": "Pravděpodobnost",
+            "estimatedLessons": 12
+          }
+        ],
+        "description": "Teorie pravděpodobnosti",
+        "outcome": "Žáci by měli chápat základní pojmy pravděpodobnosti."
+      },
+      {
+        "month": "JUNE",
+        "topics": [
+          {
+            "title": "Lineární algebra",
+            "estimatedLessons": 14
+          }
+        ],
+        "description": "Úvod do matic a vektorových prostorů",
+        "outcome": "Žáci by měli být obeznámeni s lineárními transformacemi a vektorovými prostory."
+      },
+      {
+        "month": "JULY",
+        "topics": [
+          {
+            "title": "Matematická indukce",
+            "estimatedLessons": 8
+          }
+        ],
+        "description": "Úvod do matematické indukce",
+        "outcome": "Žáci by měli chápat pojem indukce a aplikovat jej při důkazech."
       }
-    ]
+    ],
+    "createdBy": {
+      "_id": "testUser3"
+    },
+    "createdAt": {
+      "$date": "2025-01-01T12:00:00Z"
+    }
   }
 ]

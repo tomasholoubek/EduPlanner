@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.entity;
 
-import com.example.eduplannerbe.enums.Month;
+import com.example.eduplannerbe.enums.SchoolMonth;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,7 +17,7 @@ import lombok.ToString;
 @EqualsAndHashCode
 public class MonthlyPlan {
 
-  private Month month;
+  private SchoolMonth month;
 
   private List<Topic> topics;
 
