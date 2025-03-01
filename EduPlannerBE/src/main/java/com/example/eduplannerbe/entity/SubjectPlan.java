@@ -8,6 +8,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
@@ -16,15 +17,17 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @AllArgsConstructor
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
-@Document
+@Document(collection = "subject_plan")
 public class SubjectPlan extends AbstractEntity {
 
   private Integer schoolYear;
 
+  @DBRef
   private Subject subject;
 
   private Grade grade;
 
+  @DBRef
   private List<SubjectPlanVersion> versions;
 
 }

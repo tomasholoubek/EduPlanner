@@ -3,19 +3,19 @@ package com.example.eduplannerbe.entity;
 import com.example.eduplannerbe.enums.Month;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 @Data
-@SuperBuilder(toBuilder = true)
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
-public class MonthlyPlan extends AbstractEntity {
+@ToString
+@EqualsAndHashCode
+public class MonthlyPlan {
 
   private Month month;
 

@@ -1,21 +1,21 @@
 package com.example.eduplannerbe.entity;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 @Data
-@SuperBuilder(toBuilder = true)
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
-public class Topic extends AbstractEntity {
+@ToString
+@EqualsAndHashCode
+public class Topic {
 
   private String title;
-  
+
   private Integer estimatedLessons;
 }

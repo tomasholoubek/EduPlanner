@@ -1,0 +1,1 @@
+eduplanner.user.insertMany(users.json);

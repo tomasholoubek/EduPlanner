@@ -1,0 +1,84 @@
+[
+  {
+    "schoolYear": 2024,
+    "subject": {
+      "name": "Matematika"
+    },
+    "grade": "FIRST",
+    "versions": [
+      {
+        "label": "Verze 1",
+        "status": "DRAFT",
+        "isApproved": false,
+        "monthlyPlans": [
+          {
+            "month": "JANUARY",
+            "description": "Plán pro leden",
+            "outcome": "Vysvětlení témat v lednu",
+            "topics": [
+              {
+                "title": "Téma 1",
+                "estimatedLessons": 2
+              },
+              {
+                "title": "Téma 2",
+                "estimatedLessons": 1
+              }
+            ]
+          },
+          {
+            "month": "FEBRUARY",
+            "description": "Plán pro únor",
+            "outcome": "Vysvětlení témat v únoru",
+            "topics": [
+              {
+                "title": "Téma 3",
+                "estimatedLessons": 3
+              },
+              {
+                "title": "Téma 4",
+                "estimatedLessons": 2
+              }
+            ]
+          }
+        ],
+        "createdBy": {
+          "_id": "testUser3",
+          "username": "teacher"
+        },
+        "createdAt": {
+          "$date": "2025-03-01T12:00:00Z"
+        }
+      },
+      {
+        "label": "Verze 2",
+        "status": "FINAL",
+        "isApproved": false,
+        "monthlyPlans": [
+          {
+            "month": "JANUARY",
+            "description": "Plán pro leden (upravený)",
+            "outcome": "Nová témata v lednu",
+            "topics": [
+              {
+                "title": "Téma 1",
+                "estimatedLessons": 2
+              },
+              {
+                "title": "Téma 2",
+                "estimatedLessons": 1
+              }
+            ]
+          }
+        ],
+        "createdBy": {
+          "_id": "testUser3",
+          "username": "teacher"
+        },
+        "createdAt": {
+          "$date": "2025-03-02T12:00:00Z"
+        }
+      }
+    ]
+  }
+]

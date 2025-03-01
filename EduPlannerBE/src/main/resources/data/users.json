@@ -1,0 +1,29 @@
+[
+  {
+    "_id": "testUser1",
+    "username": "admin",
+    "password": "password",
+    "email": "admin@example.com",
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "_id": "testUser2",
+    "username": "headmaster",
+    "password": "password",
+    "email": "headmaster@example.com",
+    "roles": [
+      "HEADMASTER"
+    ]
+  },
+  {
+    "_id": "testUser3",
+    "username": "teacher",
+    "password": "password",
+    "email": "teacher@example.com",
+    "roles": [
+      "TEACHER"
+    ]
+  }
+]

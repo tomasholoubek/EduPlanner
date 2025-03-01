@@ -9,6 +9,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
 @SuperBuilder(toBuilder = true)
@@ -16,6 +18,7 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
+@Document(collection = "subject_plan_version")
 public class SubjectPlanVersion extends AbstractEntity {
 
   private String label;
@@ -26,6 +29,7 @@ public class SubjectPlanVersion extends AbstractEntity {
 
   private List<MonthlyPlan> monthlyPlans;
 
+  @DBRef
   private User createdBy;
 
   private LocalDateTime createdAt;

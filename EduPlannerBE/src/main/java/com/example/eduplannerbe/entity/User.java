@@ -20,7 +20,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 @AllArgsConstructor
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
-@Document
+@Document(collection = "user")
 public class User extends AbstractEntity implements UserDetails {
 
   private String username;
