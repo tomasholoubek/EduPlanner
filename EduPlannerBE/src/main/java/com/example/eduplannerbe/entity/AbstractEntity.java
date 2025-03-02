@@ -1,8 +1,17 @@
 package com.example.eduplannerbe.entity;
 
-import org.bson.types.ObjectId;
-import org.springframework.data.mongodb.core.mapping.MongoId;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.springframework.data.annotation.Id;
 
+@Data
+@SuperBuilder(toBuilder = true)
+@NoArgsConstructor
+@AllArgsConstructor
 public class AbstractEntity {
-  private @MongoId ObjectId id;
+
+  @Id
+  private String id;
 }

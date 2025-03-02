@@ -1,27 +1,18 @@
-# Use root/example as user/password credentials
-version: '3.1'
-
 services:
-
-  mongo:
-    image: mongo:latest
-    restart: always
+  mongodb:
+    image: mongo
+    container_name: mongodb
     ports:
-      - 27017:27017
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password
-      MONGO_INITDB_DATABASE: eduplanner
+      - "27017:27017"
     volumes:
-      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
-
-  mongo-express:
-    image: mongo-express
-    restart: always
-    ports:
-      - 8081:8081
+      - data:/data
+      - ./src/main/resources/data/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
     environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
-      ME_CONFIG_MONGODB_ADMINPASSWORD: password
-      ME_CONFIG_MONGODB_URL: mongodb://root:admin@mongo:27017/
-      ME_CONFIG_BASICAUTH: "false"
+      - MONGO_INITDB_ROOT_USERNAME=rootuser
+      - MONGO_INITDB_ROOT_PASSWORD=rootpass
+volumes:
+  data: { }
+
+networks:
+  default:
+    name: mongodb_network

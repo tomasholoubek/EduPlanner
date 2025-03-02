@@ -1,0 +1,146 @@
+[
+  {
+    "_id": "subjectPlan1",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject1"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  },
+  {
+    "_id": "subjectPlan2",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject2"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  },
+  {
+    "_id": "subjectPlan3",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject3"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  },
+  {
+    "_id": "subjectPlan4",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject4"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  },
+  {
+    "_id": "subjectPlan5",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject5"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  },
+  {
+    "_id": "subjectPlan6",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject6"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  },
+  {
+    "_id": "subjectPlan7",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject7"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  },
+  {
+    "_id": "subjectPlan8",
+    "schoolYear": 2025,
+    "subject": {
+      "$id": "subject8"
+    },
+    "grade": "SECOND",
+    "versions": [
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion1"
+      },
+      {
+        "$ref": "subject_plan_version",
+        "$id": "subjectPlanVersion2"
+      }
+    ]
+  }
+]

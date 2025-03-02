@@ -1,0 +1,34 @@
+[
+  {
+    "_id": "subject1",
+    "name": "Matematika"
+  },
+  {
+    "_id": "subject2",
+    "name": "Český jazyk"
+  },
+  {
+    "_id": "subject3",
+    "name": "Anglický jazyk"
+  },
+  {
+    "_id": "subject4",
+    "name": "Biologie"
+  },
+  {
+    "_id": "subject5",
+    "name": "Zeměpis"
+  },
+  {
+    "_id": "subject6",
+    "name": "Chemie"
+  },
+  {
+    "_id": "subject7",
+    "name": "Tělocvik"
+  },
+  {
+    "_id": "subject8",
+    "name": "Informatika"
+  }
+]
