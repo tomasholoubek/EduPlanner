@@ -1,6 +1,5 @@
-package com.example.eduplannerbe.configuration;
+package com.example.eduplannerbe.exception;
 
-import com.example.eduplannerbe.exception.EduPlannerException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Date;
 import java.util.HashMap;
