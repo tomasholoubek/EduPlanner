@@ -24,6 +24,7 @@ public class SubjectMapper {
       return null;
     }
     return Subject.builder()
+        .id(subjectDto.getId())
         .name(subjectDto.getName())
         .build();
   }
@@ -40,6 +41,7 @@ public class SubjectMapper {
       return null;
     }
     return SubjectDto.builder()
+        .id(subject.getId())
         .name(subject.getName())
         .build();
   }

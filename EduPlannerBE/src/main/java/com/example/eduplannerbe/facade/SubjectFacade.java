@@ -4,6 +4,7 @@ import com.example.eduplannerbe.dto.SubjectDto;
 import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.mapper.SubjectMapper;
 import com.example.eduplannerbe.service.SubjectService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -23,5 +24,15 @@ public class SubjectFacade {
     Subject entity = mapper.mapToEntity(subjectDto);
     entity.setId(id);
     return mapper.mapToDto(subjectService.updateSubject(entity));
+  }
+
+  public List<SubjectDto> getAllSubjects() {
+    return subjectService.getAllSubjects().stream()
+        .map(mapper::mapToDto)
+        .toList();
+  }
+
+  public SubjectDto getSubjectById(String id) {
+    return mapper.mapToDto(subjectService.getSubjectById(id));
   }
 }

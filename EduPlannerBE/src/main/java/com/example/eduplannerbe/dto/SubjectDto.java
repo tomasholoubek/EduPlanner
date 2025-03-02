@@ -7,5 +7,7 @@ import lombok.Data;
 @Builder
 public class SubjectDto {
 
+  private String id;
+  
   private String name;
 }
