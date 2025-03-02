@@ -33,4 +33,7 @@ public class SubjectPlanVersion extends AbstractEntity {
   private User createdBy;
 
   private LocalDateTime createdAt;
+
+  @DBRef
+  private SubjectPlan subjectPlan;
 }
