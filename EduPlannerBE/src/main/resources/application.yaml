@@ -1,6 +1,9 @@
 spring:
   application:
     name: EduPlannerBE
+  mvc:
+    servlet:
+      path: /api #sets api prefix to endpoints
 
   data:
     mongodb:
@@ -11,6 +14,3 @@ spring:
       port: 27017
       host: localhost
 
-springdoc:
-  api-docs:
-    path: /api-docs
