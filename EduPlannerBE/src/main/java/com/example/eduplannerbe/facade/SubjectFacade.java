@@ -12,27 +12,28 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class SubjectFacade {
 
-  private final SubjectService subjectService;
+  private final SubjectService service;
   private final SubjectMapper mapper;
 
   public SubjectDto createSubject(SubjectDto subjectDto) {
     Subject entity = mapper.mapToEntity(subjectDto);
-    return mapper.mapToDto(subjectService.createSubject(entity));
+    entity.setId(null);
+    return mapper.mapToDto(service.createSubject(entity));
   }
 
   public SubjectDto updateSubject(String id, SubjectDto subjectDto) {
     Subject entity = mapper.mapToEntity(subjectDto);
     entity.setId(id);
-    return mapper.mapToDto(subjectService.updateSubject(entity));
+    return mapper.mapToDto(service.updateSubject(entity));
   }
 
   public List<SubjectDto> getAllSubjects() {
-    return subjectService.getAllSubjects().stream()
+    return service.getAllSubjects().stream()
         .map(mapper::mapToDto)
         .toList();
   }
 
   public SubjectDto getSubjectById(String id) {
-    return mapper.mapToDto(subjectService.getSubjectById(id));
+    return mapper.mapToDto(service.getSubjectById(id));
   }
 }

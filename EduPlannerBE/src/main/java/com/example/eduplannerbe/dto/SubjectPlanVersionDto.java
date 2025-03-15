@@ -1,0 +1,24 @@
+package com.example.eduplannerbe.dto;
+
+import com.example.eduplannerbe.entity.MonthlyPlan;
+import com.example.eduplannerbe.enums.Status;
+import java.util.List;
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class SubjectPlanVersionDto {
+
+  private String id;
+
+  private String label;
+
+  private Status status;
+
+  private Boolean approved;
+
+  private List<MonthlyPlan> monthlyPlans;
+
+  private SubjectPlanDto subjectPlan;
+}
