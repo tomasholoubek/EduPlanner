@@ -22,6 +22,7 @@ public class EduPlannerLogger {
   public void controllerMethods() {
   }
 
+  //TODO: fix error logging, it logs null cause
   @AfterThrowing(pointcut = "controllerMethods()", throwing = "error")
   public void logControllerError(JoinPoint joinPoint, Throwable error) {
     String className = joinPoint.getTarget().getClass().getSimpleName();
