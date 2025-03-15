@@ -1,5 +1,6 @@
 package com.example.eduplannerbe.facade;
 
+import com.example.eduplannerbe.dto.SubjectPlanVersionCreateDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.mapper.SubjectPlanVersionMapper;
@@ -16,8 +17,8 @@ public class SubjectPlanVersionFacade {
   private final SubjectPlanVersionMapper mapper;
 
   public SubjectPlanVersionDto createSubjectPlanVersion(
-      SubjectPlanVersionDto subjectPlanVersionDto) {
-    SubjectPlanVersion entity = mapper.mapToEntity(subjectPlanVersionDto);
+      SubjectPlanVersionCreateDto subjectPlanVersionCreateDto) {
+    SubjectPlanVersion entity = mapper.mapToEntity(subjectPlanVersionCreateDto);
     entity.setId(null);
     return mapper.mapToDto(service.createSubjectPlanVersion(entity));
   }

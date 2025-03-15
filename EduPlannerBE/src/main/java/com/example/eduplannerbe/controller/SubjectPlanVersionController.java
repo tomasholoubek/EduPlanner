@@ -1,5 +1,6 @@
 package com.example.eduplannerbe.controller;
 
+import com.example.eduplannerbe.dto.SubjectPlanVersionCreateDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
 import com.example.eduplannerbe.facade.SubjectPlanVersionFacade;
 import jakarta.validation.Valid;
@@ -24,8 +25,8 @@ public class SubjectPlanVersionController {
 
   @PostMapping
   public ResponseEntity<SubjectPlanVersionDto> createSubjectPlanVersion(
-      @Valid @RequestBody SubjectPlanVersionDto subjectPlanVersionDto) {
-    return new ResponseEntity<>(facade.createSubjectPlanVersion(subjectPlanVersionDto),
+      @Valid @RequestBody SubjectPlanVersionCreateDto subjectPlanVersionCreateDto) {
+    return new ResponseEntity<>(facade.createSubjectPlanVersion(subjectPlanVersionCreateDto),
         HttpStatus.CREATED);
   }
 

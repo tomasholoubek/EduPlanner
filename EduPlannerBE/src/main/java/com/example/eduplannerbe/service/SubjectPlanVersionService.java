@@ -1,5 +1,6 @@
 package com.example.eduplannerbe.service;
 
+import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
@@ -14,8 +15,12 @@ import org.springframework.stereotype.Service;
 public class SubjectPlanVersionService {
 
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
+  private final SubjectPlanService subjectPlanService;
 
   public SubjectPlanVersion createSubjectPlanVersion(SubjectPlanVersion subjectPlanVersion) {
+    SubjectPlan subjectPlan = subjectPlanService.getSubjectPlanById(
+        subjectPlanVersion.getSubjectPlan().getId());
+    subjectPlanVersion.setSubjectPlan(subjectPlan);
     return subjectPlanVersionRepository.save(subjectPlanVersion);
   }
 
@@ -30,8 +35,6 @@ public class SubjectPlanVersionService {
   }
 
   public void deleteSubjectPlanVersion(String id) {
-    subjectPlanVersionRepository.findById(id).orElseThrow(() ->
-        new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
-            "Subject plan version with id " + id + " not found"));
+    subjectPlanVersionRepository.deleteById(id);
   }
 }
