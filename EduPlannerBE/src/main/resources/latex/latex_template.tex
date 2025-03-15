@@ -1,0 +1,53 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper, left=1cm, right=1cm, top=2cm, bottom=2cm, landscape]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[czech]{babel}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{enumitem} % Balíček pro seznamy
+\usepackage{array}    % Pro úpravy tabulek
+
+% Nastavení pro seznamy
+\setlist[itemize,1]{left=0pt, topsep=0pt, itemsep=0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+% Proměnné
+\newcommand{\predmet}{<<PREDMET>>}
+\newcommand{\rocnik}{<<ROCNIK>>}
+\newcommand{\autor}{<<AUTOR>>}
+\newcommand{\rok}{<<ROK>>}
+
+% Záhlaví a zápatí
+\fancyhf{}
+\lhead{\textbf{Předmět: \predmet}}
+\chead{\textbf{Ročník: \rocnik}}
+\rhead{\textbf{\autor}}
+
+% Definice příkazu pro řádek tabulky
+\newcommand{\planRow}[4]{
+    #1 & #2 & #3 & #4 \\\hline
+}
+
+\begin{document}
+
+    \centering
+    \renewcommand{\arraystretch}{1.5} % Nastavení výšky řádků tabulky
+    \textbf{\huge{Tématický plán - 2024/2025}}
+
+    {
+        \begin{longtable}{|p{2cm}|p{6cm}|p{10cm}|p{7cm}|}
+            \hline
+            \textbf{Měsíc} & \textbf{Témata - hodinová dotace} & \textbf{Popis} & \textbf{Výstupy} \\
+            \hline
+            \endfirsthead
+            \hline
+            \textbf{Měsíc} & \textbf{Témata - hodinová dotace} & \textbf{Popis} & \textbf{Výstupy} \\
+            \hline
+            \endhead
+
+            <<MESICNI_PLANY>>
+        \end{longtable}
+    }
+\end{document}
