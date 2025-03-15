@@ -17,7 +17,7 @@ public class SubjectPlanVersionDto {
 
   private Status status;
 
-  private boolean isApproved;
+  private Boolean approved;
 
   @Size(min = 10, max = 10, message = "Monthly plans must contain exactly 10 months")
   private List<MonthlyPlan> monthlyPlans;

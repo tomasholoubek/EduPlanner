@@ -25,7 +25,7 @@ public class SubjectPlanVersion extends AbstractEntity {
 
   private Status status;
 
-  private boolean isApproved;
+  private Boolean approved;
 
   private List<MonthlyPlan> monthlyPlans;
 
