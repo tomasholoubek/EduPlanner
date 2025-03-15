@@ -27,8 +27,6 @@ public class PdfGeneratorController {
   @Operation(summary = "Generate PDF from subject plan version", description = "Generates a PDF file from the specified subject plan version.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "PDF generated successfully"),
-      @ApiResponse(responseCode = "404", description = "Subject plan version not found"),
-      @ApiResponse(responseCode = "500", description = "Internal server error")
   })
   @PostMapping("/{subjectPlanVersionId}")
   public ResponseEntity<byte[]> generatePdfFromSubjectPlan(
