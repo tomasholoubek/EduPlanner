@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   mongodb:
     image: mongo
@@ -5,14 +7,29 @@ services:
     ports:
       - "27017:27017"
     volumes:
-      - data:/data
-      - ./src/main/resources/data/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
+      - data:/data/db
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=rootuser
-      - MONGO_INITDB_ROOT_PASSWORD=rootpass
+      MONGO_INITDB_ROOT_USERNAME: rootuser
+      MONGO_INITDB_ROOT_PASSWORD: rootpass
+    networks:
+      - mongodb_network
+
+  app:
+    build: .
+    container_name: eduplanner
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    environment:
+      - JAVA_OPTS=-Xmx512m
+    depends_on:
+      - mongodb
+    networks:
+      - mongodb_network
+
 volumes:
-  data: { }
+  data:
 
 networks:
-  default:
-    name: mongodb_network
+  mongodb_network:
