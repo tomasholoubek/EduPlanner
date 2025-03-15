@@ -7,4 +7,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface SubjectPlanVersionRepository extends MongoRepository<SubjectPlanVersion, String> {
 
   List<SubjectPlanVersion> findBySubjectPlanId(String subjectPlanId);
+
+  void deleteAllBySubjectPlanId(String subjectPlanId);
 }

@@ -23,13 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Subject Controller", description = "API for managing subjects")
 public class SubjectController {
 
-  private final SubjectFacade subjectFacade;
+  private final SubjectFacade facade;
 
   @PostMapping
   @Operation(summary = "Create a new subject", description = "Creates a new subject and returns its DTO.")
   public ResponseEntity<SubjectDto> createSubject(@Valid @RequestBody SubjectDto subjectDto) {
-    SubjectDto createdSubject = subjectFacade.createSubject(subjectDto);
-    return ResponseEntity.status(HttpStatus.CREATED).body(createdSubject);
+    return new ResponseEntity<>(facade.createSubject(subjectDto), HttpStatus.CREATED);
   }
 
 
@@ -37,18 +36,18 @@ public class SubjectController {
   @Operation(summary = "Update an existing subject", description = "Updates a subject of given id.")
   public ResponseEntity<SubjectDto> updateSubject(@PathVariable String id,
       @Valid @RequestBody SubjectDto subjectDto) {
-    return ResponseEntity.ok(subjectFacade.updateSubject(id, subjectDto));
+    return ResponseEntity.ok(facade.updateSubject(id, subjectDto));
   }
 
   @GetMapping("/{id}")
   @Operation(summary = "Get subject by ID", description = "Returns details of a subject with given id.")
   public ResponseEntity<SubjectDto> getSubjectById(@PathVariable String id) {
-    return ResponseEntity.ok(subjectFacade.getSubjectById(id));
+    return ResponseEntity.ok(facade.getSubjectById(id));
   }
-  
+
   @GetMapping
   @Operation(summary = "Get all subjects", description = "Returns a list of all subjects.")
   public ResponseEntity<List<SubjectDto>> getAllSubjects() {
-    return ResponseEntity.ok(subjectFacade.getAllSubjects());
+    return ResponseEntity.ok(facade.getAllSubjects());
   }
 }
