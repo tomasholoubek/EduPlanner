@@ -1,10 +1,10 @@
 package com.example.eduplannerbe.controller;
 
 import com.example.eduplannerbe.dto.SubjectPlanDto;
+import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.facade.SubjectPlanFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -12,7 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -24,11 +23,14 @@ public class SubjectPlanController {
 
   private final SubjectPlanFacade subjectPlanFacade;
 
-  @PostMapping
+  @PostMapping("/subject/{subjectId}/school-year/{schoolYear}/grade/{grade}")
   @Operation(summary = "Create a new subject plan", description = "Creates a new subject plan and returns its DTO.")
   public ResponseEntity<SubjectPlanDto> createSubjectPlan(
-      @Valid @RequestBody SubjectPlanDto subjectPlanDto) {
-    SubjectPlanDto createdSubjectPlan = subjectPlanFacade.createSubjectPlan(subjectPlanDto);
+      @PathVariable String subjectId,
+      @PathVariable Integer schoolYear,
+      @PathVariable Grade grade) {
+    SubjectPlanDto createdSubjectPlan = subjectPlanFacade.createSubjectPlan(subjectId, schoolYear,
+        grade);
     return ResponseEntity.status(HttpStatus.CREATED).body(createdSubjectPlan);
   }
 

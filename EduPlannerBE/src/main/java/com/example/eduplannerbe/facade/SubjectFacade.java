@@ -17,6 +17,7 @@ public class SubjectFacade {
 
   public SubjectDto createSubject(SubjectDto subjectDto) {
     Subject entity = mapper.mapToEntity(subjectDto);
+    entity.setId(null);
     return mapper.mapToDto(subjectService.createSubject(entity));
   }
 
