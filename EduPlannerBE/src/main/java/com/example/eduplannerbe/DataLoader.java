@@ -1,13 +1,16 @@
 package com.example.eduplannerbe;
 
 import com.example.eduplannerbe.entity.Subject;
+import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.User;
+import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.enums.UserRole;
 import com.example.eduplannerbe.repository.SubjectPlanRepository;
 import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
 import com.example.eduplannerbe.repository.SubjectRepository;
 import com.example.eduplannerbe.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
+import java.time.Year;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -75,5 +78,19 @@ public class DataLoader {
     Subject subject6 = subjectRepository.save(Subject.builder()
         .name("Matematika")
         .build());
+
+    //Creates subject plans for the current and next school year for all grades
+    int currentYear = Year.now().getValue();
+    for (Subject subject : subjectRepository.findAll()) {
+      for (int year = currentYear; year <= currentYear + 1; year++) {
+        for (Grade grade : Grade.values()) {
+          subjectPlanRepository.save(SubjectPlan.builder()
+              .subject(subject)
+              .schoolYear(year)
+              .grade(grade)
+              .build());
+        }
+      }
+    }
   }
 }
