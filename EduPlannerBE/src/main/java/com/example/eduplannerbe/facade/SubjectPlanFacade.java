@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class SubjectPlanFacade {
 
-  private final SubjectPlanService subjectPlanService;
+  private final SubjectPlanService service;
   private final SubjectService subjectService;
   private final SubjectPlanMapper mapper;
 
@@ -26,22 +26,22 @@ public class SubjectPlanFacade {
         .schoolYear(schoolYear)
         .grade(grade)
         .build();
-    return mapper.mapToDto(subjectPlanService.createSubjectPlan(entity));
+    return mapper.mapToDto(service.createSubjectPlan(entity));
   }
 
   public SubjectPlanDto getSubjectPlanById(String id) {
-    return mapper.mapToDto(subjectPlanService.getSubjectPlanById(id));
+    return mapper.mapToDto(service.getSubjectPlanById(id));
   }
 
   public List<SubjectPlanDto> getAllSubjectPlansBySubjectIdAndSchoolYear(String subjectId,
       Integer schoolYear) {
-    return subjectPlanService.getSubjectPlansBySubjectIdAndSchoolYear(subjectId, schoolYear)
+    return service.getSubjectPlansBySubjectIdAndSchoolYear(subjectId, schoolYear)
         .stream()
         .map(mapper::mapToDto)
         .toList();
   }
 
   public void deleteSubjectPlan(String id) {
-    subjectPlanService.deleteSubjectPlan(id);
+    service.deleteSubjectPlan(id);
   }
 }
