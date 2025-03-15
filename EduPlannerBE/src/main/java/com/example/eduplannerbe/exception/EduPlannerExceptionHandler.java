@@ -1,23 +1,24 @@
-package com.example.eduplannerbe.configuration;
+package com.example.eduplannerbe.exception;
 
-import com.example.eduplannerbe.exception.EduPlannerException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
  * Centralized exception handling using {@link EduPlannerException}.
  */
 @ControllerAdvice
 @Slf4j
-public class EduPlannerExceptionHandler extends ResponseEntityExceptionHandler {
+public class EduPlannerExceptionHandler {
 
   private static final String TIMESTAMP = "timestamp";
   private static final String PATH = "path";
@@ -43,6 +44,32 @@ public class EduPlannerExceptionHandler extends ResponseEntityExceptionHandler {
     return new ResponseEntity<>(
         createResponseBody(eduPlannerException, request, eduPlannerException.getStatusCode()),
         eduPlannerException.getStatusCode());
+  }
+
+  /**
+   * This method will handle all MethodArgumentNotValidExceptions thrown from the application.
+   *
+   * @param exception The MethodArgumentNotValidException that was thrown.
+   * @param request   The HttpServletRequest object for the incoming request.
+   * @return ResponseEntity with error information and HTTP status.
+   */
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValidException(
+      MethodArgumentNotValidException exception, HttpServletRequest request) {
+
+    log.error("Validation exception occurred: {}", exception.getMessage(), exception);
+
+    Map<String, Object> body = createBasicResponseBody(request, HttpStatus.BAD_REQUEST);
+    body.put(ERROR_KEY, EduPlannerErrorKey.VALIDATION_FAILED);
+
+    // Adding validation errors to the response body
+    Map<String, String> violations = new HashMap<>();
+    for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
+      violations.put(fieldError.getField(), fieldError.getDefaultMessage());
+    }
+    body.put(VIOLATIONS, violations);
+
+    return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
   }
 
   /**

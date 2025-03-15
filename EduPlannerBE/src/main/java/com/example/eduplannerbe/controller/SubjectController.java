@@ -2,6 +2,9 @@ package com.example.eduplannerbe.controller;
 
 import com.example.eduplannerbe.dto.SubjectDto;
 import com.example.eduplannerbe.facade.SubjectFacade;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,30 +20,35 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/subject")
 @RequiredArgsConstructor
+@Tag(name = "Subject Controller", description = "API for managing subjects")
 public class SubjectController {
 
   private final SubjectFacade subjectFacade;
 
   @PostMapping
-  public ResponseEntity<SubjectDto> createSubject(@RequestBody SubjectDto subjectDto) {
+  @Operation(summary = "Create a new subject", description = "Creates a new subject and returns its DTO.")
+  public ResponseEntity<SubjectDto> createSubject(@Valid @RequestBody SubjectDto subjectDto) {
     SubjectDto createdSubject = subjectFacade.createSubject(subjectDto);
     return ResponseEntity.status(HttpStatus.CREATED).body(createdSubject);
   }
 
 
   @PatchMapping("/{id}")
+  @Operation(summary = "Update an existing subject", description = "Updates a subject of given id.")
   public ResponseEntity<SubjectDto> updateSubject(@PathVariable String id,
-      @RequestBody SubjectDto subjectDto) {
+      @Valid @RequestBody SubjectDto subjectDto) {
     return ResponseEntity.ok(subjectFacade.updateSubject(id, subjectDto));
   }
 
-  @GetMapping
-  public ResponseEntity<List<SubjectDto>> getAllSubjects() {
-    return ResponseEntity.ok(subjectFacade.getAllSubjects());
-  }
-
   @GetMapping("/{id}")
+  @Operation(summary = "Get subject by ID", description = "Returns details of a subject with given id.")
   public ResponseEntity<SubjectDto> getSubjectById(@PathVariable String id) {
     return ResponseEntity.ok(subjectFacade.getSubjectById(id));
+  }
+  
+  @GetMapping
+  @Operation(summary = "Get all subjects", description = "Returns a list of all subjects.")
+  public ResponseEntity<List<SubjectDto>> getAllSubjects() {
+    return ResponseEntity.ok(subjectFacade.getAllSubjects());
   }
 }
