@@ -1,10 +1,6 @@
 spring:
   application:
     name: EduPlannerBE
-  mvc:
-    servlet:
-      path: /api #sets api prefix to endpoints
-
   data:
     mongodb:
       authentication-database: admin
