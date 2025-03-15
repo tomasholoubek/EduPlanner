@@ -1,8 +1,10 @@
 package com.example.eduplannerbe.repository;
 
 import com.example.eduplannerbe.entity.SubjectPlan;
+import java.util.List;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface SubjectPlanRepository extends MongoRepository<SubjectPlan, Integer> {
+public interface SubjectPlanRepository extends MongoRepository<SubjectPlan, String> {
 
+  List<SubjectPlan> findBySubjectIdAndSchoolYear(String subjectId, Integer schoolYear);
 }

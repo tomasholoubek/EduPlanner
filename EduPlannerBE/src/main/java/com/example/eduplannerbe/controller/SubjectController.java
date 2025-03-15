@@ -40,15 +40,15 @@ public class SubjectController {
     return ResponseEntity.ok(subjectFacade.updateSubject(id, subjectDto));
   }
 
-  @GetMapping
-  @Operation(summary = "Get all subjects", description = "Returns a list of all subjects.")
-  public ResponseEntity<List<SubjectDto>> getAllSubjects() {
-    return ResponseEntity.ok(subjectFacade.getAllSubjects());
-  }
-
   @GetMapping("/{id}")
   @Operation(summary = "Get subject by ID", description = "Returns details of a subject with given id.")
   public ResponseEntity<SubjectDto> getSubjectById(@PathVariable String id) {
     return ResponseEntity.ok(subjectFacade.getSubjectById(id));
+  }
+  
+  @GetMapping
+  @Operation(summary = "Get all subjects", description = "Returns a list of all subjects.")
+  public ResponseEntity<List<SubjectDto>> getAllSubjects() {
+    return ResponseEntity.ok(subjectFacade.getAllSubjects());
   }
 }
