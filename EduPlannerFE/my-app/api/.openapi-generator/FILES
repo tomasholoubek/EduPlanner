@@ -1,0 +1,15 @@
+.openapi-generator-ignore
+apis/PdfGeneratorControllerApi.ts
+apis/SubjectControllerApi.ts
+apis/SubjectPlanControllerApi.ts
+apis/SubjectPlanVersionControllerApi.ts
+apis/index.ts
+index.ts
+models/MonthlyPlan.ts
+models/SubjectDto.ts
+models/SubjectPlanDto.ts
+models/SubjectPlanVersionCreateDto.ts
+models/SubjectPlanVersionDto.ts
+models/Topic.ts
+models/index.ts
+runtime.ts
