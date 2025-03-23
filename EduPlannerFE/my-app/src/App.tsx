@@ -1,25 +1,28 @@
 import React from 'react';
-import logo from './logo.svg';
 import './App.css';
+import Layout from './components/Layout';
+import Grid from '@mui/material/Grid';
+import SubjectCard from './components/SubjectCard';
+
+const subject = {
+  name: 'Math',
+  description: 'Math is the study of numbers, quantities, and shapes.',
+};
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Layout>
+      <Grid container spacing={5}>
+        <SubjectCard subject={subject} />
+        <SubjectCard subject={subject} />
+        <SubjectCard subject={subject} />
+        <SubjectCard subject={subject} />
+        <SubjectCard subject={subject} />
+        <SubjectCard subject={subject} />
+        <SubjectCard subject={subject} />
+        <SubjectCard subject={subject} />
+      </Grid>
+    </Layout>
   );
 }
 
