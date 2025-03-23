@@ -8,20 +8,19 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <CssBaseline />
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', bgcolor: 'background.default' }}>
       
       {/* AppBar */}
       <MyAppBar />
 
       {/* Main Content */}
-      <Container sx={{ flexGrow: 1, mt: 10 }}>
+      <Container sx={{height: '100%', mt: 10, bgcolor: 'primary.main'}}>
             {children}
       </Container>
 
       {/* Footer */}
-      <Box component="footer" sx={{ py: 2, textAlign: 'center', backgroundColor: '#aaaaaa' }}>
-        <Typography variant="body1">
+      <Box component="footer" sx={{ py: 2, textAlign: 'center', backgroundColor: 'secondary.main' }}>
+        <Typography variant="body2">
           © 2025 EduPlanner. Všechna práva vyhrazena.
         </Typography>
       </Box>
