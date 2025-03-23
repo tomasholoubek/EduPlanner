@@ -1,10 +1,10 @@
 import React from 'react';
 import './App.css';
-import Layout from './components/Layout';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import About from './pages/About';
 import Subjects from './pages/Subjects';
+import Layout from './components/Layout';
 
 function App() {
   return (
