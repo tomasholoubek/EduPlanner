@@ -15,9 +15,9 @@ interface SubjectCardProps {
 const SubjectCard: React.FC<SubjectCardProps> = ({ subject }) => {
   return (
     <Grid item xs={12} sm={6} md={4} lg={3}>
-      <Paper elevation={4} style={{ padding: 20 }}>
+      <Paper elevation={6} style={{ padding: 20 }}>
         <Typography variant="h4">{subject.name}</Typography>
-        <Typography variant="subtitle1">{subject.description}</Typography>
+        <Typography variant="body1">{subject.description}</Typography>
       </Paper>
     </Grid>
   );

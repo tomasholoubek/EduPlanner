@@ -1,9 +1,6 @@
 import React from 'react';
-import Container from '@mui/material/Container';
-import AppBar from '@mui/material/AppBar';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
+import { Box, CssBaseline, Grid, Container, Typography } from '@mui/material';
+import MyAppBar from './MyAppBar';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,24 +9,20 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      {/* Header */}
-      <AppBar position="static">
-        <Toolbar>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            EduPlanner
-          </Typography>
-        </Toolbar>
-      </AppBar>
+      <CssBaseline />
+      
+      {/* AppBar */}
+      <MyAppBar />
 
       {/* Main Content */}
-      <Container sx={{ flex: 1, marginTop: 4 }}>
-        {children}
+      <Container sx={{ flexGrow: 1, mt: 10 }}>
+            {children}
       </Container>
 
       {/* Footer */}
-      <Box component="footer" sx={{ py: 2, textAlign: 'center', backgroundColor: '#f5f5f5' }}>
-        <Typography variant="body2" color="text.secondary">
-          © 2025 EduPlanner. All rights reserved.
+      <Box component="footer" sx={{ py: 2, textAlign: 'center', backgroundColor: '#aaaaaa' }}>
+        <Typography variant="body1">
+          © 2025 EduPlanner. Všechna práva vyhrazena.
         </Typography>
       </Box>
     </Box>

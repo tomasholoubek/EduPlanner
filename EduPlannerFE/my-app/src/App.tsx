@@ -1,28 +1,22 @@
 import React from 'react';
 import './App.css';
 import Layout from './components/Layout';
-import Grid from '@mui/material/Grid';
-import SubjectCard from './components/SubjectCard';
-
-const subject = {
-  name: 'Math',
-  description: 'Math is the study of numbers, quantities, and shapes.',
-};
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+import About from './pages/About';
+import Subjects from './pages/Subjects';
 
 function App() {
   return (
-    <Layout>
-      <Grid container spacing={5}>
-        <SubjectCard subject={subject} />
-        <SubjectCard subject={subject} />
-        <SubjectCard subject={subject} />
-        <SubjectCard subject={subject} />
-        <SubjectCard subject={subject} />
-        <SubjectCard subject={subject} />
-        <SubjectCard subject={subject} />
-        <SubjectCard subject={subject} />
-      </Grid>
-    </Layout>
+    <BrowserRouter>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/subjects" element={<Subjects />} />
+        </Routes>
+      </Layout>
+    </BrowserRouter>
   );
 }
 
