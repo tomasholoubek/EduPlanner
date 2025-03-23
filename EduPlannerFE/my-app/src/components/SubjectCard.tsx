@@ -2,6 +2,7 @@ import React from 'react';
 import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import { Box } from '@mui/material';
 
 interface SubjectDto {
   name: string;
@@ -14,12 +15,12 @@ interface SubjectCardProps {
 
 const SubjectCard: React.FC<SubjectCardProps> = ({ subject }) => {
   return (
-    <Grid item xs={12} sm={6} md={4} lg={3}>
-      <Paper elevation={6} style={{ padding: 20 }}>
-        <Typography variant="h4">{subject.name}</Typography>
-        <Typography variant="body1">{subject.description}</Typography>
-      </Paper>
-    </Grid>
+    <Paper elevation={3} sx={{ p: 8, textAlign: 'center' }}>
+      <Typography variant="h6">{subject.name}</Typography>
+      <Typography variant="body2" color="text.secondary">
+        {subject.description}
+      </Typography>
+    </Paper>
   );
 };
 
