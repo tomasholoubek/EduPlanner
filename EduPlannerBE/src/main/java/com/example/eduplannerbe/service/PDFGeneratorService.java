@@ -79,7 +79,7 @@ public class PDFGeneratorService {
 
     return template
         .replace("<<PREDMET>>", subjectPlanVersion.getSubjectPlan().getSubject().getName())
-        .replace("<<ROCNIK>>", subjectPlanVersion.getSubjectPlan().getGrade().toString())
+        .replace("<<ROCNIK>>", subjectPlanVersion.getSubjectPlan().getGrade().getRomanNumeral())
         .replace("<<AUTOR>>", "Bc. Ondřej Dlouhý") // TODO: Replace with actual author
         .replace("<<ROK>>", String.valueOf(subjectPlanVersion.getSubjectPlan().getSchoolYear()))
         .replace("<<MESICNI_PLANY>>", generateTableRows(subjectPlanVersion.getMonthlyPlans()));
@@ -95,7 +95,7 @@ public class PDFGeneratorService {
     StringBuilder tableRows = new StringBuilder();
     for (MonthlyPlan monthlyPlan : monthlyPlans) {
       tableRows.append("\\planRow{")
-          .append(monthlyPlan.getMonth()).append("}{\\begin{itemize}\n");
+          .append(monthlyPlan.getMonth().getMonthName()).append("}{\\begin{itemize}\n");
       for (Topic topic : monthlyPlan.getTopics()) {
         tableRows.append("\\item ").append(topic.getTitle()).append(" - ")
             .append(topic.getEstimatedLessons()).append("h\n");

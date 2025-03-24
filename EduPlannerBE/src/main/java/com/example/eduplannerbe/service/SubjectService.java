@@ -4,7 +4,9 @@ import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
 import com.example.eduplannerbe.repository.SubjectRepository;
+import java.text.Collator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,7 +33,10 @@ public class SubjectService {
   }
 
   public List<Subject> getAllSubjects() {
-    return subjectRepository.findAllByOrderByNameAsc();
+    List<Subject> subjects = subjectRepository.findAll();
+    Collator collator = Collator.getInstance(Locale.forLanguageTag("cs-CZ"));
+    subjects.sort((s1, s2) -> collator.compare(s1.getName(), s2.getName()));
+    return subjects;
   }
 
   public Subject getSubjectById(String id) {

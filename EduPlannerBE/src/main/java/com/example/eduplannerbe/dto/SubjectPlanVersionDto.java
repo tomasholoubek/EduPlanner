@@ -18,6 +18,10 @@ public class SubjectPlanVersionDto {
 
   private Boolean approved;
 
+  private String createdBy;
+
+  private String createdAt;
+
   private List<MonthlyPlan> monthlyPlans;
 
   private SubjectPlanDto subjectPlan;

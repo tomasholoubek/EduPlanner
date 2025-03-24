@@ -15,6 +15,7 @@ import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
 import com.example.eduplannerbe.repository.SubjectRepository;
 import com.example.eduplannerbe.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,26 +65,32 @@ public class DataLoader {
 
     Subject subject1 = subjectRepository.save(Subject.builder()
         .name("Český jazyk")
+        .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
         .build());
 
     Subject subject2 = subjectRepository.save(Subject.builder()
         .name("Dějepis")
+        .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
         .build());
 
     Subject subject3 = subjectRepository.save(Subject.builder()
         .name("Zeměpis")
+        .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
         .build());
 
     Subject subject4 = subjectRepository.save(Subject.builder()
         .name("Tělocvik")
+        .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
         .build());
 
     Subject subject5 = subjectRepository.save(Subject.builder()
         .name("Biologie")
+        .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
         .build());
 
     Subject subject6 = subjectRepository.save(Subject.builder()
         .name("Matematika")
+        .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
         .build());
 
     SubjectPlan subjectPlan = subjectPlanRepository.save(SubjectPlan.builder()
@@ -197,14 +204,16 @@ public class DataLoader {
         .approved(false)
         .monthlyPlans(monthPlans)
         .subjectPlan(subjectPlan)
+        .createdAt(LocalDateTime.now())
+        .createdBy(user3)
         .build();
 
     subjectPlanVersionRepository.save(subjectPlanVersion);
 
     //Creates subject plans for the current and next school year for all grades
-    int currentYear = Year.now().getValue();
+    int currentYear = Year.now().minusYears(1).getValue();
     for (Subject subject : subjectRepository.findAll()) {
-      for (int year = currentYear; year <= currentYear + 1; year++) {
+      for (int year = currentYear; year <= currentYear + 2; year++) {
         for (Grade grade : Grade.values()) {
           subjectPlanRepository.save(SubjectPlan.builder()
               .subject(subject)
