@@ -15,6 +15,7 @@ import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
 import com.example.eduplannerbe.repository.SubjectRepository;
 import com.example.eduplannerbe.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
@@ -203,14 +204,16 @@ public class DataLoader {
         .approved(false)
         .monthlyPlans(monthPlans)
         .subjectPlan(subjectPlan)
+        .createdAt(LocalDateTime.now())
+        .createdBy(user3)
         .build();
 
     subjectPlanVersionRepository.save(subjectPlanVersion);
 
     //Creates subject plans for the current and next school year for all grades
-    int currentYear = Year.now().getValue();
+    int currentYear = Year.now().minusYears(1).getValue();
     for (Subject subject : subjectRepository.findAll()) {
-      for (int year = currentYear; year <= currentYear + 1; year++) {
+      for (int year = currentYear; year <= currentYear + 2; year++) {
         for (Grade grade : Grade.values()) {
           subjectPlanRepository.save(SubjectPlan.builder()
               .subject(subject)

@@ -45,4 +45,7 @@ You can learn more in the [Create React App documentation](https://facebook.gith
 
 To learn React, check out the [React documentation](https://reactjs.org/).
 
+
+#OpenApi generate
+Je potřeba nejdříve rebuildnout BE
 Generate openapi: openapi-generator-cli generate -i http://localhost:8080/v3/api-docs -g typescript-fetch -o src/api

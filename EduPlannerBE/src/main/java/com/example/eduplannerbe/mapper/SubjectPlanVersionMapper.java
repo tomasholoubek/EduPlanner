@@ -52,6 +52,8 @@ public class SubjectPlanVersionMapper {
         .approved(entity.getApproved())
         .monthlyPlans(entity.getMonthlyPlans())
         .subjectPlan(subjectPlanMapper.mapToDto(entity.getSubjectPlan()))
+        .createdBy(entity.getCreatedBy().getUsername())
+        .createdAt(entity.getCreatedAt().toString())
         .build();
   }
 }

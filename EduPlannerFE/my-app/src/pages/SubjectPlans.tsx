@@ -10,10 +10,9 @@ import { SubjectPlanDto } from '../api/models/SubjectPlanDto';
 import { SubjectPlanControllerApi } from '../api/apis/SubjectPlanControllerApi';
 import SubjectPlanCard from '../components/SubjectPlanCard';
 
-
 const SubjectPlans: React.FC = () => {
     const { subjectId } = useParams<{ subjectId: string }>(); // Get subjectId from the URL
-    const [schoolYear, setSchoolYear] = useState<number>(new Date().getFullYear()); // Default to current year
+    const [schoolYear, setSchoolYear] = useState<number>(2024); // Default to 2024
     const [subjectPlans, setSubjectPlans] = useState<SubjectPlanDto[]>([]);
 
     useEffect(() => {
@@ -29,11 +28,13 @@ const SubjectPlans: React.FC = () => {
             .catch((error) => {
                 console.error('Error fetching subject plans:', error);
             });
-    }, [subjectId, schoolYear]); // Re-fetch when subjectId or schoolYear changes
+    }, [schoolYear]); // Re-fetch when schoolYear changes
     
     const handleYearChange = (event: SelectChangeEvent<number>) => {
         setSchoolYear(Number(event.target.value));
     };
+
+    const years = [2024, 2025, 2026, 2027, 2028]; // Explicitly define the years
 
     return (
         <Box sx={{ px: 4, mt: 4 }}>
@@ -49,14 +50,11 @@ const SubjectPlans: React.FC = () => {
                     displayEmpty
                     sx={{ minWidth: 200 }}
                 >
-                    {[...Array(5)].map((_, index) => {
-                        const year = new Date().getFullYear() - index;
-                        return (
-                            <MenuItem key={year} value={year}>
-                                {year}
-                            </MenuItem>
-                        );
-                    })}
+                    {years.map((year) => (
+                        <MenuItem key={year} value={year}>
+                            {year}
+                        </MenuItem>
+                    ))}
                 </Select>
             </Box>
             <Grid container spacing={5}>

@@ -8,7 +8,7 @@ const SubjectPlanCard: React.FC<{ subjectPlan: SubjectPlanDto }> = ({ subjectPla
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(`/subjects/${subjectPlan.id}`); // Navigate to a dynamic route based on subjectPlan ID
+    navigate(`/subject-plan/${subjectPlan.id}/versions`); // Navigate to SubjectPlanVersions with subjectPlan ID
   };
 
   return (
