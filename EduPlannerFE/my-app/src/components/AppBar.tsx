@@ -12,6 +12,8 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import { Link } from 'react-router-dom';
+import SchoolIcon from '@mui/icons-material/School';
+import { padding } from '@mui/system';
 
 export default function ButtonAppBar() {
   const [open, setOpen] = React.useState(false);
@@ -60,6 +62,7 @@ export default function ButtonAppBar() {
           <Typography variant="h5" component="div" sx={{ flexGrow: 1, textAlign: 'right', mr: 2 }}>
             EduPlanner
           </Typography>
+          <SchoolIcon />
         </Toolbar>
       </AppBar>
       <Drawer open={open} onClose={toggleDrawer(false)}>

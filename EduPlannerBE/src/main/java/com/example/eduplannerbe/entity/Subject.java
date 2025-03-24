@@ -1,5 +1,7 @@
 package com.example.eduplannerbe.entity;
 
+import com.example.eduplannerbe.enums.Grade;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,4 +20,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Subject extends AbstractEntity {
 
   private String name;
+
+  private List<Grade> grades;
 }

@@ -1,6 +1,8 @@
 package com.example.eduplannerbe.dto;
 
+import com.example.eduplannerbe.enums.Grade;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 import lombok.Builder;
 import lombok.Data;
 
@@ -12,4 +14,6 @@ public class SubjectDto {
 
   @NotBlank(message = "Name must not be blank")
   private String name;
+
+  private List<Grade> grades;
 }

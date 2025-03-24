@@ -15,9 +15,9 @@ const Layout = ({ children }: { children: ReactNode }) => {
          {children}
       </Box>
 
-      {/* Spodní footer */}
-      <Box component="footer" py={2} textAlign="center" bgcolor="darkgray">
-        <Typography variant="body2">&copy; 2024 EduPlanner - Bakalářská práce 2025</Typography>
+      {/* Footer */}
+      <Box component="footer" py={1} textAlign="center" bgcolor="darkgray">
+        <Typography variant="body2">&copy; 2025 EduPlanner - Bakalářská práce</Typography>
       </Box>
     </Box>
   );

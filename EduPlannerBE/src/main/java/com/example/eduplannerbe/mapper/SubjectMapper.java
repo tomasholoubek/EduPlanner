@@ -26,6 +26,7 @@ public class SubjectMapper {
     return Subject.builder()
         .id(subjectDto.getId())
         .name(subjectDto.getName())
+        .grades(subjectDto.getGrades())
         .build();
   }
 
@@ -43,6 +44,7 @@ public class SubjectMapper {
     return SubjectDto.builder()
         .id(subject.getId())
         .name(subject.getName())
+        .grades(subject.getGrades())
         .build();
   }
 }
