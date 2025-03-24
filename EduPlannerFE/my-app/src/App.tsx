@@ -1,9 +1,9 @@
 import React from 'react';
-import './App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import About from './pages/About';
 import Subjects from './pages/Subjects';
+import SubjectPlans from './pages/SubjectPlans';
 import Layout from './components/Layout';
 
 function App() {
@@ -14,6 +14,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/subjects" element={<Subjects />} />
+          <Route path="/subjects/:subjectId/plans" element={<SubjectPlans />} />
         </Routes>
       </Layout>
     </BrowserRouter>
