@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules
+/src/api/
+/api/
+
 /.pnp
 .pnp.js
 

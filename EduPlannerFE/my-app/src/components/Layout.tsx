@@ -6,7 +6,7 @@ import ButtonAppBar from "./AppBar";
 
 const Layout = ({ children }: { children: ReactNode }) => {
   return (
-<Box display="flex" flexDirection="column" minHeight="100vh" bgcolor="darkgrey">
+<Box display="flex" flexDirection="column" minHeight="100vh" bgcolor="lightgreen">
       {/* Horní AppBar */}
       <ButtonAppBar />
 
@@ -16,7 +16,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
       </Box>
 
       {/* Spodní footer */}
-      <Box component="footer" py={2} textAlign="center" bgcolor="grey.200">
+      <Box component="footer" py={2} textAlign="center" bgcolor="darkgray">
         <Typography variant="body2">&copy; 2024 EduPlanner - Bakalářská práce 2025</Typography>
       </Box>
     </Box>
