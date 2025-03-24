@@ -12,7 +12,11 @@ import SubjectPlanCard from '../components/SubjectPlanCard';
 
 const SubjectPlans: React.FC = () => {
     const { subjectId } = useParams<{ subjectId: string }>(); // Get subjectId from the URL
-    const [schoolYear, setSchoolYear] = useState<number>(2024); // Default to 2024
+    const [schoolYear, setSchoolYear] = useState<number>(() => {
+        // Load the year from localStorage or default to 2024
+        const savedYear = localStorage.getItem('selectedSchoolYear');
+        return savedYear ? Number(savedYear) : new Date().getFullYear();
+    });
     const [subjectPlans, setSubjectPlans] = useState<SubjectPlanDto[]>([]);
 
     useEffect(() => {
@@ -29,9 +33,11 @@ const SubjectPlans: React.FC = () => {
                 console.error('Error fetching subject plans:', error);
             });
     }, [schoolYear]); // Re-fetch when schoolYear changes
-    
+
     const handleYearChange = (event: SelectChangeEvent<number>) => {
-        setSchoolYear(Number(event.target.value));
+        const selectedYear = Number(event.target.value);
+        setSchoolYear(selectedYear);
+        localStorage.setItem('selectedSchoolYear', selectedYear.toString()); // Save the selected year to localStorage
     };
 
     const years = [2024, 2025, 2026, 2027, 2028]; // Explicitly define the years
