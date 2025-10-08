@@ -1,0 +1,7 @@
+# Notes directory
+notes/
+
+# IDE
+.idea/
+*.iml
+*.iws

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import SubjectCard from '../components/SubjectCard';
-import AddCard from '../components/AddCard';
+import AddCard from '../components/AddSubjectCard';
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
