@@ -8,7 +8,7 @@ const SubjectCard: React.FC<{ subject: SubjectDto }> = ({ subject }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(`/subjects/${subject.id}/plans`); // Navigate to a dynamic route based on subject ID
+    navigate(`/subjects/${subject.id}/edit`); // Navigate to a dynamic route based on subject ID
   };
 
   return (

@@ -13,7 +13,6 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import { Link } from 'react-router-dom';
 import SchoolIcon from '@mui/icons-material/School';
-import { padding } from '@mui/system';
 
 export default function ButtonAppBar() {
   const [open, setOpen] = React.useState(false);
@@ -27,6 +26,7 @@ export default function ButtonAppBar() {
       <List>
         {[
           { text: 'Home', path: '/' },
+          { text: 'Plans', path: '/subjects/:subjectId/plans' },
           { text: 'Subjects', path: '/subjects' },
           { text: 'About', path: '/about' },
         ].map((item) => (

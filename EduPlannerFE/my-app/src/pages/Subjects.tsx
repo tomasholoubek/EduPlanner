@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import SubjectCard from '../components/SubjectCard';
+import AddCard from '../components/AddSubjectCard';
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -10,18 +11,11 @@ const Subjects: React.FC = () => {
     const [subjects, setSubjects] = useState<SubjectDto[]>([]);
 
     useEffect(() => {
-        // Vytvoření instance SubjectControllerApi
         const subjectApi = new SubjectControllerApi();
-
-        // Načítání dat z API
         subjectApi.getAllSubjects()
-            .then((data) => {
-                setSubjects(data); // Uložení dat do stavu
-            })
-            .catch((error) => {
-                console.error('Error fetching subjects:', error); // Chyba při načítání dat
-            });
-    }, []); // Prázdný seznam závislostí znamená, že efekt běží pouze při prvním renderování
+            .then((data) => setSubjects(data))
+            .catch((error) => console.error('Error fetching subjects:', error));
+    }, []);
 
     return (
         <Box sx={{ px: 4, mt: 4 }}>
@@ -34,6 +28,9 @@ const Subjects: React.FC = () => {
                         <SubjectCard subject={subject} />
                     </Grid>
                 ))}
+                <Grid item xs={12} sm={6} md={4} lg={3}>
+                    <AddCard />
+                </Grid>
             </Grid>
         </Box>
     );
