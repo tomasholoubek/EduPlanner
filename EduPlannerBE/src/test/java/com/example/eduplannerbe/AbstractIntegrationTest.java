@@ -49,7 +49,6 @@ public abstract class AbstractIntegrationTest {
 
   @BeforeEach
   void cleanDatabase() {
-    // Clean all collections before each test
     mongoTemplate.getDb().listCollectionNames()
         .forEach(collectionName -> mongoTemplate.dropCollection(collectionName));
   }
