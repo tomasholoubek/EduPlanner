@@ -48,6 +48,11 @@ public class SecurityConfig {
         )
         .exceptionHandling(exception -> exception
             .authenticationEntryPoint(authenticationEntryPoint)
+            .accessDeniedHandler((request, response, accessDeniedException) -> {
+              response.setStatus(403);
+              response.setContentType("application/json");
+              response.getWriter().write("{\"error\":\"Access denied\"}");
+            })
         )
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

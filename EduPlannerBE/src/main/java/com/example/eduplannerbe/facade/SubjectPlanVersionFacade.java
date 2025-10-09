@@ -37,4 +37,22 @@ public class SubjectPlanVersionFacade {
   public void deleteSubjectPlanVersion(String id) {
     service.deleteSubjectPlanVersion(id);
   }
+
+  public SubjectPlanVersionDto submitForApproval(String id) {
+    return mapper.mapToDto(service.submitForApproval(id));
+  }
+
+  public SubjectPlanVersionDto approvePlan(String id, String approvalComment) {
+    return mapper.mapToDto(service.approvePlan(id, approvalComment));
+  }
+
+  public SubjectPlanVersionDto rejectPlan(String id, String rejectionReason) {
+    return mapper.mapToDto(service.rejectPlan(id, rejectionReason));
+  }
+
+  public List<SubjectPlanVersionDto> getPendingApprovalPlans() {
+    return service.getPendingApprovalPlans().stream()
+        .map(mapper::mapToDto)
+        .toList();
+  }
 }

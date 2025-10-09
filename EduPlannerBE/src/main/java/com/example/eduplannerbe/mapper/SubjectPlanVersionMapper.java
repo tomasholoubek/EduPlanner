@@ -52,8 +52,13 @@ public class SubjectPlanVersionMapper {
         .approved(entity.getApproved())
         .monthlyPlans(entity.getMonthlyPlans())
         .subjectPlan(subjectPlanMapper.mapToDto(entity.getSubjectPlan()))
-        .createdBy(entity.getCreatedBy().getUsername())
-        .createdAt(entity.getCreatedAt().toString())
+        .createdBy(entity.getCreatedBy() != null ? entity.getCreatedBy().getUsername() : null)
+        .createdAt(entity.getCreatedAt() != null ? entity.getCreatedAt().toString() : null)
+        .approvedBy(entity.getApprovedBy() != null ? entity.getApprovedBy().getUsername() : null)
+        .approvedAt(entity.getApprovedAt() != null ? entity.getApprovedAt().toString() : null)
+        .rejectionReason(entity.getRejectionReason())
+        .approvalComment(entity.getApprovalComment())
+        .changes(entity.getChanges())
         .build();
   }
 }

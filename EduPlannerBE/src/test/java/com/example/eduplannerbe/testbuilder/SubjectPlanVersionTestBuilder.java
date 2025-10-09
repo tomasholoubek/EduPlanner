@@ -49,7 +49,7 @@ public class SubjectPlanVersionTestBuilder {
     return SubjectPlanVersion.builder()
         .label("v1.0")
         .status(status)
-        .approved(status == Status.FINAL)
+        .approved(status == Status.APPROVED)
         .monthlyPlans(createDefaultMonthlyPlans())
         .createdBy(createdBy)
         .createdAt(LocalDateTime.now())
@@ -87,7 +87,7 @@ public class SubjectPlanVersionTestBuilder {
   public static SubjectPlanVersion approved(SubjectPlan subjectPlan, User createdBy) {
     return SubjectPlanVersion.builder()
         .label("v1.0")
-        .status(Status.FINAL)
+        .status(Status.APPROVED)
         .approved(true)
         .monthlyPlans(createDefaultMonthlyPlans())
         .createdBy(createdBy)

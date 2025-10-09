@@ -84,4 +84,16 @@ public abstract class AbstractIntegrationTest {
     String token = jwtTokenProvider.generateToken(user);
     return "Bearer " + token;
   }
+
+  /**
+   * Creates a JWT authentication token for a specific user from the database.
+   * Use this when the service layer needs to access the current user with ID.
+   *
+   * @param user the user entity (must be persisted in database with ID)
+   * @return a Bearer token string
+   */
+  protected String getTokenForUser(User user) {
+    String token = jwtTokenProvider.generateToken(user);
+    return "Bearer " + token;
+  }
 }

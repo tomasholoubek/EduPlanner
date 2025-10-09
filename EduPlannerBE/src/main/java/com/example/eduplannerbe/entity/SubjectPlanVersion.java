@@ -35,5 +35,16 @@ public class SubjectPlanVersion extends AbstractEntity {
   private LocalDateTime createdAt;
 
   @DBRef
+  private User approvedBy;
+
+  private LocalDateTime approvedAt;
+
+  private String rejectionReason;
+
+  private String approvalComment;
+
+  private String changes;
+
+  @DBRef
   private SubjectPlan subjectPlan;
 }

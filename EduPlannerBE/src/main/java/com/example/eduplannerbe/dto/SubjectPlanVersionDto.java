@@ -22,6 +22,16 @@ public class SubjectPlanVersionDto {
 
   private String createdAt;
 
+  private String approvedBy;
+
+  private String approvedAt;
+
+  private String rejectionReason;
+
+  private String approvalComment;
+
+  private String changes;
+
   private List<MonthlyPlan> monthlyPlans;
 
   private SubjectPlanDto subjectPlan;
