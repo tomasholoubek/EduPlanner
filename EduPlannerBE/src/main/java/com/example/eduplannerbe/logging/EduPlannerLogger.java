@@ -1,7 +1,9 @@
 package com.example.eduplannerbe.logging;
 
+import com.example.eduplannerbe.util.AuthUtil;
 import java.util.Arrays;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -9,14 +11,15 @@ import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 @Aspect
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class EduPlannerLogger {
+
+  private final AuthUtil authUtil;
 
   @Pointcut("execution(* com.example.eduplannerbe.controller..*(..))")
   public void controllerMethods() {
@@ -51,10 +54,6 @@ public class EduPlannerLogger {
   }
 
   String getLoggedUsername() {
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    if (authentication != null && authentication.isAuthenticated()) {
-      return authentication.getName();
-    }
-    return "unknown";
+    return authUtil.getCurrentUsername();
   }
 }

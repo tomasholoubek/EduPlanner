@@ -7,12 +7,11 @@ import com.example.eduplannerbe.enums.Status;
 import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
 import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
+import com.example.eduplannerbe.util.AuthUtil;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,7 +20,7 @@ public class SubjectPlanVersionService {
 
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
   private final SubjectPlanService subjectPlanService;
-  private final com.example.eduplannerbe.repository.UserRepository userRepository;
+  private final AuthUtil authUtil;
 
   public SubjectPlanVersion createSubjectPlanVersion(SubjectPlanVersion subjectPlanVersion) {
     SubjectPlan subjectPlan = subjectPlanService.getSubjectPlanById(
@@ -46,7 +45,7 @@ public class SubjectPlanVersionService {
 
   public SubjectPlanVersion submitForApproval(String id) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
-    User currentUser = getCurrentUser();
+    User currentUser = authUtil.getCurrentUser();
 
     // Check if user is the author
     if (!version.getCreatedBy().getId().equals(currentUser.getId())) {
@@ -66,7 +65,7 @@ public class SubjectPlanVersionService {
 
   public SubjectPlanVersion approvePlan(String id, String approvalComment) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
-    User currentUser = getCurrentUser();
+    User currentUser = authUtil.getCurrentUser();
 
     // Check if plan is in PENDING status
     if (version.getStatus() != Status.PENDING) {
@@ -85,7 +84,7 @@ public class SubjectPlanVersionService {
 
   public SubjectPlanVersion rejectPlan(String id, String rejectionReason) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
-    User currentUser = getCurrentUser();
+    User currentUser = authUtil.getCurrentUser();
 
     // Check if plan is in PENDING status
     if (version.getStatus() != Status.PENDING) {
@@ -104,15 +103,5 @@ public class SubjectPlanVersionService {
 
   public List<SubjectPlanVersion> getPendingApprovalPlans() {
     return subjectPlanVersionRepository.findByStatus(Status.PENDING);
-  }
-
-  private User getCurrentUser() {
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    if (authentication == null || !authentication.isAuthenticated()) {
-      throw new RuntimeException("User not authenticated");
-    }
-    String username = authentication.getName();
-    return userRepository.findByUsername(username)
-        .orElseThrow(() -> new RuntimeException("User not found: " + username));
   }
 }
