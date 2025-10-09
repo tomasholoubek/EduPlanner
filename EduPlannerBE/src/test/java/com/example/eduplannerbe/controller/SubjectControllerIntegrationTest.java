@@ -54,7 +54,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   @Test
   void shouldGetSubjectById() {
     // Given - Create a subject using TestBuilder and save to DB
-    Subject subject = SubjectTestBuilder.minimal();
+    Subject subject = SubjectTestBuilder.minimal("Math");
     Subject savedSubject = subjectRepository.save(subject);
 
     // When
@@ -70,16 +70,16 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // Then
     Assertions.assertNotNull(responseBody);
     Assertions.assertEquals(savedSubject.getId(), responseBody.getId());
-    Assertions.assertEquals("Mathematics", responseBody.getName());
+    Assertions.assertEquals(subject.getName(), responseBody.getName());
     Assertions.assertEquals(3, responseBody.getGrades().size());
   }
 
   @Test
   void shouldGetAllSubjects() {
     // Given - Create multiple subjects using TestBuilder
-    Subject math = SubjectTestBuilder.minimal();
-    Subject czech = SubjectTestBuilder.czech();
-    Subject physics = SubjectTestBuilder.physics();
+    Subject math = SubjectTestBuilder.minimal("Math");
+    Subject czech = SubjectTestBuilder.minimal("Czech");
+    Subject physics = SubjectTestBuilder.minimal("Physics");
 
     subjectRepository.saveAll(List.of(math, czech, physics));
 
@@ -101,7 +101,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   @Test
   void shouldUpdateSubject() {
     // Given
-    Subject savedSubject = subjectRepository.save(SubjectTestBuilder.minimal());
+    Subject savedSubject = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
 
     SubjectDto updatedDto = SubjectDto.builder()
         .id(savedSubject.getId())
@@ -160,7 +160,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // Then
     Assertions.assertNotNull(responseBody);
-    Assertions.assertEquals("Physics", responseBody.getName());
+    Assertions.assertEquals(subjectDto.getName(), responseBody.getName());
     Assertions.assertEquals(2, responseBody.getGrades().size());
     Assertions.assertTrue(responseBody.getGrades().contains(Grade.THIRD));
     Assertions.assertTrue(responseBody.getGrades().contains(Grade.FOURTH));
