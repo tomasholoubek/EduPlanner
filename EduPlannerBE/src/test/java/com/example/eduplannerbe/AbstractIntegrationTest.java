@@ -4,7 +4,6 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.UserRole;
 import com.example.eduplannerbe.security.JwtTokenProvider;
-import com.example.eduplannerbe.testdata.UserTestBuilder;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,17 +72,15 @@ public abstract class AbstractIntegrationTest {
    * @return a Bearer token string
    */
   protected String getTokenWithRoles(Set<UserRole> roles) {
-    String username = "test-user-" + String.join("-", roles.stream()
-        .map(Enum::name)
-        .sorted()
-        .toArray(String[]::new));
 
-    // Create a temporary User object just for token generation
-    User testUser = UserTestBuilder.customUser(username, username + "@test.com", "password", roles);
+    User user = User.builder()
+        .username("username")
+        .email("test@example.com")
+        .roles(roles)
+        .build();
 
     // Generate JWT token (no need to save user to database)
-    String token = jwtTokenProvider.generateToken(testUser);
-
+    String token = jwtTokenProvider.generateToken(user);
     return "Bearer " + token;
   }
 }
