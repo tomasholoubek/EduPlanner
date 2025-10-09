@@ -17,21 +17,21 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.MongoDBContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@Testcontainers
 @AutoConfigureWebTestClient(timeout = "60000")
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
 
   protected static final String AUTHORIZATION_HEADER = AUTHORIZATION;
 
-  // Singleton MongoDB container shared across all test classes
-  static MongoDBContainer mongoDBContainer;
-
-  static {
-    mongoDBContainer = new MongoDBContainer("mongo:7.0");
-    mongoDBContainer.start();
-  }
+  @Container
+  static final MongoDBContainer mongoDBContainer =
+      new MongoDBContainer("mongo:7.0")
+          .withReuse(true);
 
   @Autowired
   protected WebTestClient webTestClient;
@@ -41,7 +41,7 @@ public abstract class AbstractIntegrationTest {
   protected JwtTokenProvider jwtTokenProvider;
 
   @DynamicPropertySource
-  static void setProperties(DynamicPropertyRegistry registry) {
+  static void registerMongoProperties(DynamicPropertyRegistry registry) {
     registry.add("spring.data.mongodb.uri", mongoDBContainer::getReplicaSetUrl);
     // Explicitly set key paths for IDE test execution
     registry.add("jwt.private-key", () -> "classpath:keys/private.pem");
