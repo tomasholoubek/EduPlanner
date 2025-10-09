@@ -7,6 +7,7 @@ import com.example.eduplannerbe.dto.user.UserDto;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.mapper.UserMapper;
 import com.example.eduplannerbe.security.JwtTokenProvider;
+import com.example.eduplannerbe.util.AuthUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,6 +24,7 @@ public class AuthService {
   private final AuthenticationManager authenticationManager;
   private final JwtTokenProvider jwtTokenProvider;
   private final UserMapper userMapper;
+  private final AuthUtil authUtil;
 
   public AuthResponseDto login(LoginRequestDto request) {
     log.info("Attempting login for user: {}", request.getUsername());
@@ -72,12 +74,7 @@ public class AuthService {
   }
 
   public UserDto getCurrentUser() {
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    if (authentication == null || !authentication.isAuthenticated()
-        || !(authentication.getPrincipal() instanceof User user)) {
-      throw new RuntimeException("User not authenticated");
-    }
-
+    User user = authUtil.getCurrentUser();
     return userMapper.toDto(user);
   }
 }

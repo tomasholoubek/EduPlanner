@@ -14,7 +14,13 @@ public enum EduPlannerErrorKey {
   SUBJECT_PLAN_ALREADY_EXISTS("subjectPlan.alreadyExists"),
   SUBJECT_PLAN_YEAR_INVALID("subjectPlan.yearInvalid"),
 
-  USER_ALREADY_EXISTS("user.alreadyExists");
+  USER_ALREADY_EXISTS("user.alreadyExists"),
+
+  PLAN_NOT_IN_DRAFT_STATUS("plan.notInDraftStatus"),
+  PLAN_NOT_IN_PENDING_STATUS("plan.notInPendingStatus"),
+  PLAN_ALREADY_APPROVED("plan.alreadyApproved"),
+  PLAN_NOT_OWNED_BY_USER("plan.notOwnedByUser"),
+  PLAN_CANNOT_EDIT_APPROVED("plan.cannotEditApproved");
 
   private static final String ERROR_KEY_PREFIX = "be.error.";
 
