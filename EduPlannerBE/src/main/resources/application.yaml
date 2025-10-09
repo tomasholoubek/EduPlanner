@@ -4,3 +4,13 @@ spring:
   data:
     mongodb:
       uri: mongodb://rootuser:rootpass@mongodb:27017/eduplanner?authSource=admin
+
+jwt:
+  expiration-hours: 24  # 24 hours
+  refresh-expiration-hours: 168  # 7 days (7 * 24 hours)
+  # RSA key pair for signing JWT tokens
+  # Generate with: openssl genrsa -out keypair.pem 2048
+  # Private key: openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in keypair.pem -out private.pem
+  # Public key: openssl rsa -in keypair.pem -pubout -out public.pem
+  private-key: ${JWT_PRIVATE_KEY:classpath:keys/private.pem}
+  public-key: ${JWT_PUBLIC_KEY:classpath:keys/public.pem}

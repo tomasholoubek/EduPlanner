@@ -1,60 +1,85 @@
 package com.example.eduplannerbe;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.UserRole;
+import com.example.eduplannerbe.security.JwtTokenProvider;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.MongoDBContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@Testcontainers
+@AutoConfigureWebTestClient(timeout = "60000")
+@ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
 
   protected static final String AUTHORIZATION_HEADER = AUTHORIZATION;
 
-  @Container
-  static MongoDBContainer mongoDBContainer = new MongoDBContainer("mongo:7.0");
+  static final MongoDBContainer mongoDBContainer;
+
+  static {
+    mongoDBContainer = new MongoDBContainer("mongo:7.0")
+        .withReuse(true);
+    mongoDBContainer.start();
+  }
 
   @Autowired
   protected WebTestClient webTestClient;
-
   @Autowired
   protected MongoTemplate mongoTemplate;
+  @Autowired
+  protected JwtTokenProvider jwtTokenProvider;
 
   @DynamicPropertySource
-  static void setProperties(DynamicPropertyRegistry registry) {
+  static void registerMongoProperties(DynamicPropertyRegistry registry) {
     registry.add("spring.data.mongodb.uri", mongoDBContainer::getReplicaSetUrl);
+    // Explicitly set key paths for IDE test execution
+    registry.add("jwt.private-key", () -> "classpath:keys/private.pem");
+    registry.add("jwt.public-key", () -> "classpath:keys/public.pem");
   }
 
   @BeforeEach
   void cleanDatabase() {
-    // Clean all collections before each test
     mongoTemplate.getDb().listCollectionNames()
         .forEach(collectionName -> mongoTemplate.dropCollection(collectionName));
   }
 
   /**
-   * Creates a mock authentication token for testing purposes. This is a placeholder implementation
-   * until JWT authentication is implemented in EP-BE-1.
+   * Creates a JWT authentication token for testing purposes with default TEACHER role. The token is
+   * self-contained and does not require a user to exist in the database.
+   *
+   * @return a Bearer token string
+   */
+  protected String getToken() {
+    return getTokenWithRoles(Set.of(UserRole.TEACHER));
+  }
+
+  /**
+   * Creates a JWT authentication token for testing purposes with the specified roles. The token is
+   * self-contained and does not require a user to exist in the database.
    *
    * @param roles the user roles to include in the token
-   * @return a mock Bearer token string
+   * @return a Bearer token string
    */
-  protected String getTokenWithRoles(UserRole... roles) {
-    // TODO: Replace with actual JWT token generation in EP-BE-1
-    // For now, return a mock token that will be accepted by security configuration
-    Set<UserRole> roleSet = Set.of(roles);
-    return "Bearer mock-token-" + String.join("-", roleSet.stream()
-        .map(Enum::name)
-        .toArray(String[]::new));
+  protected String getTokenWithRoles(Set<UserRole> roles) {
+
+    User user = User.builder()
+        .username("username")
+        .email("test@example.com")
+        .roles(roles)
+        .build();
+
+    // Generate JWT token (no need to save user to database)
+    String token = jwtTokenProvider.generateToken(user);
+    return "Bearer " + token;
   }
 }

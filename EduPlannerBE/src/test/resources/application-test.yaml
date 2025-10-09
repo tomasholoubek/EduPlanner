@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: EduPlannerBE-Test
+
+jwt:
+  expiration-hours: 24
+  refresh-expiration-hours: 168
+  private-key: classpath:keys/private.pem
+  public-key: classpath:keys/public.pem

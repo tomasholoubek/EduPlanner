@@ -9,6 +9,7 @@ import com.example.eduplannerbe.enums.UserRole;
 import com.example.eduplannerbe.repository.SubjectRepository;
 import com.example.eduplannerbe.testbuilder.SubjectTestBuilder;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +37,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // When
     SubjectDto responseBody = webTestClient.post()
         .uri("/subject")
-        .header(AUTHORIZATION, getTokenWithRoles(UserRole.ADMIN))
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(subjectDto)
         .exchange()
         .expectStatus().isCreated()
@@ -59,7 +60,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // When
     SubjectDto responseBody = webTestClient.get()
         .uri("/subject/{id}", savedSubject.getId())
-        .header(AUTHORIZATION, getTokenWithRoles(UserRole.TEACHER))
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isOk()
         .expectBody(SubjectDto.class)
@@ -85,7 +86,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // When
     List<SubjectDto> responseBody = webTestClient.get()
         .uri("/subject")
-        .header(AUTHORIZATION, getTokenWithRoles(UserRole.TEACHER))
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isOk()
         .expectBodyList(SubjectDto.class)
@@ -111,7 +112,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // When
     SubjectDto responseBody = webTestClient.patch()
         .uri("/subject/{id}", savedSubject.getId())
-        .header(AUTHORIZATION, getTokenWithRoles(UserRole.ADMIN))
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(updatedDto)
         .exchange()
         .expectStatus().isOk()
@@ -133,7 +134,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // When & Then
     webTestClient.get()
         .uri("/subject/{id}", "nonexistent-id")
-        .header(AUTHORIZATION, getTokenWithRoles(UserRole.TEACHER))
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isNotFound();
   }
@@ -149,7 +150,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // When
     SubjectDto responseBody = webTestClient.post()
         .uri("/subject")
-        .header(AUTHORIZATION, getTokenWithRoles(UserRole.ADMIN))
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(subjectDto)
         .exchange()
         .expectStatus().isCreated()
