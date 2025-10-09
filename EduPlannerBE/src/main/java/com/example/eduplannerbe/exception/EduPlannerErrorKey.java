@@ -10,9 +10,11 @@ public enum EduPlannerErrorKey {
   VALIDATION_FAILED("entity.notValid"),
 
   SUBJECT_ALREADY_EXISTS("subject.alreadyExists"),
-  
+
   SUBJECT_PLAN_ALREADY_EXISTS("subjectPlan.alreadyExists"),
-  SUBJECT_PLAN_YEAR_INVALID("subjectPlan.yearInvalid");
+  SUBJECT_PLAN_YEAR_INVALID("subjectPlan.yearInvalid"),
+
+  USER_ALREADY_EXISTS("user.alreadyExists");
 
   private static final String ERROR_KEY_PREFIX = "be.error.";
 

@@ -34,7 +34,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     AuthResponseDto responseBody = webTestClient.post()
-        .uri("/api/auth/login")
+        .uri(apiConfig.getApiPrefix() + "/auth/login")
         .bodyValue(loginRequest)
         .exchange()
         .expectStatus().isOk()
@@ -66,7 +66,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When & Then
     webTestClient.post()
-        .uri("/api/auth/login")
+        .uri(apiConfig.getApiPrefix() + "/auth/login")
         .bodyValue(loginRequest)
         .exchange()
         .expectStatus().isUnauthorized();
@@ -82,7 +82,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When & Then
     webTestClient.post()
-        .uri("/api/auth/login")
+        .uri(apiConfig.getApiPrefix() + "/auth/login")
         .bodyValue(loginRequest)
         .exchange()
         .expectStatus().isUnauthorized();
@@ -101,7 +101,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
         .build();
 
     AuthResponseDto loginResponse = webTestClient.post()
-        .uri("/api/auth/login")
+        .uri(apiConfig.getApiPrefix() + "/auth/login")
         .bodyValue(loginRequest)
         .exchange()
         .expectBody(AuthResponseDto.class)
@@ -114,7 +114,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     AuthResponseDto responseBody = webTestClient.post()
-        .uri("/api/auth/refresh")
+        .uri(apiConfig.getApiPrefix() + "/auth/refresh")
         .bodyValue(refreshRequest)
         .exchange()
         .expectStatus().isOk()
@@ -139,7 +139,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When & Then
     webTestClient.post()
-        .uri("/api/auth/refresh")
+        .uri(apiConfig.getApiPrefix() + "/auth/refresh")
         .bodyValue(refreshRequest)
         .exchange()
         .expectStatus().isUnauthorized();
@@ -158,7 +158,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
         .build();
 
     AuthResponseDto loginResponse = webTestClient.post()
-        .uri("/api/auth/login")
+        .uri(apiConfig.getApiPrefix() + "/auth/login")
         .bodyValue(loginRequest)
         .exchange()
         .expectBody(AuthResponseDto.class)
@@ -167,7 +167,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     UserDto responseBody = webTestClient.get()
-        .uri("/api/auth/me")
+        .uri(apiConfig.getApiPrefix() + "/auth/me")
         .header(AUTHORIZATION, "Bearer " + loginResponse.getToken())
         .exchange()
         .expectStatus().isOk()
@@ -188,7 +188,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
   void shouldFailGetCurrentUserWithoutToken() {
     // When & Then
     webTestClient.get()
-        .uri("/api/auth/me")
+        .uri(apiConfig.getApiPrefix() + "/auth/me")
         .exchange()
         .expectStatus().isUnauthorized();
   }
@@ -197,7 +197,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
   void shouldFailGetCurrentUserWithInvalidToken() {
     // When & Then
     webTestClient.get()
-        .uri("/api/auth/me")
+        .uri(apiConfig.getApiPrefix() + "/auth/me")
         .header(AUTHORIZATION, "Bearer invalid-token")
         .exchange()
         .expectStatus().isUnauthorized();
@@ -217,7 +217,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     AuthResponseDto responseBody = webTestClient.post()
-        .uri("/api/auth/login")
+        .uri(apiConfig.getApiPrefix() + "/auth/login")
         .bodyValue(loginRequest)
         .exchange()
         .expectStatus().isOk()
@@ -243,7 +243,7 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When & Then
     webTestClient.post()
-        .uri("/api/auth/login")
+        .uri(apiConfig.getApiPrefix() + "/auth/login")
         .bodyValue(loginRequest)
         .exchange()
         .expectStatus().isBadRequest();

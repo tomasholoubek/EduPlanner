@@ -2,6 +2,7 @@ package com.example.eduplannerbe.testdata;
 
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.UserRole;
+import java.time.LocalDateTime;
 import java.util.Set;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +17,9 @@ public class UserTestBuilder {
         .email("testuser@example.com")
         .password(passwordEncoder.encode("password123"))
         .roles(Set.of(UserRole.TEACHER))
+        .name("Full Name")
+        .isActive(true)
+        .createdAt(LocalDateTime.now())
         .build();
   }
 
@@ -25,36 +29,22 @@ public class UserTestBuilder {
         .email(role.name().toLowerCase() + "@example.com")
         .password(passwordEncoder.encode("password123"))
         .roles(Set.of(role))
+        .name("Full Name")
+        .isActive(true)
+        .createdAt(LocalDateTime.now())
         .build();
   }
 
-  public static User teacher() {
-    return withRole(UserRole.TEACHER);
-  }
-
-  public static User headmaster() {
-    return withRole(UserRole.HEADMASTER);
-  }
-
-  public static User admin() {
-    return withRole(UserRole.ADMIN);
-  }
-
-  public static User withUsernameAndPassword(String username, String password) {
-    return User.builder()
-        .username(username)
-        .email(username + "@example.com")
-        .password(passwordEncoder.encode(password))
-        .roles(Set.of(UserRole.TEACHER))
-        .build();
-  }
-
-  public static User customUser(String username, String email, String password, Set<UserRole> roles) {
+  public static User customUser(String username, String email, String password,
+      Set<UserRole> roles) {
     return User.builder()
         .username(username)
         .email(email)
         .password(passwordEncoder.encode(password))
         .roles(roles)
+        .name("Full Name")
+        .isActive(true)
+        .createdAt(LocalDateTime.now())
         .build();
   }
 }

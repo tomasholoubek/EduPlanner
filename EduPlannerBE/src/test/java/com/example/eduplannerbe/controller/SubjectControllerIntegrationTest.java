@@ -36,7 +36,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     SubjectDto responseBody = webTestClient.post()
-        .uri("/subject")
+        .uri(apiConfig.getApiPrefix() + "/subject")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(subjectDto)
         .exchange()
@@ -54,12 +54,12 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   @Test
   void shouldGetSubjectById() {
     // Given - Create a subject using TestBuilder and save to DB
-    Subject subject = SubjectTestBuilder.minimal();
+    Subject subject = SubjectTestBuilder.minimal("Math");
     Subject savedSubject = subjectRepository.save(subject);
 
     // When
     SubjectDto responseBody = webTestClient.get()
-        .uri("/subject/{id}", savedSubject.getId())
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", savedSubject.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isOk()
@@ -70,22 +70,22 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
     // Then
     Assertions.assertNotNull(responseBody);
     Assertions.assertEquals(savedSubject.getId(), responseBody.getId());
-    Assertions.assertEquals("Mathematics", responseBody.getName());
+    Assertions.assertEquals(subject.getName(), responseBody.getName());
     Assertions.assertEquals(3, responseBody.getGrades().size());
   }
 
   @Test
   void shouldGetAllSubjects() {
     // Given - Create multiple subjects using TestBuilder
-    Subject math = SubjectTestBuilder.minimal();
-    Subject czech = SubjectTestBuilder.czech();
-    Subject physics = SubjectTestBuilder.physics();
+    Subject math = SubjectTestBuilder.minimal("Math");
+    Subject czech = SubjectTestBuilder.minimal("Czech");
+    Subject physics = SubjectTestBuilder.minimal("Physics");
 
     subjectRepository.saveAll(List.of(math, czech, physics));
 
     // When
     List<SubjectDto> responseBody = webTestClient.get()
-        .uri("/subject")
+        .uri(apiConfig.getApiPrefix() + "/subject")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isOk()
@@ -101,7 +101,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   @Test
   void shouldUpdateSubject() {
     // Given
-    Subject savedSubject = subjectRepository.save(SubjectTestBuilder.minimal());
+    Subject savedSubject = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
 
     SubjectDto updatedDto = SubjectDto.builder()
         .id(savedSubject.getId())
@@ -111,7 +111,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     SubjectDto responseBody = webTestClient.patch()
-        .uri("/subject/{id}", savedSubject.getId())
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", savedSubject.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(updatedDto)
         .exchange()
@@ -133,7 +133,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   void shouldReturnNotFoundForNonExistentSubject() {
     // When & Then
     webTestClient.get()
-        .uri("/subject/{id}", "nonexistent-id")
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", "nonexistent-id")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isNotFound();
@@ -149,7 +149,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     SubjectDto responseBody = webTestClient.post()
-        .uri("/subject")
+        .uri(apiConfig.getApiPrefix() + "/subject")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(subjectDto)
         .exchange()
@@ -160,7 +160,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // Then
     Assertions.assertNotNull(responseBody);
-    Assertions.assertEquals("Physics", responseBody.getName());
+    Assertions.assertEquals(subjectDto.getName(), responseBody.getName());
     Assertions.assertEquals(2, responseBody.getGrades().size());
     Assertions.assertTrue(responseBody.getGrades().contains(Grade.THIRD));
     Assertions.assertTrue(responseBody.getGrades().contains(Grade.FOURTH));
