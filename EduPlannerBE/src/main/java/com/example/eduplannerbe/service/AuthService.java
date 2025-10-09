@@ -51,16 +51,18 @@ public class AuthService {
 
   public AuthResponseDto refreshToken(RefreshTokenRequestDto request) {
     String refreshToken = request.getRefreshToken();
-    String username = jwtTokenProvider.extractUsername(refreshToken);
 
-    User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    // Extract user details directly from refresh token
+    User user = (User) jwtTokenProvider.getUserDetailsFromToken(refreshToken);
 
-    if (!jwtTokenProvider.isTokenValid(refreshToken, user)) {
+    if (user == null) {
       throw new RuntimeException("Invalid refresh token");
     }
 
     String newToken = jwtTokenProvider.generateToken(user);
     String newRefreshToken = jwtTokenProvider.generateRefreshToken(user);
+
+    log.info("Token refreshed for user: {}", user.getUsername());
 
     return AuthResponseDto.builder()
         .token(newToken)

@@ -17,18 +17,22 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.MongoDBContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@Testcontainers
 @AutoConfigureWebTestClient(timeout = "60000")
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
 
   protected static final String AUTHORIZATION_HEADER = AUTHORIZATION;
-  @Container
-  static MongoDBContainer mongoDBContainer = new MongoDBContainer("mongo:7.0");
+
+  // Singleton MongoDB container shared across all test classes
+  static MongoDBContainer mongoDBContainer;
+
+  static {
+    mongoDBContainer = new MongoDBContainer("mongo:7.0");
+    mongoDBContainer.start();
+  }
+
   @Autowired
   protected WebTestClient webTestClient;
   @Autowired

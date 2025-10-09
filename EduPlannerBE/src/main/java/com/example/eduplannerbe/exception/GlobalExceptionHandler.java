@@ -49,7 +49,10 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(RuntimeException.class)
   public ResponseEntity<Map<String, Object>> handleRuntimeException(RuntimeException ex) {
     // Check if it's an authentication related error
-    if (ex.getMessage() != null && ex.getMessage().contains("not authenticated")) {
+    if (ex.getMessage() != null &&
+        (ex.getMessage().contains("not authenticated") ||
+         ex.getMessage().contains("Invalid refresh token") ||
+         ex.getMessage().contains("Invalid token"))) {
       Map<String, Object> response = new HashMap<>();
       response.put("timestamp", LocalDateTime.now());
       response.put("status", HttpStatus.UNAUTHORIZED.value());
