@@ -36,7 +36,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     SubjectDto responseBody = webTestClient.post()
-        .uri("/subject")
+        .uri(apiConfig.getApiPrefix() + "/subject")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(subjectDto)
         .exchange()
@@ -59,7 +59,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     SubjectDto responseBody = webTestClient.get()
-        .uri("/subject/{id}", savedSubject.getId())
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", savedSubject.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isOk()
@@ -85,7 +85,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     List<SubjectDto> responseBody = webTestClient.get()
-        .uri("/subject")
+        .uri(apiConfig.getApiPrefix() + "/subject")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isOk()
@@ -111,7 +111,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     SubjectDto responseBody = webTestClient.patch()
-        .uri("/subject/{id}", savedSubject.getId())
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", savedSubject.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(updatedDto)
         .exchange()
@@ -133,7 +133,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   void shouldReturnNotFoundForNonExistentSubject() {
     // When & Then
     webTestClient.get()
-        .uri("/subject/{id}", "nonexistent-id")
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", "nonexistent-id")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
         .exchange()
         .expectStatus().isNotFound();
@@ -149,7 +149,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     SubjectDto responseBody = webTestClient.post()
-        .uri("/subject")
+        .uri(apiConfig.getApiPrefix() + "/subject")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(subjectDto)
         .exchange()

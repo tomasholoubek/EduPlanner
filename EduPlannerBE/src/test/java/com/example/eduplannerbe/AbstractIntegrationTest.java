@@ -38,6 +38,8 @@ public abstract class AbstractIntegrationTest {
   protected MongoTemplate mongoTemplate;
   @Autowired
   protected JwtTokenProvider jwtTokenProvider;
+  @Autowired
+  protected com.example.eduplannerbe.config.ApiConfig apiConfig;
 
   @DynamicPropertySource
   static void registerMongoProperties(DynamicPropertyRegistry registry) {

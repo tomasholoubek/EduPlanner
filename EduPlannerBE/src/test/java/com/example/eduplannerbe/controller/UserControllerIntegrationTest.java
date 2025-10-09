@@ -38,7 +38,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     UserDto responseBody = webTestClient.post()
-        .uri("/api/users")
+        .uri(apiConfig.getApiPrefix() + "/users")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(createDto)
         .exchange()
@@ -88,7 +88,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When & Then
     webTestClient.post()
-        .uri("/api/users")
+        .uri(apiConfig.getApiPrefix() + "/users")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .bodyValue(createDto)
         .exchange()
@@ -112,7 +112,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     UserDto responseBody = webTestClient.get()
-        .uri("/api/users/{id}", savedUser.getId())
+        .uri(apiConfig.getApiPrefix() + "/users/{id}", savedUser.getId())
         .header(AUTHORIZATION, getToken())
         .exchange()
         .expectStatus().isOk()
@@ -150,7 +150,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     UserDto responseBody = webTestClient.put()
-        .uri("/api/users/{id}", savedUser.getId())
+        .uri(apiConfig.getApiPrefix() + "/users/{id}", savedUser.getId())
         .header(AUTHORIZATION, getToken())
         .bodyValue(updateDto)
         .exchange()
@@ -182,7 +182,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     List<UserDto> responseBody = webTestClient.get()
-        .uri("/api/users")
+        .uri(apiConfig.getApiPrefix() + "/users")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .exchange()
         .expectStatus().isOk()
@@ -207,7 +207,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
     // When - Filter by TEACHER role
     List<UserDto> responseBody = webTestClient.get()
         .uri(uriBuilder -> uriBuilder
-            .path("/api/users")
+            .path(apiConfig.getApiPrefix() + "/users")
             .queryParam("role", "TEACHER")
             .build())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
@@ -235,7 +235,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
     // When - Filter by active status
     List<UserDto> responseBody = webTestClient.get()
         .uri(uriBuilder -> uriBuilder
-            .path("/api/users")
+            .path(apiConfig.getApiPrefix() + "/users")
             .queryParam("isActive", "true")
             .build())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
@@ -262,7 +262,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
     // When - Search by name
     List<UserDto> responseBody = webTestClient.get()
         .uri(uriBuilder -> uriBuilder
-            .path("/api/users")
+            .path(apiConfig.getApiPrefix() + "/users")
             .queryParam("searchQuery", "john")
             .build())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
@@ -286,7 +286,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     UserDto responseBody = webTestClient.patch()
-        .uri("/api/users/{id}/activate", savedUser.getId())
+        .uri(apiConfig.getApiPrefix() + "/users/{id}/activate", savedUser.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .exchange()
         .expectStatus().isOk()
@@ -311,7 +311,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     UserDto responseBody = webTestClient.patch()
-        .uri("/api/users/{id}/deactivate", savedUser.getId())
+        .uri(apiConfig.getApiPrefix() + "/users/{id}/deactivate", savedUser.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .exchange()
         .expectStatus().isOk()
@@ -336,7 +336,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     webTestClient.delete()
-        .uri("/api/users/{id}", savedUser.getId())
+        .uri(apiConfig.getApiPrefix() + "/users/{id}", savedUser.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .exchange()
         .expectStatus().isNoContent();
@@ -354,7 +354,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // When
     webTestClient.post()
-        .uri("/api/users/{id}/reset-password", savedUser.getId())
+        .uri(apiConfig.getApiPrefix() + "/users/{id}/reset-password", savedUser.getId())
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
         .exchange()
         .expectStatus().isOk();
@@ -368,7 +368,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
   void shouldReturnNotFoundForNonExistentUser() {
     // When & Then
     webTestClient.get()
-        .uri("/api/users/{id}", "nonexistent-id")
+        .uri(apiConfig.getApiPrefix() + "/users/{id}", "nonexistent-id")
         .header(AUTHORIZATION, getToken())
         .exchange()
         .expectStatus().isNotFound();

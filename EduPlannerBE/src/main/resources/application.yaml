@@ -5,6 +5,9 @@ spring:
     mongodb:
       uri: mongodb://rootuser:rootpass@mongodb:27017/eduplanner?authSource=admin
 
+api:
+  prefix: /api
+
 jwt:
   expiration-hours: 24  # 24 hours
   refresh-expiration-hours: 168  # 7 days (7 * 24 hours)
