@@ -1,7 +1,6 @@
 package com.example.eduplannerbe.controller;
 
 import com.example.eduplannerbe.service.PDFGeneratorService;
-import com.example.eduplannerbe.service.SubjectPlanVersionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -22,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class PdfGeneratorController {
 
   private final PDFGeneratorService service;
-  private final SubjectPlanVersionService subjectPlanVersionService;
 
   @Operation(summary = "Generate PDF from subject plan version", description = "Generates a PDF file from the specified subject plan version.")
   @ApiResponses(value = {
