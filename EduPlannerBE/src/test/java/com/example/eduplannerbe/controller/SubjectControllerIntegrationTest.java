@@ -1,7 +1,6 @@
 package com.example.eduplannerbe.controller;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
-
 import com.example.eduplannerbe.AbstractIntegrationTest;
 import com.example.eduplannerbe.dto.SubjectDto;
 import com.example.eduplannerbe.entity.Subject;
@@ -16,13 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Integration test for SubjectController.
- *
- * This is an example integration test demonstrating:
- * - How to extend AbstractIntegrationTest
- * - How to use TestBuilders
- * - How to test REST endpoints with WebTestClient
- * - How to verify responses and database state
- * - How to use getTokenWithRoles for authentication
+ * <p>
+ * This is an example integration test demonstrating: - How to extend AbstractIntegrationTest - How
+ * to use TestBuilders - How to test REST endpoints with WebTestClient - How to verify responses and
+ * database state - How to use getTokenWithRoles for authentication
  */
 class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
@@ -72,6 +68,7 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
     // Then
     Assertions.assertNotNull(responseBody);
+    Assertions.assertEquals(savedSubject.getId(), responseBody.getId());
     Assertions.assertEquals("Mathematics", responseBody.getName());
     Assertions.assertEquals(3, responseBody.getGrades().size());
   }
