@@ -1,20 +1,21 @@
 package com.example.eduplannerbe.util;
 
 import com.example.eduplannerbe.entity.User;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 /**
- * Utility class for authentication-related operations.
- * Provides methods to retrieve the currently authenticated user from the SecurityContext.
+ * Utility class for authentication-related operations. Provides methods to retrieve the currently
+ * authenticated user from the SecurityContext.
  */
 @Component
 public class AuthUtil {
 
   /**
-   * Gets the currently authenticated user from the SecurityContext.
-   * The user object is populated from the JWT token and includes all necessary fields (ID, username, email, roles).
+   * Gets the currently authenticated user from the SecurityContext. The user object is populated
+   * from the JWT token and includes all necessary fields (ID, username, email, roles).
    *
    * @return the currently authenticated User entity
    * @throws org.springframework.security.core.AuthenticationException if no user is authenticated
@@ -23,12 +24,12 @@ public class AuthUtil {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication == null || !authentication.isAuthenticated()
         || authentication.getPrincipal().equals("anonymousUser")) {
-      throw new org.springframework.security.authentication.AuthenticationCredentialsNotFoundException(
+      throw new AuthenticationCredentialsNotFoundException(
           "User not authenticated");
     }
 
     if (!(authentication.getPrincipal() instanceof User user)) {
-      throw new org.springframework.security.authentication.AuthenticationCredentialsNotFoundException(
+      throw new AuthenticationCredentialsNotFoundException(
           "Invalid authentication principal");
     }
 
@@ -46,8 +47,8 @@ public class AuthUtil {
   }
 
   /**
-   * Gets the username of the currently authenticated user from the SecurityContext.
-   * This method is lightweight as it doesn't require a database lookup.
+   * Gets the username of the currently authenticated user from the SecurityContext. This method is
+   * lightweight as it doesn't require a database lookup.
    *
    * @return the username of the authenticated user, or "anonymous" if not authenticated
    */
