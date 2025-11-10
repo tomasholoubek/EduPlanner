@@ -133,19 +133,27 @@ public class ExportService {
       throws IOException {
     String template = Files.readString(Paths.get("src/main/resources/latex/latex_template.tex"));
 
-    // Determine orientation
-    String orientation = "landscape";
+    // Determine orientation and column widths
+    // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
+    String orientation = ", landscape";
+    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
-      orientation = settings.getPageOrientation().toString().toLowerCase();
+      if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
+        // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
+        orientation = "";
+        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+      }
     }
 
     return template
+        .replace("<<ORIENTATION>>", orientation)
+        .replace("<<TABLE_COLUMNS>>", tableColumns)
         .replace("<<PREDMET>>", version.getSubjectPlan().getSubject().getName())
         .replace("<<ROCNIK>>", version.getSubjectPlan().getGrade().getRomanNumeral())
         .replace("<<AUTOR>>", "Bc. Ondřej Dlouhý") // TODO: Replace with actual author
         .replace("<<ROK>>", String.valueOf(version.getSubjectPlan().getSchoolYear()))
-        .replace("<<MESICNI_PLANY>>", generateTableRowsForSingleTemplate(version.getMonthlyPlans()))
-        .replace("landscape", orientation.equals("portrait") ? "" : "landscape");
+        .replace("<<MESICNI_PLANY>>", generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
   }
 
   /**
@@ -187,14 +195,21 @@ public class ExportService {
     // Read base template
     String baseTemplate = Files.readString(Paths.get("src/main/resources/latex/latex_template.tex"));
 
-    // Determine orientation
-    String orientation = "landscape";
+    // Determine orientation and column widths
+    // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
+    String orientation = ", landscape";
+    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
-      orientation = settings.getPageOrientation().toString().toLowerCase();
+      if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
+        // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
+        orientation = "";
+        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+      }
     }
 
     // Apply orientation to the template
-    baseTemplate = baseTemplate.replace("landscape", orientation.equals("portrait") ? "" : "landscape");
+    baseTemplate = baseTemplate.replace("<<ORIENTATION>>", orientation);
 
     // Extract preamble (everything before \begin{document})
     int documentStartIndex = baseTemplate.indexOf("\\begin{document}");
@@ -234,7 +249,7 @@ public class ExportService {
 
       // Add table
       mergedContent.append("{\n");
-      mergedContent.append("\\begin{longtable}{|p{2cm}|p{6cm}|p{10cm}|p{7cm}|}\n");
+      mergedContent.append("\\begin{longtable}{").append(tableColumns).append("}\n");
       mergedContent.append("\\hline\n");
       mergedContent.append("\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
       mergedContent.append("\\hline\n");
