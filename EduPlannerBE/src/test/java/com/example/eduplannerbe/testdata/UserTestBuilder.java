@@ -47,4 +47,31 @@ public class UserTestBuilder {
         .createdAt(LocalDateTime.now())
         .build();
   }
+
+  /**
+   * Creates a User with ADMIN role.
+   *
+   * @return User with ADMIN role
+   */
+  public static User admin() {
+    return withRole(UserRole.ADMIN);
+  }
+
+  /**
+   * Creates a User with HEADMASTER role.
+   *
+   * @return User with HEADMASTER role
+   */
+  public static User headmaster() {
+    return withRole(UserRole.HEADMASTER);
+  }
+
+  /**
+   * Creates a User with TEACHER role.
+   *
+   * @return User with TEACHER role
+   */
+  public static User teacher() {
+    return withRole(UserRole.TEACHER);
+  }
 }
