@@ -20,7 +20,6 @@ public class SubjectPlanVersionService {
 
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
   private final SubjectPlanService subjectPlanService;
-  private final AuthUtil authUtil;
 
   public SubjectPlanVersion createSubjectPlanVersion(SubjectPlanVersion subjectPlanVersion) {
     SubjectPlan subjectPlan = subjectPlanService.getSubjectPlanById(
@@ -45,7 +44,7 @@ public class SubjectPlanVersionService {
 
   public SubjectPlanVersion submitForApproval(String id) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
-    User currentUser = authUtil.getCurrentUser();
+    User currentUser = AuthUtil.getCurrentUser();
 
     // Check if user is the author
     if (!version.getCreatedBy().getId().equals(currentUser.getId())) {
@@ -65,7 +64,7 @@ public class SubjectPlanVersionService {
 
   public SubjectPlanVersion approvePlan(String id, String approvalComment) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
-    User currentUser = authUtil.getCurrentUser();
+    User currentUser = AuthUtil.getCurrentUser();
 
     // Check if plan is in PENDING status
     if (version.getStatus() != Status.PENDING) {
@@ -84,7 +83,7 @@ public class SubjectPlanVersionService {
 
   public SubjectPlanVersion rejectPlan(String id, String rejectionReason) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
-    User currentUser = authUtil.getCurrentUser();
+    User currentUser = AuthUtil.getCurrentUser();
 
     // Check if plan is in PENDING status
     if (version.getStatus() != Status.PENDING) {

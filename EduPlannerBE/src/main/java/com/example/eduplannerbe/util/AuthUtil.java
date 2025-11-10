@@ -1,16 +1,16 @@
 package com.example.eduplannerbe.util;
 
 import com.example.eduplannerbe.entity.User;
+import lombok.experimental.UtilityClass;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 
 /**
  * Utility class for authentication-related operations. Provides methods to retrieve the currently
  * authenticated user from the SecurityContext.
  */
-@Component
+@UtilityClass
 public class AuthUtil {
 
   /**
@@ -20,7 +20,7 @@ public class AuthUtil {
    * @return the currently authenticated User entity
    * @throws org.springframework.security.core.AuthenticationException if no user is authenticated
    */
-  public User getCurrentUser() {
+  public static User getCurrentUser() {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication == null || !authentication.isAuthenticated()
         || authentication.getPrincipal().equals("anonymousUser")) {
@@ -42,7 +42,7 @@ public class AuthUtil {
    * @return the user ID
    * @throws RuntimeException if no user is authenticated or user is not found in database
    */
-  public String getCurrentUserId() {
+  public static String getCurrentUserId() {
     return getCurrentUser().getId();
   }
 
@@ -52,7 +52,7 @@ public class AuthUtil {
    *
    * @return the username of the authenticated user, or "anonymous" if not authenticated
    */
-  public String getCurrentUsername() {
+  public static String getCurrentUsername() {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication != null && authentication.isAuthenticated()) {
       return authentication.getName();

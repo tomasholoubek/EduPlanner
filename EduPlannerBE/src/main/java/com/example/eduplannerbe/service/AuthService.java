@@ -24,7 +24,6 @@ public class AuthService {
   private final AuthenticationManager authenticationManager;
   private final JwtTokenProvider jwtTokenProvider;
   private final UserMapper userMapper;
-  private final AuthUtil authUtil;
 
   public AuthResponseDto login(LoginRequestDto request) {
     log.info("Attempting login for user: {}", request.getUsername());
@@ -74,7 +73,7 @@ public class AuthService {
   }
 
   public UserDto getCurrentUser() {
-    User user = authUtil.getCurrentUser();
+    User user = AuthUtil.getCurrentUser();
     return userMapper.toDto(user);
   }
 }
