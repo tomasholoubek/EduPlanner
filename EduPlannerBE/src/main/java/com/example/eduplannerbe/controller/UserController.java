@@ -6,7 +6,6 @@ import com.example.eduplannerbe.dto.user.UserFilterDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;
 import com.example.eduplannerbe.facade.UserFacade;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -29,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/users")
 @RequiredArgsConstructor
 @Tag(name = "User Controller", description = "API for managing users (Admin only)")
-@SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
   private final UserFacade userFacade;

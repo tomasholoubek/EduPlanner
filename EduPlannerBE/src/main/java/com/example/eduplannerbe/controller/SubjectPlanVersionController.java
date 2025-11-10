@@ -7,7 +7,6 @@ import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
 import com.example.eduplannerbe.facade.SubjectPlanVersionFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -27,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/subject-plan-version")
 @RequiredArgsConstructor
 @Tag(name = "Subject Plan Version Controller", description = "API for managing subject plan versions and approval workflow")
-@SecurityRequirement(name = "bearerAuth")
 public class SubjectPlanVersionController {
 
   private final SubjectPlanVersionFacade facade;

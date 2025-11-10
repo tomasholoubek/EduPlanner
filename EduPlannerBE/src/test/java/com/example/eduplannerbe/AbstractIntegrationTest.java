@@ -78,6 +78,7 @@ public abstract class AbstractIntegrationTest {
         .username("username")
         .email("test@example.com")
         .roles(roles)
+        .isActive(true)
         .build();
 
     // Generate JWT token (no need to save user to database)

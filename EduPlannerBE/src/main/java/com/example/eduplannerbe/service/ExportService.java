@@ -1,0 +1,396 @@
+package com.example.eduplannerbe.service;
+
+import com.example.eduplannerbe.dto.export.ExportSettingsDto;
+import com.example.eduplannerbe.dto.export.TitlePageSettingsDto;
+import com.example.eduplannerbe.entity.MonthlyPlan;
+import com.example.eduplannerbe.entity.SubjectPlanVersion;
+import com.example.eduplannerbe.entity.Topic;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+/**
+ * Service for exporting subject plan versions to PDF.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ExportService {
+
+  private final SubjectPlanVersionService subjectPlanVersionService;
+
+  /**
+   * Exports a single subject plan version to PDF using the original template.
+   * Uses default LANDSCAPE orientation.
+   *
+   * @param subjectPlanVersionId ID of the version to export
+   * @return PDF file as byte array
+   * @throws IOException if PDF generation fails
+   * @throws InterruptedException if PDF compilation is interrupted
+   */
+  public byte[] exportSinglePdf(String subjectPlanVersionId)
+      throws IOException, InterruptedException {
+
+    SubjectPlanVersion version = subjectPlanVersionService.getSubjectPlanVersionById(
+        subjectPlanVersionId);
+
+    String latexContent = generateSingleLatexContent(version, null);
+    return compileLatexToPdf(latexContent);
+  }
+
+  /**
+   * Exports multiple subject plan versions as a single merged PDF.
+   * Uses the same format as single export (with headers for each plan).
+   *
+   * @param subjectPlanVersionIds list of IDs to export
+   * @param settings export settings
+   * @return PDF file as byte array
+   * @throws IOException if PDF generation fails
+   * @throws InterruptedException if PDF compilation is interrupted
+   */
+  public byte[] exportAsSinglePdf(List<String> subjectPlanVersionIds, ExportSettingsDto settings)
+      throws IOException, InterruptedException {
+
+    List<SubjectPlanVersion> versions = subjectPlanVersionIds.stream()
+        .map(subjectPlanVersionService::getSubjectPlanVersionById)
+        .toList();
+
+    String latexContent = generateMergedLatexContentWithHeaders(versions, settings);
+    return compileLatexToPdf(latexContent);
+  }
+
+  /**
+   * Exports multiple subject plan versions as separate PDFs in a ZIP archive.
+   * Each PDF uses the same format as single export (with headers).
+   *
+   * @param subjectPlanVersionIds list of IDs to export
+   * @param settings export settings (supports orientation)
+   * @return ZIP file as byte array
+   * @throws IOException if PDF generation or ZIP creation fails
+   * @throws InterruptedException if PDF compilation is interrupted
+   */
+  public byte[] exportAsZip(List<String> subjectPlanVersionIds, ExportSettingsDto settings)
+      throws IOException, InterruptedException {
+
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+    try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+      for (String versionId : subjectPlanVersionIds) {
+        SubjectPlanVersion version = subjectPlanVersionService.getSubjectPlanVersionById(
+            versionId);
+
+        // Use the same single template format for each PDF in the ZIP
+        String latexContent = generateSingleLatexContent(version, settings);
+        byte[] pdfBytes = compileLatexToPdf(latexContent);
+
+        String filename = generateFilename(version);
+        ZipEntry zipEntry = new ZipEntry(filename);
+        zos.putNextEntry(zipEntry);
+        zos.write(pdfBytes);
+        zos.closeEntry();
+      }
+    }
+
+    return baos.toByteArray();
+  }
+
+  /**
+   * Generates a filename for a subject plan version.
+   *
+   * @param version the subject plan version
+   * @return filename
+   */
+  private String generateFilename(SubjectPlanVersion version) {
+    String subject = version.getSubjectPlan().getSubject().getName();
+    String grade = version.getSubjectPlan().getGrade().getRomanNumeral();
+    String year = String.valueOf(version.getSubjectPlan().getSchoolYear());
+    String label = version.getLabel();
+
+    return String.format("%s_%s_%s_%s.pdf", subject, grade, year, label)
+        .replaceAll("[^a-zA-Z0-9._-]", "_");
+  }
+
+  /**
+   * Generates LaTeX content for a single subject plan version using the original template.
+   *
+   * @param version the subject plan version
+   * @param settings export settings (for orientation), can be null (defaults to LANDSCAPE)
+   * @return LaTeX content
+   * @throws IOException if template reading fails
+   */
+  private String generateSingleLatexContent(SubjectPlanVersion version, ExportSettingsDto settings)
+      throws IOException {
+    String template = Files.readString(Paths.get("src/main/resources/latex/latex_template.tex"));
+
+    // Determine orientation and column widths
+    // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
+    String orientation = ", landscape";
+    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+
+    if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
+      if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
+        // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
+        orientation = "";
+        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+      }
+    }
+
+    return template
+        .replace("<<ORIENTATION>>", orientation)
+        .replace("<<TABLE_COLUMNS>>", tableColumns)
+        .replace("<<PREDMET>>", version.getSubjectPlan().getSubject().getName())
+        .replace("<<ROCNIK>>", version.getSubjectPlan().getGrade().getRomanNumeral())
+        .replace("<<AUTOR>>", "Bc. Ondřej Dlouhý") // TODO: Replace with actual author
+        .replace("<<ROK>>", String.valueOf(version.getSubjectPlan().getSchoolYear()))
+        .replace("<<MESICNI_PLANY>>", generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
+  }
+
+  /**
+   * Generates LaTeX table rows for the original template format.
+   *
+   * @param monthlyPlans list of monthly plans
+   * @return LaTeX table rows
+   */
+  private String generateTableRowsForSingleTemplate(List<MonthlyPlan> monthlyPlans) {
+    StringBuilder tableRows = new StringBuilder();
+    for (MonthlyPlan monthlyPlan : monthlyPlans) {
+      tableRows.append("\\planRow{")
+          .append(escapeLatex(monthlyPlan.getMonth().getMonthName())).append("}{\\begin{itemize}\n");
+      for (Topic topic : monthlyPlan.getTopics()) {
+        tableRows.append("\\item ").append(escapeLatex(topic.getTitle())).append(" - ")
+            .append(topic.getEstimatedLessons()).append("h\n");
+      }
+      tableRows.append("\\end{itemize}}{")
+          .append(escapeLatex(monthlyPlan.getDescription())).append("}{")
+          .append(escapeLatex(monthlyPlan.getOutcome())).append("}\n");
+    }
+    return tableRows.toString();
+  }
+
+  /**
+   * Generates merged LaTeX content for multiple subject plan versions.
+   * Uses the same format as single export with headers for each plan.
+   *
+   * @param versions list of versions to merge
+   * @param settings export settings (supports title page and orientation)
+   * @return LaTeX content
+   * @throws IOException if template reading fails
+   */
+  private String generateMergedLatexContentWithHeaders(List<SubjectPlanVersion> versions,
+      ExportSettingsDto settings) throws IOException {
+
+    StringBuilder mergedContent = new StringBuilder();
+
+    // Read base template
+    String baseTemplate = Files.readString(Paths.get("src/main/resources/latex/latex_template.tex"));
+
+    // Determine orientation and column widths
+    // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
+    String orientation = ", landscape";
+    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+
+    if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
+      if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
+        // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
+        orientation = "";
+        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+      }
+    }
+
+    // Apply orientation to the template
+    baseTemplate = baseTemplate.replace("<<ORIENTATION>>", orientation);
+
+    // Extract preamble (everything before \begin{document})
+    int documentStartIndex = baseTemplate.indexOf("\\begin{document}");
+    String preamble = baseTemplate.substring(0, documentStartIndex);
+
+    mergedContent.append(preamble);
+    mergedContent.append("\\begin{document}\n\n");
+
+    // Set page numbering style
+    if (Boolean.TRUE.equals(settings.getIncludePageNumbers())) {
+      mergedContent.append("\\pagestyle{fancy}\n");
+      mergedContent.append("\\fancyfoot[C]{\\thepage}\n\n");
+    } else {
+      mergedContent.append("\\pagestyle{fancy}\n");
+      mergedContent.append("\\fancyfoot{}\n\n");
+    }
+
+    // Generate title page if enabled
+    if (Boolean.TRUE.equals(settings.getIncludeTitlePage())) {
+      mergedContent.append(generateTitlePageContent(settings.getTitlePageSettings(), versions));
+    }
+
+    // Generate each version with its own header
+    for (int i = 0; i < versions.size(); i++) {
+      SubjectPlanVersion version = versions.get(i);
+
+      // Set header for this version (preserve footer for page numbers)
+      mergedContent.append("% Header for ").append(version.getSubjectPlan().getSubject().getName()).append("\n");
+      mergedContent.append("\\lhead{\\textbf{Předmět: ").append(escapeLatex(version.getSubjectPlan().getSubject().getName())).append("}}\n");
+      mergedContent.append("\\chead{\\textbf{Ročník: ").append(version.getSubjectPlan().getGrade().getRomanNumeral()).append("}}\n");
+      mergedContent.append("\\rhead{\\textbf{").append(escapeLatex("Bc. Ondřej Dlouhý")).append("}}\n\n"); // TODO: Replace with actual author
+
+      // Add title for this plan
+      mergedContent.append("\\centering\n");
+      mergedContent.append("\\renewcommand{\\arraystretch}{1.5}\n");
+      mergedContent.append("\\textbf{\\huge{Tématický plán - ").append(version.getSubjectPlan().getSchoolYear()).append("}}\n\n");
+
+      // Add table
+      mergedContent.append("{\n");
+      mergedContent.append("\\begin{longtable}{").append(tableColumns).append("}\n");
+      mergedContent.append("\\hline\n");
+      mergedContent.append("\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+      mergedContent.append("\\hline\n");
+      mergedContent.append("\\endfirsthead\n");
+      mergedContent.append("\\hline\n");
+      mergedContent.append("\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+      mergedContent.append("\\hline\n");
+      mergedContent.append("\\endhead\n\n");
+
+      // Add monthly plans
+      mergedContent.append(generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
+
+      mergedContent.append("\\end{longtable}\n");
+      mergedContent.append("}\n\n");
+
+      // Add page break between versions (except after last one)
+      if (i < versions.size() - 1) {
+        mergedContent.append("\\newpage\n\n");
+      }
+    }
+
+    mergedContent.append("\\end{document}\n");
+
+    return mergedContent.toString();
+  }
+
+  /**
+   * Generates title page content for bulk export.
+   *
+   * @param settings title page settings
+   * @param versions versions being exported (for default values)
+   * @return LaTeX title page content
+   */
+  private String generateTitlePageContent(TitlePageSettingsDto settings,
+      List<SubjectPlanVersion> versions) {
+
+    StringBuilder titlePage = new StringBuilder();
+    titlePage.append("\\begin{titlepage}\n");
+    titlePage.append("\\centering\n");
+    titlePage.append("\\vspace*{5cm}\n");
+
+    // Title
+    String title = Objects.nonNull(settings) && Objects.nonNull(settings.getTitle())
+        ? settings.getTitle()
+        : "Tématické plány";
+    titlePage.append("\\textbf{\\Huge{").append(escapeLatex(title)).append("}}\\\\\n");
+    titlePage.append("\\vspace{1cm}\n");
+
+    // Subtitle
+    if (Objects.nonNull(settings) && Objects.nonNull(settings.getSubtitle())) {
+      titlePage.append("\\textbf{\\Large{").append(escapeLatex(settings.getSubtitle()))
+          .append("}}\\\\\n");
+      titlePage.append("\\vspace{1cm}\n");
+    }
+
+    // Author
+    String author = Objects.nonNull(settings) && Objects.nonNull(settings.getAuthor())
+        ? settings.getAuthor()
+        : "Bc. Ondřej Dlouhý";
+    titlePage.append("\\vspace{2cm}\n");
+    titlePage.append("\\textbf{\\large{Autor: ").append(escapeLatex(author)).append("}}\\\\\n");
+
+    // School
+    if (Objects.nonNull(settings) && Objects.nonNull(settings.getSchool())) {
+      titlePage.append("\\vspace{0.5cm}\n");
+      titlePage.append("\\textbf{").append(escapeLatex(settings.getSchool())).append("}\\\\\n");
+    }
+
+    // School year
+    if (Objects.nonNull(settings) && Objects.nonNull(settings.getSchoolYear())) {
+      titlePage.append("\\vspace{0.5cm}\n");
+      titlePage.append("\\textbf{").append(escapeLatex(settings.getSchoolYear()))
+          .append("}\\\\\n");
+    }
+
+    // Additional info
+    if (Objects.nonNull(settings) && Objects.nonNull(settings.getAdditionalInfo())) {
+      titlePage.append("\\vspace{1cm}\n");
+      titlePage.append(escapeLatex(settings.getAdditionalInfo())).append("\\\\\n");
+    }
+
+    titlePage.append("\\end{titlepage}\n");
+    titlePage.append("\\newpage\n");
+
+    return titlePage.toString();
+  }
+
+  /**
+   * Escapes special LaTeX characters.
+   *
+   * @param text text to escape
+   * @return escaped text
+   */
+  private String escapeLatex(String text) {
+    if (Objects.isNull(text)) {
+      return "";
+    }
+    return text
+        .replace("\\", "\\textbackslash{}")
+        .replace("&", "\\&")
+        .replace("%", "\\%")
+        .replace("$", "\\$")
+        .replace("#", "\\#")
+        .replace("_", "\\_")
+        .replace("{", "\\{")
+        .replace("}", "\\}")
+        .replace("~", "\\textasciitilde{}")
+        .replace("^", "\\textasciicircum{}");
+  }
+
+  /**
+   * Compiles LaTeX content to PDF.
+   *
+   * @param latexContent LaTeX content to compile
+   * @return PDF as byte array
+   * @throws IOException if compilation fails
+   * @throws InterruptedException if compilation is interrupted
+   */
+  private byte[] compileLatexToPdf(String latexContent) throws IOException, InterruptedException {
+    File tempTexFile = File.createTempFile("subject_plan_", ".tex");
+    Files.write(tempTexFile.toPath(), latexContent.getBytes());
+
+    // Run pdflatex twice for TOC to work correctly
+    for (int i = 0; i < 2; i++) {
+      ProcessBuilder processBuilder = new ProcessBuilder("pdflatex", "-interaction=nonstopmode",
+          tempTexFile.getAbsolutePath());
+      processBuilder.directory(tempTexFile.getParentFile());
+      processBuilder.redirectErrorStream(true);
+      Process process = processBuilder.start();
+
+      if (!process.waitFor(60, TimeUnit.SECONDS)) {
+        process.destroy();
+        throw new IOException("pdflatex process timed out");
+      }
+
+      if (process.exitValue() != 0) {
+        throw new IOException("pdflatex process failed");
+      }
+    }
+
+    Path pdfPath = Paths.get(tempTexFile.getAbsolutePath().replace(".tex", ".pdf"));
+    return Files.readAllBytes(pdfPath);
+  }
+}
