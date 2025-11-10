@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -31,6 +32,7 @@ public class DataLoader {
   private final SubjectRepository subjectRepository;
   private final SubjectPlanRepository subjectPlanRepository;
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
+  private final PasswordEncoder passwordEncoder;
 
   @PostConstruct
   public void init() {
@@ -42,25 +44,28 @@ public class DataLoader {
     User user1 = userRepository.save(User.builder()
         .id("testUser1")
         .username("admin")
-        .password("password") //TODO: use hashed values
+        .password(passwordEncoder.encode("password"))
         .email("admin@example.com")
         .roles(Set.of(UserRole.ADMIN))
+        .isActive(true)
         .build());
 
     User user2 = userRepository.save(User.builder()
         .id("testUser2")
         .username("headmaster")
-        .password("password")
+        .password(passwordEncoder.encode("password"))
         .email("headmaster@example.com")
         .roles(Set.of(UserRole.HEADMASTER))
+        .isActive(true)
         .build());
 
     User user3 = userRepository.save(User.builder()
         .id("testUser3")
         .username("teacher")
-        .password("password")
+        .password(passwordEncoder.encode("password"))
         .email("teacher@example.com")
         .roles(Set.of(UserRole.TEACHER))
+        .isActive(true)
         .build());
 
     Subject subject1 = subjectRepository.save(Subject.builder()
