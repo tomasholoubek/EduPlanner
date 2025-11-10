@@ -1,0 +1,120 @@
+package com.example.eduplannerbe.controller;
+
+import com.example.eduplannerbe.dto.export.BulkExportRequestDto;
+import com.example.eduplannerbe.dto.export.ExportSettingsDto;
+import com.example.eduplannerbe.enums.ExportFormat;
+import com.example.eduplannerbe.mapper.ExportMapper;
+import com.example.eduplannerbe.service.ExportService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import java.io.IOException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * REST controller for bulk export operations.
+ */
+@Slf4j
+@RestController
+@RequestMapping("/export")
+@RequiredArgsConstructor
+public class ExportController {
+
+  private final ExportService exportService;
+  private final ExportMapper exportMapper;
+
+  /**
+   * Export a single subject plan version to PDF.
+   *
+   * @param subjectPlanVersionId the ID of the subject plan version to export
+   * @return PDF file as byte array
+   * @throws IOException          if PDF generation fails
+   * @throws InterruptedException if PDF compilation is interrupted
+   */
+  @Operation(
+      summary = "Export single subject plan version",
+      description = "Export a single subject plan version as PDF")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "PDF generated successfully"),
+      @ApiResponse(responseCode = "404", description = "Subject plan version not found")
+  })
+  @PostMapping("/single/{subjectPlanVersionId}")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER', 'TEACHER')")
+  public ResponseEntity<byte[]> exportSingle(@PathVariable String subjectPlanVersionId)
+      throws IOException, InterruptedException {
+
+    byte[] pdfBytes = exportService.exportSinglePdf(subjectPlanVersionId);
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"subject-plan.pdf\"");
+    headers.setContentType(MediaType.parseMediaType("application/pdf"));
+
+    return ResponseEntity.ok()
+        .headers(headers)
+        .body(pdfBytes);
+  }
+
+  /**
+   * Bulk export of subject plan versions to PDF.
+   *
+   * @param request the bulk export request containing IDs and settings
+   * @return PDF file or ZIP archive as byte array
+   * @throws IOException          if PDF generation fails
+   * @throws InterruptedException if PDF compilation is interrupted
+   */
+  @Operation(
+      summary = "Bulk export subject plan versions",
+      description = "Export multiple subject plan versions as a single PDF or ZIP archive with individual PDFs")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Export generated successfully"),
+      @ApiResponse(responseCode = "400", description = "Invalid request"),
+      @ApiResponse(responseCode = "404", description = "One or more subject plan versions not found")
+  })
+  @PostMapping("/bulk")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER', 'TEACHER')")
+  public ResponseEntity<byte[]> bulkExport(@Valid @RequestBody BulkExportRequestDto request)
+      throws IOException, InterruptedException {
+
+    // Apply default settings using mapper
+    ExportSettingsDto settings = exportMapper.applyDefaultSettings(request.getExportSettings());
+
+    byte[] exportBytes;
+    String filename;
+    String contentType;
+
+    if (request.getExportFormat() == ExportFormat.SINGLE_PDF) {
+      exportBytes = exportService.exportAsSinglePdf(
+          request.getSubjectPlanVersionIds(),
+          settings
+      );
+      filename = "subject-plans-export.pdf";
+      contentType = "application/pdf";
+    } else {
+      exportBytes = exportService.exportAsZip(
+          request.getSubjectPlanVersionIds(),
+          settings
+      );
+      filename = "subject-plans-export.zip";
+      contentType = "application/zip";
+    }
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"");
+    headers.setContentType(MediaType.parseMediaType(contentType));
+
+    return ResponseEntity.ok()
+        .headers(headers)
+        .body(exportBytes);
+  }
+}
