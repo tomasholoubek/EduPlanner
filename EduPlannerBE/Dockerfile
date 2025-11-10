@@ -1,5 +1,5 @@
-# Použij OpenJDK jako základní obraz
-FROM openjdk:23-jdk-slim
+# Použij eclipse-temurin 21 jako základní obraz
+FROM eclipse-temurin:21-jdk-jammy
 
 # Aktualizace a instalace TeX Live
 RUN apt-get update && apt-get install -y texlive-full
