@@ -11,6 +11,12 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: rootpass
     networks:
       - mongodb_network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh mongodb://rootuser:rootpass@localhost:27017/?authSource=admin --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   app:
     build: .
@@ -22,7 +28,8 @@ services:
     environment:
       - JAVA_OPTS=-Xmx512m
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     networks:
       - mongodb_network
 
