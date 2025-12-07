@@ -1,0 +1,227 @@
+import React from 'react';
+import {
+  Drawer,
+  Box,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+  Divider,
+  Chip,
+  Avatar,
+  Button,
+} from '@mui/material';
+import {
+  Dashboard as DashboardIcon,
+  MenuBook as MenuBookIcon,
+  Assignment as AssignmentIcon,
+  CheckCircle as CheckCircleIcon,
+  People as PeopleIcon,
+  School as SchoolIcon,
+  Logout as LogoutIcon,
+} from '@mui/icons-material';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+
+const DRAWER_WIDTH = 260;
+
+interface MenuItem {
+  text: string;
+  icon: React.ReactElement;
+  path: string;
+  roles?: string[];
+}
+
+const menuItems: MenuItem[] = [
+  {
+    text: 'Dashboard',
+    icon: <DashboardIcon />,
+    path: '/',
+  },
+  {
+    text: 'Předměty',
+    icon: <MenuBookIcon />,
+    path: '/subjects',
+  },
+  {
+    text: 'Plány předmětů',
+    icon: <AssignmentIcon />,
+    path: '/plans',
+  },
+  {
+    text: 'Ke schválení',
+    icon: <CheckCircleIcon />,
+    path: '/approval',
+    roles: ['HEADMASTER', 'ADMIN'],
+  },
+  {
+    text: 'Uživatelé',
+    icon: <PeopleIcon />,
+    path: '/users',
+    roles: ['ADMIN'],
+  },
+];
+
+const Sidebar: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, logout } = useAuth();
+
+  const handleNavigation = (path: string) => {
+    navigate(path);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const hasRole = (roles?: string[]) => {
+    if (!roles || !user) return true;
+    return roles.some(role => user.roles.includes(role));
+  };
+
+  return (
+    <Drawer
+      variant="permanent"
+      sx={{
+        width: DRAWER_WIDTH,
+        flexShrink: 0,
+        '& .MuiDrawer-paper': {
+          width: DRAWER_WIDTH,
+          boxSizing: 'border-box',
+          bgcolor: '#f8fafc',
+        },
+      }}
+    >
+      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        {/* Logo and Title */}
+        <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              borderRadius: 2,
+              bgcolor: 'primary.main',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <SchoolIcon sx={{ color: 'white', fontSize: 28 }} />
+          </Box>
+          <Box>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: '#1e293b', lineHeight: 1.2 }}>
+              EduPlanner
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
+              Správa plánů výuky
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Navigation Menu */}
+        <Box sx={{ flexGrow: 1, px: 2 }}>
+          <List sx={{ py: 0 }}>
+            {menuItems.map((item) => {
+              if (!hasRole(item.roles)) return null;
+
+              const isActive = location.pathname === item.path;
+
+              return (
+                <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
+                  <ListItemButton
+                    onClick={() => handleNavigation(item.path)}
+                    sx={{
+                      borderRadius: 2,
+                      py: 1.25,
+                      px: 2,
+                      bgcolor: isActive ? 'rgba(20, 184, 166, 0.08)' : 'transparent',
+                      color: isActive ? 'primary.main' : 'text.secondary',
+                      '&:hover': {
+                        bgcolor: isActive ? 'rgba(20, 184, 166, 0.12)' : 'rgba(0, 0, 0, 0.04)',
+                      },
+                    }}
+                  >
+                    <ListItemIcon
+                      sx={{
+                        minWidth: 40,
+                        color: isActive ? 'primary.main' : 'text.secondary',
+                      }}
+                    >
+                      {item.icon}
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={item.text}
+                      primaryTypographyProps={{
+                        fontSize: '0.875rem',
+                        fontWeight: isActive ? 600 : 500,
+                      }}
+                    />
+                  </ListItemButton>
+                </ListItem>
+              );
+            })}
+          </List>
+        </Box>
+
+        {/* User Profile Section */}
+        <Box>
+          <Divider sx={{ mb: 2 }} />
+          <Box sx={{ px: 3, pb: 2 }}>
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
+                {user?.name || 'Uživatel'}
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
+                {user?.email || ''}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
+                {user?.roles.map((role) => (
+                  <Chip
+                    key={role}
+                    label={role}
+                    size="small"
+                    sx={{
+                      height: 22,
+                      fontSize: '0.6875rem',
+                      fontWeight: 600,
+                      bgcolor: 'primary.main',
+                      color: 'white',
+                      '& .MuiChip-label': {
+                        px: 1,
+                      },
+                    }}
+                  />
+                ))}
+              </Box>
+            </Box>
+            <Button
+              fullWidth
+              variant="outlined"
+              startIcon={<LogoutIcon />}
+              onClick={handleLogout}
+              sx={{
+                borderColor: 'divider',
+                color: 'text.secondary',
+                textTransform: 'none',
+                fontWeight: 500,
+                '&:hover': {
+                  borderColor: 'error.main',
+                  color: 'error.main',
+                  bgcolor: 'rgba(239, 68, 68, 0.04)',
+                },
+              }}
+            >
+              Odhlásit se
+            </Button>
+          </Box>
+        </Box>
+      </Box>
+    </Drawer>
+  );
+};
+
+export default Sidebar;
