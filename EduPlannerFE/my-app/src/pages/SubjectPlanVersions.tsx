@@ -30,7 +30,7 @@ import {SubjectPlanControllerApi} from '../api/apis/SubjectPlanControllerApi';
 import {getApiConfig} from '../api/apiConfig';
 import {useParams} from 'react-router-dom';
 import SubjectPlanVersionForm from '../components/SubjectPlanVersionForm';
-import {formatDate, formatSchoolYear, t, translateEnum} from '../utils';
+import {formatDateTime, formatSchoolYear, t, translateEnum} from '../utils';
 
 const SubjectPlanVersions: React.FC = () => {
   const {subjectPlanId} = useParams<{ subjectPlanId: string }>();
@@ -240,7 +240,7 @@ const SubjectPlanVersions: React.FC = () => {
                   {subjectPlanVersionDtos.map((dto) => (
                       <TableRow key={dto.id} hover
                                 sx={{'&:last-child td, &:last-child th': {border: 0}}}>
-                        <TableCell>{formatDate(dto.createdAt)}</TableCell>
+                        <TableCell>{formatDateTime(dto.createdAt)}</TableCell>
                         <TableCell>{dto.createdBy || '-'}</TableCell>
                         <TableCell>{dto.label || <Typography variant="body2"
                                                              color="text.disabled">{t('common.labels.noData')}</Typography>}</TableCell>

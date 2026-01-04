@@ -164,7 +164,7 @@
     "subtitle": "Správa verzí výukového plánu",
     "createButton": "Nová verze",
     "table": {
-      "date": "Datum",
+      "date": "Datum a čas",
       "author": "Autor",
       "label": "Poznámka",
       "status": "Stav",
