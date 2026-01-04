@@ -8,7 +8,12 @@ FROM eclipse-temurin:21-jdk-jammy AS builder
 # RUN apt-get update && apt-get install -y texlive-full && rm -rf /var/lib/apt/lists/*
 
 # Option 2: Basic TeX Live (much smaller and faster) - recommended for most use cases
-RUN apt-get update && apt-get install -y texlive-latex-base texlive-fonts-recommended && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y \
+    texlive-latex-base \
+    texlive-fonts-recommended \
+    texlive-latex-extra \
+    texlive-lang-czechslovak \
+    && rm -rf /var/lib/apt/lists/*
 
 # Option 3: No TeX Live (smallest and fastest) - uncomment if you don't need LaTeX in runtime
 # RUN apt-get update && apt-get clean && rm -rf /var/lib/apt/lists/*
@@ -37,7 +42,13 @@ FROM eclipse-temurin:21-jre-jammy
 # RUN apt-get update && apt-get install -y texlive-full && rm -rf /var/lib/apt/lists/*
 
 # Option 2: Basic TeX Live (recommended)
-RUN apt-get update && apt-get install -y texlive-latex-base texlive-fonts-recommended curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y \
+    texlive-latex-base \
+    texlive-fonts-recommended \
+    texlive-latex-extra \
+    texlive-lang-czechslovak \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
 # Option 3: No TeX Live
 # RUN apt-get update && apt-get clean && rm -rf /var/lib/apt/lists/*

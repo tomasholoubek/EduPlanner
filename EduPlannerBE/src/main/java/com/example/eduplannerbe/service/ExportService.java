@@ -5,19 +5,24 @@ import com.example.eduplannerbe.dto.export.TitlePageSettingsDto;
 import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.Topic;
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationContext;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 /**
@@ -29,6 +34,7 @@ import org.springframework.stereotype.Service;
 public class ExportService {
 
   private final SubjectPlanVersionService subjectPlanVersionService;
+  private final ApplicationContext applicationContext;
 
   /**
    * Exports a single subject plan version to PDF using the original template.
@@ -122,6 +128,19 @@ public class ExportService {
   }
 
   /**
+   * Loads the LaTeX template from resources.
+   *
+   * @return LaTeX template content
+   * @throws IOException if template reading fails
+   */
+  private String loadLatexTemplate() throws IOException {
+    Resource resource = applicationContext.getResource("classpath:latex/latex_template.tex");
+    try (var inputStream = resource.getInputStream()) {
+      return new String(inputStream.readAllBytes());
+    }
+  }
+
+  /**
    * Generates LaTeX content for a single subject plan version using the original template.
    *
    * @param version the subject plan version
@@ -131,7 +150,7 @@ public class ExportService {
    */
   private String generateSingleLatexContent(SubjectPlanVersion version, ExportSettingsDto settings)
       throws IOException {
-    String template = Files.readString(Paths.get("src/main/resources/latex/latex_template.tex"));
+    String template = loadLatexTemplate();
 
     // Determine orientation and column widths
     // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
@@ -193,7 +212,7 @@ public class ExportService {
     StringBuilder mergedContent = new StringBuilder();
 
     // Read base template
-    String baseTemplate = Files.readString(Paths.get("src/main/resources/latex/latex_template.tex"));
+    String baseTemplate = loadLatexTemplate();
 
     // Determine orientation and column widths
     // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
@@ -372,6 +391,8 @@ public class ExportService {
     File tempTexFile = File.createTempFile("subject_plan_", ".tex");
     Files.write(tempTexFile.toPath(), latexContent.getBytes());
 
+    log.info("Created temp LaTeX file: {}", tempTexFile.getAbsolutePath());
+
     // Run pdflatex twice for TOC to work correctly
     for (int i = 0; i < 2; i++) {
       ProcessBuilder processBuilder = new ProcessBuilder("pdflatex", "-interaction=nonstopmode",
@@ -380,17 +401,36 @@ public class ExportService {
       processBuilder.redirectErrorStream(true);
       Process process = processBuilder.start();
 
+      // Capture process output
+      String processOutput;
+      try (BufferedReader reader = new BufferedReader(
+          new InputStreamReader(process.getInputStream()))) {
+        processOutput = reader.lines().collect(Collectors.joining("\n"));
+      }
+
       if (!process.waitFor(60, TimeUnit.SECONDS)) {
         process.destroy();
+        log.error("pdflatex process timed out. Output:\n{}", processOutput);
         throw new IOException("pdflatex process timed out");
       }
 
       if (process.exitValue() != 0) {
-        throw new IOException("pdflatex process failed");
+        log.error("pdflatex process failed with exit code {}. Output:\n{}",
+            process.exitValue(), processOutput);
+        throw new IOException("pdflatex process failed with exit code " + process.exitValue()
+            + ". Check logs for details.");
       }
+
+      log.debug("pdflatex run {} completed successfully", i + 1);
     }
 
     Path pdfPath = Paths.get(tempTexFile.getAbsolutePath().replace(".tex", ".pdf"));
+
+    if (!Files.exists(pdfPath)) {
+      log.error("PDF file was not created at expected path: {}", pdfPath);
+      throw new IOException("PDF file was not generated at: " + pdfPath);
+    }
+
     return Files.readAllBytes(pdfPath);
   }
 }
