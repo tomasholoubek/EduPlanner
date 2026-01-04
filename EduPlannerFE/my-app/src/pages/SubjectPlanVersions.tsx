@@ -38,6 +38,7 @@ const SubjectPlanVersions: React.FC = () => {
   const [subjectPlanVersionDtos, setSubjectPlanVersionDtos] = useState<SubjectPlanVersionDto[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedVersion, setSelectedVersion] = useState<SubjectPlanVersionCreateDto | undefined>(undefined);
+  const [selectedVersionId, setSelectedVersionId] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +82,7 @@ const SubjectPlanVersions: React.FC = () => {
         monthlyPlans: version.monthlyPlans,
         subjectPlanId: version.subjectPlan?.id,
       });
+      setSelectedVersionId(id);
       setIsDialogOpen(true);
     } catch (error) {
       console.error('Error fetching version details:', error);
@@ -89,6 +91,7 @@ const SubjectPlanVersions: React.FC = () => {
 
   const handleCreate = () => {
     setSelectedVersion(undefined);
+    setSelectedVersionId(undefined);
     setIsDialogOpen(true);
   };
 
@@ -273,7 +276,7 @@ const SubjectPlanVersions: React.FC = () => {
             </TableContainer>
         )}
 
-        <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)} fullWidth maxWidth="md">
+        <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)} fullWidth maxWidth="lg">
           <DialogTitle sx={{
             m: 0,
             p: 2,
@@ -292,6 +295,7 @@ const SubjectPlanVersions: React.FC = () => {
             <Box sx={{mt: 1}}>
               <SubjectPlanVersionForm
                   initialData={selectedVersion}
+                  versionId={selectedVersionId}
                   onSubmit={handleSubmit}
                   onCancel={() => setIsDialogOpen(false)}
                   loading={actionLoading}

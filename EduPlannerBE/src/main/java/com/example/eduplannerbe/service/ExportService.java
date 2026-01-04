@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -136,7 +137,7 @@ public class ExportService {
   private String loadLatexTemplate() throws IOException {
     Resource resource = applicationContext.getResource("classpath:latex/latex_template.tex");
     try (var inputStream = resource.getInputStream()) {
-      return new String(inputStream.readAllBytes());
+      return new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
 
@@ -185,12 +186,19 @@ public class ExportService {
     StringBuilder tableRows = new StringBuilder();
     for (MonthlyPlan monthlyPlan : monthlyPlans) {
       tableRows.append("\\planRow{")
-          .append(escapeLatex(monthlyPlan.getMonth().getMonthName())).append("}{\\begin{itemize}\n");
-      for (Topic topic : monthlyPlan.getTopics()) {
-        tableRows.append("\\item ").append(escapeLatex(topic.getTitle())).append(" - ")
-            .append(topic.getEstimatedLessons()).append("h\n");
+          .append(escapeLatex(monthlyPlan.getMonth().getMonthName())).append("}{");
+
+      List<Topic> topics = monthlyPlan.getTopics();
+      if (topics != null && !topics.isEmpty()) {
+        tableRows.append("\\begin{itemize}\n");
+        for (Topic topic : topics) {
+          tableRows.append("\\item ").append(escapeLatex(topic.getTitle())).append(" - ")
+              .append(topic.getEstimatedLessons()).append("h\n");
+        }
+        tableRows.append("\\end{itemize}");
       }
-      tableRows.append("\\end{itemize}}{")
+
+      tableRows.append("}{")
           .append(escapeLatex(monthlyPlan.getDescription())).append("}{")
           .append(escapeLatex(monthlyPlan.getOutcome())).append("}\n");
     }
@@ -389,7 +397,7 @@ public class ExportService {
    */
   private byte[] compileLatexToPdf(String latexContent) throws IOException, InterruptedException {
     File tempTexFile = File.createTempFile("subject_plan_", ".tex");
-    Files.write(tempTexFile.toPath(), latexContent.getBytes());
+    Files.write(tempTexFile.toPath(), latexContent.getBytes(StandardCharsets.UTF_8));
 
     log.info("Created temp LaTeX file: {}", tempTexFile.getAbsolutePath());
 
