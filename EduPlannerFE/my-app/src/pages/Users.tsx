@@ -26,28 +26,56 @@ import {
   Search as SearchIcon,
   MoreVert as MoreVertIcon,
   PersonAdd as PersonAddIcon,
+  Edit as EditIcon,
 } from '@mui/icons-material';
+import UserFormDialog from '../components/UserFormDialog';
+import { UserControllerApi } from '../api/apis';
+import { getApiConfig } from '../api/apiConfig';
+import { UserCreateDto, UserDto, UserUpdateDto } from '../api/models';
 
 
 const Users: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const { users, loading, error } = useUsers({ searchQuery });
+  const { users, loading, error, refetch } = useUsers({ searchQuery });
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedUser, setSelectedUser] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<UserDto | undefined>(undefined);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, userId: string) => {
     setAnchorEl(event.currentTarget);
-    setSelectedUser(userId);
+    setSelectedUserId(userId);
   };
 
   const handleMenuClose = () => {
     setAnchorEl(null);
-    setSelectedUser(null);
+    setSelectedUserId(null);
   };
 
   const handleCreateUser = () => {
-    // TODO: Open dialog to create new user
-    console.log('Create new user');
+    setEditingUser(undefined);
+    setIsDialogOpen(true);
+  };
+
+  const handleEditUser = () => {
+    const user = users.find(u => u.id === selectedUserId);
+    setEditingUser(user);
+    setIsDialogOpen(true);
+    handleMenuClose();
+  };
+
+  const handleSubmit = async (user: UserCreateDto | UserUpdateDto, id?: string) => {
+    const userApi = new UserControllerApi(getApiConfig());
+    try {
+      if (id) {
+        await userApi.updateUser({ id, userUpdateDto: user as UserUpdateDto });
+      } else {
+        await userApi.createUser({ userCreateDto: user as UserCreateDto });
+      }
+      refetch();
+    } catch (error) {
+      console.error('Error saving user:', error);
+    }
   };
 
 
@@ -220,13 +248,23 @@ const Users: React.FC = () => {
 
       {/* Action Menu */}
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-        <MenuItem onClick={handleMenuClose}>{t('users.actions.edit')}</MenuItem>
+        <MenuItem onClick={handleEditUser}>
+          <EditIcon sx={{ mr: 1, fontSize: '1.25rem' }} />
+          {t('users.actions.edit')}
+        </MenuItem>
         <MenuItem onClick={handleMenuClose}>{t('users.actions.resetPassword')}</MenuItem>
         <MenuItem onClick={handleMenuClose}>{t('users.actions.deactivate')}</MenuItem>
         <MenuItem onClick={handleMenuClose} sx={{ color: 'error.main' }}>
           {t('users.actions.delete')}
         </MenuItem>
       </Menu>
+
+      <UserFormDialog
+        open={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        onSubmit={handleSubmit}
+        initialData={editingUser}
+      />
     </Box>
   );
 };

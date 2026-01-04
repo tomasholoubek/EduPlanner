@@ -159,6 +159,28 @@
       "status": "Stav"
     }
   },
+  "subjectPlanVersions": {
+    "title": "Verze výukového plánu",
+    "subtitle": "Správa verzí výukového plánu",
+    "createButton": "Nová verze",
+    "table": {
+      "date": "Datum",
+      "author": "Autor",
+      "label": "Poznámka",
+      "status": "Stav",
+      "approved": "Schváleno",
+      "actions": "Akce"
+    },
+    "emptyState": {
+      "title": "Žádné verze",
+      "subtitle": "Pro tento plán zatím nebyly vytvořeny žádné verze",
+      "createButton": "Vytvořit první verzi"
+    },
+    "dialog": {
+      "createTitle": "Nová verze plánu",
+      "editTitle": "Upravit verzi plánu"
+    }
+  },
   "auth": {
     "login": {
       "title": "Přihlášení",

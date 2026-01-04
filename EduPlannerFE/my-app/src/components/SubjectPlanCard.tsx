@@ -1,10 +1,11 @@
 import React from 'react';
-import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
-import { SubjectPlanDto } from '../api/models/SubjectPlanDto';
-import { useNavigate } from 'react-router-dom';
+import {Box, Card, CardContent, Typography} from '@mui/material';
+import {Assignment as AssignmentIcon} from '@mui/icons-material';
+import {SubjectPlanDto} from '../api';
+import {useNavigate} from 'react-router-dom';
+import {formatSchoolYear, translateEnum} from '../utils';
 
-const SubjectPlanCard: React.FC<{ subjectPlan: SubjectPlanDto }> = ({ subjectPlan }) => {
+const SubjectPlanCard: React.FC<{ subjectPlan: SubjectPlanDto }> = ({subjectPlan}) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -12,24 +13,45 @@ const SubjectPlanCard: React.FC<{ subjectPlan: SubjectPlanDto }> = ({ subjectPla
   };
 
   return (
-    <Paper
-      elevation={8}
-      sx={{
-        p: 5,
-        textAlign: 'center',
-        borderRadius: 5,
-        cursor: 'pointer', // Change cursor to pointer on hover
-        transition: 'transform 0.2s ease, box-shadow 0.2s ease', // Smooth hover effect
-        '&:hover': {
-          transform: 'scale(1.03)', // Slightly enlarge the card on hover
-          boxShadow: 10, // Increase shadow on hover
-        },
-      }}
-      onClick={handleClick} // Handle click event
-    >
-      <Typography variant="h4">{subjectPlan.subject.name}</Typography>
-      <Typography variant="h4">{subjectPlan.grade}</Typography>
-    </Paper>
+      <Card
+          onClick={handleClick}
+          sx={{
+            height: '100%',
+            cursor: 'pointer',
+            position: 'relative',
+            transition: 'all 0.2s',
+            '&:hover': {
+              transform: 'translateY(-4px)',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+            },
+          }}
+      >
+        <CardContent>
+          <Box
+              sx={{
+                width: 48,
+                height: 48,
+                borderRadius: 2,
+                bgcolor: 'rgba(20, 184, 166, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: 2,
+              }}
+          >
+            <AssignmentIcon sx={{color: 'primary.main', fontSize: 28}}/>
+          </Box>
+          <Typography variant="h6" sx={{fontWeight: 600, mb: 0.5}}>
+            {subjectPlan.subject.name}
+          </Typography>
+          <Typography variant="body2" color="primary" sx={{fontWeight: 600, mb: 1}}>
+            {translateEnum.grade(subjectPlan.grade)}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{display: 'block'}}>
+            Školní rok: {formatSchoolYear(subjectPlan.schoolYear)}
+          </Typography>
+        </CardContent>
+      </Card>
   );
 };
 

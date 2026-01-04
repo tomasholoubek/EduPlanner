@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import Subjects from './pages/Subjects';
-import Plans from './pages/Plans';
 import Approval from './pages/Approval';
 import Users from './pages/Users';
 import SubjectPlans from './pages/SubjectPlans';
@@ -54,7 +53,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <Plans />
+                <SubjectPlans />
               </Layout>
             </ProtectedRoute>
           }

@@ -21,9 +21,11 @@ import {
   People as PeopleIcon,
   School as SchoolIcon,
   Logout as LogoutIcon,
+  Person as PersonIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import ProfileFormDialog from './ProfileFormDialog';
 
 const DRAWER_WIDTH = 260;
 
@@ -68,6 +70,7 @@ const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const [isProfileOpen, setIsProfileOpen] = React.useState(false);
 
   const handleNavigation = (path: string) => {
     navigate(path);
@@ -201,6 +204,26 @@ const Sidebar: React.FC = () => {
             <Button
               fullWidth
               variant="outlined"
+              startIcon={<PersonIcon />}
+              onClick={() => setIsProfileOpen(true)}
+              sx={{
+                mb: 1,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                textTransform: 'none',
+                fontWeight: 500,
+                '&:hover': {
+                  borderColor: 'primary.main',
+                  color: 'primary.main',
+                  bgcolor: 'rgba(20, 184, 166, 0.04)',
+                },
+              }}
+            >
+              Můj profil
+            </Button>
+            <Button
+              fullWidth
+              variant="outlined"
               startIcon={<LogoutIcon />}
               onClick={handleLogout}
               sx={{
@@ -220,6 +243,11 @@ const Sidebar: React.FC = () => {
           </Box>
         </Box>
       </Box>
+
+      <ProfileFormDialog
+        open={isProfileOpen}
+        onClose={() => setIsProfileOpen(false)}
+      />
     </Drawer>
   );
 };
