@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useUsers } from '../hooks/useUsers';
+import { formatDate, formatSet, t } from '../utils';
 import {
   Box,
   Typography,
@@ -26,41 +28,12 @@ import {
   PersonAdd as PersonAddIcon,
 } from '@mui/icons-material';
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  username: string;
-  roles: string[];
-  isActive: boolean;
-  createdAt: string;
-}
 
 const Users: React.FC = () => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const { users, loading, error } = useUsers({ searchQuery });
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
-
-  useEffect(() => {
-    // TODO: Fetch users from API
-    // const fetchUsers = async () => {
-    //   try {
-    //     setLoading(true);
-    //     const api = new UserControllerApi();
-    //     const data = await api.getAllUsers();
-    //     setUsers(data);
-    //   } catch (err) {
-    //     setError('Nepodařilo se načíst uživatele');
-    //   } finally {
-    //     setLoading(false);
-    //   }
-    // };
-    // fetchUsers();
-    setUsers([]);
-  }, []);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, userId: string) => {
     setAnchorEl(event.currentTarget);
@@ -77,21 +50,17 @@ const Users: React.FC = () => {
     console.log('Create new user');
   };
 
-  const filteredUsers = users.filter(
-    (user) =>
-      user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.username.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
-  const getRoleChips = (roles: string[]) => {
+  const getRoleChips = (roles?: Set<string>) => {
     const roleColors: Record<string, 'primary' | 'secondary' | 'default'> = {
       ADMIN: 'primary',
       HEADMASTER: 'secondary',
       TEACHER: 'default',
     };
 
-    return roles.map((role) => (
+    if (!roles) return null;
+
+    return formatSet(roles).map((role) => (
       <Chip
         key={role}
         label={role}
@@ -108,10 +77,10 @@ const Users: React.FC = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>
-            Uživatelé
+            {t('users.title')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Správa uživatelů systému
+            {t('users.subtitle')}
           </Typography>
         </Box>
         <Button
@@ -124,7 +93,7 @@ const Users: React.FC = () => {
             px: 3,
           }}
         >
-          Nový uživatel
+          {t('users.createButton')}
         </Button>
       </Box>
 
@@ -132,7 +101,7 @@ const Users: React.FC = () => {
       <Box sx={{ mb: 3 }}>
         <TextField
           fullWidth
-          placeholder="Hledat uživatele podle jména, emailu nebo uživatelského jména..."
+          placeholder={t('users.searchPlaceholder')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           InputProps={{
@@ -185,10 +154,10 @@ const Users: React.FC = () => {
             <PersonAddIcon sx={{ fontSize: 48, color: 'text.secondary' }} />
           </Box>
           <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-            Žádní uživatelé
+            {t('users.emptyState.title')}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Vytvořte prvního uživatele
+            {t('users.emptyState.subtitle')}
           </Typography>
           <Button
             variant="contained"
@@ -199,30 +168,30 @@ const Users: React.FC = () => {
               fontWeight: 600,
             }}
           >
-            Vytvořit uživatele
+            {t('users.emptyState.createButton')}
           </Button>
         </Box>
       )}
 
       {/* Users Table */}
-      {!loading && filteredUsers.length > 0 && (
+      {!loading && users.length > 0 && (
         <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Jméno</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Uživatelské jméno</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Role</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Stav</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Vytvořeno</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('users.table.name')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('users.table.email')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('users.table.username')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('users.table.roles')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('users.table.status')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('users.table.createdAt')}</TableCell>
                 <TableCell align="right" sx={{ fontWeight: 600 }}>
-                  Akce
+                  {t('users.table.actions')}
                 </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {filteredUsers.map((user) => (
+              {users.map((user) => (
                 <TableRow key={user.id} hover>
                   <TableCell>{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
@@ -230,15 +199,15 @@ const Users: React.FC = () => {
                   <TableCell>{getRoleChips(user.roles)}</TableCell>
                   <TableCell>
                     <Chip
-                      label={user.isActive ? 'Aktivní' : 'Neaktivní'}
+                      label={user.isActive ? t('common.labels.active') : t('common.labels.inactive')}
                       color={user.isActive ? 'success' : 'default'}
                       size="small"
                       sx={{ height: 22, fontSize: '0.75rem' }}
                     />
                   </TableCell>
-                  <TableCell>{user.createdAt}</TableCell>
+                  <TableCell>{formatDate(user.createdAt)}</TableCell>
                   <TableCell align="right">
-                    <IconButton size="small" onClick={(e) => handleMenuOpen(e, user.id)}>
+                    <IconButton size="small" onClick={(e) => handleMenuOpen(e, user.id ?? '')}>
                       <MoreVertIcon />
                     </IconButton>
                   </TableCell>
@@ -251,11 +220,11 @@ const Users: React.FC = () => {
 
       {/* Action Menu */}
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-        <MenuItem onClick={handleMenuClose}>Upravit</MenuItem>
-        <MenuItem onClick={handleMenuClose}>Resetovat heslo</MenuItem>
-        <MenuItem onClick={handleMenuClose}>Deaktivovat</MenuItem>
+        <MenuItem onClick={handleMenuClose}>{t('users.actions.edit')}</MenuItem>
+        <MenuItem onClick={handleMenuClose}>{t('users.actions.resetPassword')}</MenuItem>
+        <MenuItem onClick={handleMenuClose}>{t('users.actions.deactivate')}</MenuItem>
         <MenuItem onClick={handleMenuClose} sx={{ color: 'error.main' }}>
-          Smazat
+          {t('users.actions.delete')}
         </MenuItem>
       </Menu>
     </Box>

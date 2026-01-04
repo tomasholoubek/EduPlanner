@@ -1,6 +1,14 @@
-# Getting Started with Create React App
+## Getting Started
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Pro spuštění aplikace je potřeba mít nainstalovaný [Node.js](https://nodejs.org/).
+
+### Instalace závislostí
+
+V adresáři projektu spusťte:
+
+```bash
+npm install
+```
 
 ## Available Scripts
 

@@ -13,8 +13,8 @@ import {
   Add as AddIcon,
   MenuBook as MenuBookIcon,
 } from '@mui/icons-material';
-import { SubjectControllerApi } from '../api/generated/src/apis';
-import { SubjectDto } from '../api/generated/src/models';
+import { SubjectControllerApi } from '../api/apis';
+import { SubjectDto } from '../api/models';
 import { getApiConfig } from '../api/apiConfig';
 
 const Subjects: React.FC = () => {

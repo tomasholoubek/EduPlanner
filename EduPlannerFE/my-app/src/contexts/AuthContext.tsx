@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { AuthenticationApi } from '../api/generated/src/apis';
-import { UserDto } from '../api/generated/src/models';
-import { Configuration } from '../api/generated/src/runtime';
+import { AuthenticationApi } from '../api/apis';
+import { UserDto } from '../api/models';
+import { Configuration } from '../api/runtime';
 import { API_BASE_URL } from '../api/apiConfig';
 
 export interface User {

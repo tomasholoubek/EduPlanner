@@ -1,4 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { usePendingApprovalPlans } from '../hooks/usePendingApprovalPlans';
+import { usePlanApproval } from '../hooks/usePlanApproval';
+import { formatGrade, formatDate, t } from '../utils';
 import {
   Box,
   Typography,
@@ -20,47 +23,26 @@ import {
   CalendarToday as CalendarIcon,
 } from '@mui/icons-material';
 
-interface PendingPlan {
-  id: string;
-  subject: string;
-  grade: string;
-  schoolYear: number;
-  author: string;
-  submittedAt: string;
-  versionNumber: number;
-}
-
 const Approval: React.FC = () => {
-  const [pendingPlans, setPendingPlans] = useState<PendingPlan[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { plans: pendingPlans, loading, error, refetch } = usePendingApprovalPlans();
+  const { approvePlan, rejectPlan, loading: actionLoading } = usePlanApproval();
 
-  useEffect(() => {
-    // TODO: Fetch pending approval plans from API
-    // const fetchPendingPlans = async () => {
-    //   try {
-    //     setLoading(true);
-    //     const api = new SubjectPlanVersionControllerApi();
-    //     const data = await api.getPendingApprovalPlans();
-    //     setPendingPlans(data);
-    //   } catch (err) {
-    //     setError('Nepodařilo se načíst plány ke schválení');
-    //   } finally {
-    //     setLoading(false);
-    //   }
-    // };
-    // fetchPendingPlans();
-    setPendingPlans([]);
-  }, []);
-
-  const handleApprove = (planId: string) => {
-    // TODO: Implement approve functionality
-    console.log('Approve plan:', planId);
+  const handleApprove = async (planId: string) => {
+    const result = await approvePlan(planId);
+    if (result) {
+      await refetch();
+    }
   };
 
-  const handleReject = (planId: string) => {
-    // TODO: Implement reject functionality with dialog for reason
-    console.log('Reject plan:', planId);
+  const handleReject = async (planId: string) => {
+    // TODO: Add dialog for rejection reason
+    const reason = prompt(t('approval.rejectionDialog.reasonLabel'));
+    if (reason) {
+      const result = await rejectPlan(planId, reason);
+      if (result) {
+        await refetch();
+      }
+    }
   };
 
   return (
@@ -68,10 +50,10 @@ const Approval: React.FC = () => {
       {/* Header */}
       <Box sx={{ mb: 4 }}>
         <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>
-          Ke schválení
+          {t('approval.title')}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Plány čekající na vaše schválení
+          {t('approval.subtitle')}
         </Typography>
       </Box>
 
@@ -114,10 +96,10 @@ const Approval: React.FC = () => {
             <CheckCircleIcon sx={{ fontSize: 48, color: 'text.secondary' }} />
           </Box>
           <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-            Žádné plány ke schválení
+            {t('approval.emptyState.title')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Všechny plány jsou zpracované
+            {t('approval.emptyState.subtitle')}
           </Typography>
         </Box>
       )}
@@ -159,28 +141,28 @@ const Approval: React.FC = () => {
                     <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
                         <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                          {plan.subject}
+                          {plan.subjectPlan?.subject?.name || 'Neznámý předmět'}
                         </Typography>
                         <Chip
-                          label={`Verze ${plan.versionNumber}`}
+                          label={plan.label || 'Verze'}
                           size="small"
                           sx={{ height: 22, fontSize: '0.75rem' }}
                         />
                       </Box>
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                        {plan.grade} • {plan.schoolYear}/{plan.schoolYear + 1}
+                        {formatGrade(plan.subjectPlan?.grade)} • {plan.subjectPlan?.schoolYear}/{(plan.subjectPlan?.schoolYear ?? 0) + 1}
                       </Typography>
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                           <PersonIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
                           <Typography variant="caption" color="text.secondary">
-                            {plan.author}
+                            {plan.createdBy || t('common.labels.author')}
                           </Typography>
                         </Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                           <CalendarIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
                           <Typography variant="caption" color="text.secondary">
-                            Odesláno {plan.submittedAt}
+                            {t('approval.submittedAt', { date: formatDate(plan.createdAt) })}
                           </Typography>
                         </Box>
                       </Box>
@@ -199,27 +181,29 @@ const Approval: React.FC = () => {
                         variant="outlined"
                         color="error"
                         startIcon={<CancelIcon />}
-                        onClick={() => handleReject(plan.id)}
+                        onClick={() => plan.id && handleReject(plan.id)}
+                        disabled={actionLoading || !plan.id}
                         sx={{
                           textTransform: 'none',
                           fontWeight: 600,
                           flex: { xs: 1, md: 'none' },
                         }}
                       >
-                        Zamítnout
+                        {t('approval.actions.reject')}
                       </Button>
                       <Button
                         variant="contained"
                         color="primary"
                         startIcon={<CheckCircleIcon />}
-                        onClick={() => handleApprove(plan.id)}
+                        onClick={() => plan.id && handleApprove(plan.id)}
+                        disabled={actionLoading || !plan.id}
                         sx={{
                           textTransform: 'none',
                           fontWeight: 600,
                           flex: { xs: 1, md: 'none' },
                         }}
                       >
-                        Schválit
+                        {t('approval.actions.approve')}
                       </Button>
                     </Box>
                   </ListItem>

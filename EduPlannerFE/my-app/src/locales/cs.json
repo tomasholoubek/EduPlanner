@@ -1,0 +1,320 @@
+{
+  "common": {
+    "actions": {
+      "create": "Vytvořit",
+      "edit": "Upravit",
+      "delete": "Smazat",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "confirm": "Potvrdit",
+      "back": "Zpět",
+      "next": "Další",
+      "search": "Hledat",
+      "filter": "Filtrovat",
+      "export": "Exportovat",
+      "import": "Importovat",
+      "approve": "Schválit",
+      "reject": "Zamítnout",
+      "submit": "Odeslat",
+      "close": "Zavřít",
+      "view": "Zobrazit",
+      "download": "Stáhnout"
+    },
+    "labels": {
+      "loading": "Načítání...",
+      "noData": "Žádná data",
+      "error": "Chyba",
+      "success": "Úspěch",
+      "warning": "Varování",
+      "info": "Informace",
+      "yes": "Ano",
+      "no": "Ne",
+      "all": "Vše",
+      "active": "Aktivní",
+      "inactive": "Neaktivní",
+      "status": "Stav",
+      "date": "Datum",
+      "createdAt": "Vytvořeno",
+      "updatedAt": "Aktualizováno",
+      "author": "Autor",
+      "name": "Název",
+      "description": "Popis"
+    },
+    "messages": {
+      "confirmDelete": "Opravdu chcete smazat tuto položku?",
+      "unsavedChanges": "Máte neuložené změny. Opravdu chcete odejít?"
+    }
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "subjects": "Předměty",
+    "plans": "Plány",
+    "approval": "Ke schválení",
+    "users": "Uživatelé",
+    "profile": "Profil",
+    "settings": "Nastavení",
+    "logout": "Odhlásit se"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Vítejte zpět, {name}",
+    "stats": {
+      "totalPlans": "Celkem plánů",
+      "totalPlansSubtitle": "Všechny plány",
+      "completedPlans": "Dokončené plány",
+      "completedPlansSubtitle": "Schválené plány",
+      "incompletePlans": "Rozpracované plány",
+      "incompletePlansSubtitle": "Plány ke zpracování",
+      "pendingApproval": "Ke schválení",
+      "pendingApprovalSubtitle": "Čekající na schválení",
+      "activeUsers": "Uživatelé",
+      "activeUsersSubtitle": "Aktivní učitelé"
+    },
+    "quickActions": {
+      "title": "Rychlé akce",
+      "subtitle": "Často používané funkce systému",
+      "createPlan": "Vytvořit nový plán",
+      "createPlanSubtitle": "Začněte nový plán výuky",
+      "manageSubjects": "Spravovat předměty",
+      "manageSubjectsSubtitle": "Přidat nebo upravit předměty"
+    }
+  },
+  "users": {
+    "title": "Uživatelé",
+    "subtitle": "Správa uživatelů systému",
+    "createButton": "Nový uživatel",
+    "searchPlaceholder": "Hledat uživatele podle jména, emailu nebo uživatelského jména...",
+    "table": {
+      "name": "Jméno",
+      "email": "Email",
+      "username": "Uživatelské jméno",
+      "roles": "Role",
+      "status": "Stav",
+      "createdAt": "Vytvořeno",
+      "actions": "Akce"
+    },
+    "emptyState": {
+      "title": "Žádní uživatelé",
+      "subtitle": "Vytvořte prvního uživatele",
+      "createButton": "Vytvořit uživatele"
+    },
+    "actions": {
+      "edit": "Upravit",
+      "resetPassword": "Resetovat heslo",
+      "activate": "Aktivovat",
+      "deactivate": "Deaktivovat",
+      "delete": "Smazat"
+    }
+  },
+  "approval": {
+    "title": "Ke schválení",
+    "subtitle": "Plány čekající na vaše schválení",
+    "version": "Verze {number}",
+    "submittedAt": "Odesláno {date}",
+    "emptyState": {
+      "title": "Žádné plány ke schválení",
+      "subtitle": "Všechny plány jsou zpracované"
+    },
+    "actions": {
+      "approve": "Schválit",
+      "reject": "Zamítnout",
+      "view": "Zobrazit detail"
+    },
+    "rejectionDialog": {
+      "title": "Zamítnout plán",
+      "reasonLabel": "Důvod zamítnutí",
+      "reasonPlaceholder": "Uveďte důvod zamítnutí..."
+    }
+  },
+  "subjects": {
+    "title": "Předměty",
+    "subtitle": "Správa předmětů",
+    "createButton": "Nový předmět",
+    "searchPlaceholder": "Hledat předměty...",
+    "emptyState": {
+      "title": "Žádné předměty",
+      "subtitle": "Vytvořte první předmět",
+      "createButton": "Vytvořit předmět"
+    },
+    "table": {
+      "name": "Název",
+      "grades": "Ročníky",
+      "actions": "Akce"
+    }
+  },
+  "plans": {
+    "title": "Plány",
+    "subtitle": "Správa plánů výuky",
+    "createButton": "Nový plán",
+    "searchPlaceholder": "Hledat plány...",
+    "emptyState": {
+      "title": "Žádné plány",
+      "subtitle": "Vytvořte první plán",
+      "createButton": "Vytvořit plán"
+    },
+    "filters": {
+      "subject": "Předmět",
+      "grade": "Ročník",
+      "schoolYear": "Školní rok",
+      "status": "Stav"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Přihlášení",
+      "subtitle": "Přihlaste se do svého účtu",
+      "emailLabel": "Email",
+      "emailPlaceholder": "vase.jmeno@skola.cz",
+      "passwordLabel": "Heslo",
+      "passwordPlaceholder": "Vaše heslo",
+      "rememberMe": "Zapamatovat si mě",
+      "forgotPassword": "Zapomenuté heslo?",
+      "loginButton": "Přihlásit se"
+    },
+    "logout": {
+      "confirmTitle": "Odhlásit se",
+      "confirmMessage": "Opravdu se chcete odhlásit?"
+    }
+  },
+  "profile": {
+    "title": "Můj profil",
+    "subtitle": "Správa vašeho účtu",
+    "sections": {
+      "personalInfo": "Osobní informace",
+      "security": "Zabezpečení",
+      "preferences": "Předvolby"
+    },
+    "fields": {
+      "name": "Jméno",
+      "email": "Email",
+      "phone": "Telefon",
+      "currentPassword": "Současné heslo",
+      "newPassword": "Nové heslo",
+      "confirmPassword": "Potvrzení hesla"
+    },
+    "buttons": {
+      "saveChanges": "Uložit změny",
+      "changePassword": "Změnit heslo"
+    }
+  },
+  "enums": {
+    "grade": {
+      "FIRST": "1. ročník",
+      "SECOND": "2. ročník",
+      "THIRD": "3. ročník",
+      "FOURTH": "4. ročník"
+    },
+    "role": {
+      "ADMIN": "Administrátor",
+      "HEADMASTER": "Ředitel",
+      "TEACHER": "Učitel"
+    },
+    "status": {
+      "DRAFT": "Koncept",
+      "PENDING": "Čeká na schválení",
+      "APPROVED": "Schváleno",
+      "REJECTED": "Zamítnuto"
+    },
+    "activityType": {
+      "PLAN_CREATED": "Plán vytvořen",
+      "PLAN_UPDATED": "Plán aktualizován",
+      "PLAN_DELETED": "Plán smazán",
+      "VERSION_CREATED": "Verze vytvořena",
+      "VERSION_SUBMITTED": "Verze odeslána ke schválení",
+      "VERSION_APPROVED": "Verze schválena",
+      "VERSION_REJECTED": "Verze zamítnuta",
+      "USER_CREATED": "Uživatel vytvořen",
+      "USER_UPDATED": "Uživatel aktualizován"
+    }
+  },
+  "errors": {
+    "auth": {
+      "INVALID_CREDENTIALS": "Neplatné přihlašovací údaje",
+      "UNAUTHORIZED": "Nemáte oprávnění k této akci",
+      "TOKEN_EXPIRED": "Platnost přihlášení vypršela, přihlaste se znovu",
+      "INVALID_TOKEN": "Neplatný autentizační token",
+      "USER_NOT_FOUND": "Uživatel nebyl nalezen",
+      "USER_INACTIVE": "Tento uživatel je deaktivován"
+    },
+    "user": {
+      "USERNAME_ALREADY_EXISTS": "Uživatelské jméno již existuje",
+      "EMAIL_ALREADY_EXISTS": "Email již existuje",
+      "USER_NOT_FOUND": "Uživatel nebyl nalezen",
+      "CANNOT_DELETE_SELF": "Nelze smazat vlastní účet",
+      "CANNOT_DEACTIVATE_SELF": "Nelze deaktivovat vlastní účet",
+      "INVALID_ROLE": "Neplatná role",
+      "PASSWORD_TOO_WEAK": "Heslo je příliš slabé"
+    },
+    "subject": {
+      "SUBJECT_NOT_FOUND": "Předmět nebyl nalezen",
+      "SUBJECT_NAME_ALREADY_EXISTS": "Předmět s tímto názvem již existuje",
+      "SUBJECT_HAS_PLANS": "Předmět nelze smazat, protože má přiřazené plány"
+    },
+    "subjectPlan": {
+      "PLAN_NOT_FOUND": "Plán nebyl nalezen",
+      "PLAN_ALREADY_EXISTS": "Plán pro tento předmět, ročník a školní rok již existuje",
+      "CANNOT_DELETE_WITH_VERSIONS": "Plán nelze smazat, protože obsahuje verze",
+      "INVALID_SCHOOL_YEAR": "Neplatný školní rok",
+      "INVALID_GRADE": "Neplatný ročník"
+    },
+    "subjectPlanVersion": {
+      "VERSION_NOT_FOUND": "Verze plánu nebyla nalezena",
+      "INVALID_STATUS_TRANSITION": "Neplatný přechod stavu",
+      "NOT_AUTHOR": "Pouze autor může provést tuto akci",
+      "NOT_PENDING": "Verze není ve stavu čekající na schválení",
+      "ALREADY_APPROVED": "Verze již byla schválena",
+      "ALREADY_REJECTED": "Verze již byla zamítnuta",
+      "REJECTION_REASON_REQUIRED": "Důvod zamítnutí je povinný",
+      "CANNOT_SUBMIT_DRAFT": "Koncept nelze odeslat ke schválení - nejprve vyplňte všechny povinné údaje",
+      "CANNOT_DELETE_APPROVED": "Schválenou verzi nelze smazat"
+    },
+    "validation": {
+      "REQUIRED_FIELD": "Toto pole je povinné",
+      "INVALID_EMAIL": "Neplatný formát emailu",
+      "INVALID_FORMAT": "Neplatný formát",
+      "MIN_LENGTH": "Minimální délka je {min} znaků",
+      "MAX_LENGTH": "Maximální délka je {max} znaků",
+      "INVALID_DATE": "Neplatné datum",
+      "INVALID_NUMBER": "Neplatné číslo"
+    },
+    "network": {
+      "NETWORK_ERROR": "Chyba sítě - zkontrolujte připojení",
+      "TIMEOUT": "Vypršel časový limit požadavku",
+      "SERVER_ERROR": "Chyba serveru - zkuste to prosím později",
+      "NOT_FOUND": "Požadovaný zdroj nebyl nalezen",
+      "BAD_REQUEST": "Neplatný požadavek"
+    },
+    "generic": {
+      "UNKNOWN_ERROR": "Neznámá chyba",
+      "SOMETHING_WENT_WRONG": "Něco se pokazilo",
+      "TRY_AGAIN": "Zkuste to prosím znovu",
+      "CONTACT_SUPPORT": "Kontaktujte prosím podporu"
+    }
+  },
+  "messages": {
+    "success": {
+      "USER_CREATED": "Uživatel byl úspěšně vytvořen",
+      "USER_UPDATED": "Uživatel byl úspěšně aktualizován",
+      "USER_DELETED": "Uživatel byl úspěšně smazán",
+      "USER_ACTIVATED": "Uživatel byl úspěšně aktivován",
+      "USER_DEACTIVATED": "Uživatel byl úspěšně deaktivován",
+      "PASSWORD_RESET": "Heslo bylo úspěšně resetováno",
+      "SUBJECT_CREATED": "Předmět byl úspěšně vytvořen",
+      "SUBJECT_UPDATED": "Předmět byl úspěšně aktualizován",
+      "SUBJECT_DELETED": "Předmět byl úspěšně smazán",
+      "PLAN_CREATED": "Plán byl úspěšně vytvořen",
+      "PLAN_UPDATED": "Plán byl úspěšně aktualizován",
+      "PLAN_DELETED": "Plán byl úspěšně smazán",
+      "VERSION_CREATED": "Verze byla úspěšně vytvořena",
+      "VERSION_UPDATED": "Verze byla úspěšně aktualizována",
+      "VERSION_DELETED": "Verze byla úspěšně smazána",
+      "VERSION_SUBMITTED": "Verze byla úspěšně odeslána ke schválení",
+      "VERSION_APPROVED": "Verze byla úspěšně schválena",
+      "VERSION_REJECTED": "Verze byla úspěšně zamítnuta",
+      "PROFILE_UPDATED": "Profil byl úspěšně aktualizován",
+      "PASSWORD_CHANGED": "Heslo bylo úspěšně změněno",
+      "LOGIN_SUCCESS": "Přihlášení bylo úspěšné",
+      "LOGOUT_SUCCESS": "Odhlášení bylo úspěšné"
+    }
+  }
+}

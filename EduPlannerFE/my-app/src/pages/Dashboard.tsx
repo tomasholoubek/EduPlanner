@@ -1,113 +1,51 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   Box,
   Typography,
   Grid,
   Card,
   CardContent,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Button,
+  CircularProgress,
+  Alert,
 } from '@mui/material';
 import {
   MenuBook as MenuBookIcon,
-  Assignment as AssignmentIcon,
   CheckCircle as CheckCircleIcon,
-  People as PeopleIcon,
   CalendarToday as CalendarIcon,
-  Add as AddIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
-
-interface DashboardStats {
-  totalPlans: number;
-  completedPlans: number;
-  incompletePlans: number;
-}
-
-interface Activity {
-  id: string;
-  icon: React.ReactElement;
-  title: string;
-  subtitle: string;
-  iconBgColor: string;
-}
+import { useDashboardStats } from '../hooks/useDashboardStats';
+import { t } from '../utils';
 
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [stats, setStats] = useState<DashboardStats>({
-    totalPlans: 5,
-    completedPlans: 3,
-    incompletePlans: 2,
-  });
+  const { stats, loading, error } = useDashboardStats();
 
-  const recentActivities: Activity[] = [
-    {
-      id: '1',
-      icon: <MenuBookIcon sx={{ color: 'primary.main' }} />,
-      title: 'Matematika - Plán aktualizován',
-      subtitle: 'Před 2 hodinami',
-      iconBgColor: 'rgba(20, 184, 166, 0.1)',
-    },
-    {
-      id: '2',
-      icon: <CheckCircleIcon sx={{ color: 'primary.main' }} />,
-      title: 'Český jazyk - Plán schválen',
-      subtitle: 'Před 5 hodinami',
-      iconBgColor: 'rgba(20, 184, 166, 0.1)',
-    },
-    {
-      id: '3',
-      icon: <CalendarIcon sx={{ color: 'primary.main' }} />,
-      title: 'Přírodověda - Nový plán vytvořen',
-      subtitle: 'Včera',
-      iconBgColor: 'rgba(20, 184, 166, 0.1)',
-    },
-  ];
-
-  useEffect(() => {
-    // TODO: Fetch dashboard stats from API
-    // const fetchStats = async () => {
-    //   const response = await dashboardApi.getDashboardStats();
-    //   setStats(response);
-    // };
-    // fetchStats();
-  }, []);
 
   const statCards = [
     {
-      title: 'Moje předměty',
-      value: stats.totalPlans,
-      subtitle: 'Aktivní předměty',
+      title: t('dashboard.stats.totalPlans'),
+      value: stats?.totalPlans ?? 0,
+      subtitle: t('dashboard.stats.totalPlansSubtitle'),
       icon: <MenuBookIcon sx={{ fontSize: 32 }} />,
       iconBgColor: 'rgba(20, 184, 166, 0.1)',
       iconColor: 'primary.main',
     },
     {
-      title: 'Rozpracované plány',
-      value: stats.incompletePlans,
-      subtitle: 'Plány ke zpracování',
-      icon: <CalendarIcon sx={{ fontSize: 32 }} />,
-      iconBgColor: 'rgba(20, 184, 166, 0.1)',
-      iconColor: 'primary.main',
-    },
-    {
-      title: 'Ke schválení',
-      value: 2,
-      subtitle: 'Čekající na schválení',
+      title: t('dashboard.stats.completedPlans'),
+      value: stats?.completedPlans ?? 0,
+      subtitle: t('dashboard.stats.completedPlansSubtitle'),
       icon: <CheckCircleIcon sx={{ fontSize: 32 }} />,
       iconBgColor: 'rgba(20, 184, 166, 0.1)',
       iconColor: 'primary.main',
     },
     {
-      title: 'Uživatelé',
-      value: 12,
-      subtitle: 'Aktivní učitelé',
-      icon: <PeopleIcon sx={{ fontSize: 32 }} />,
+      title: t('dashboard.stats.incompletePlans'),
+      value: stats?.incompletePlans ?? 0,
+      subtitle: t('dashboard.stats.incompletePlansSubtitle'),
+      icon: <CalendarIcon sx={{ fontSize: 32 }} />,
       iconBgColor: 'rgba(20, 184, 166, 0.1)',
       iconColor: 'primary.main',
     },
@@ -116,14 +54,14 @@ const Dashboard: React.FC = () => {
   const quickActions = [
     {
       icon: <CalendarIcon />,
-      title: 'Vytvořit nový plán',
-      subtitle: 'Začněte nový plán výuky',
+      title: t('dashboard.quickActions.createPlan'),
+      subtitle: t('dashboard.quickActions.createPlanSubtitle'),
       action: () => navigate('/plans'),
     },
     {
       icon: <MenuBookIcon />,
-      title: 'Spravovat předměty',
-      subtitle: 'Přidat nebo upravit předměty',
+      title: t('dashboard.quickActions.manageSubjects'),
+      subtitle: t('dashboard.quickActions.manageSubjectsSubtitle'),
       action: () => navigate('/subjects'),
     },
   ];
@@ -133,14 +71,30 @@ const Dashboard: React.FC = () => {
       {/* Header */}
       <Box sx={{ mb: 4 }}>
         <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>
-          Dashboard
+          {t('dashboard.title')}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Vítejte zpět, <strong>{user?.name || 'Uživatel'}</strong>
+          {t('dashboard.welcome', { name: user?.name || 'Uživatel' })}
         </Typography>
       </Box>
 
+      {/* Error Alert */}
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      )}
+
+      {/* Loading State */}
+      {loading && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+          <CircularProgress />
+        </Box>
+      )}
+
       {/* Stats Cards */}
+      {!loading && (
+        <>
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {statCards.map((card, index) => (
           <Grid item xs={12} sm={6} md={3} key={index}>
@@ -177,71 +131,16 @@ const Dashboard: React.FC = () => {
         ))}
       </Grid>
 
-      {/* Activity and Quick Actions */}
+      {/* Quick Actions */}
       <Grid container spacing={3}>
-        {/* Recent Activity */}
-        <Grid item xs={12} md={7}>
+        <Grid item xs={12} md={6}>
           <Card>
             <CardContent>
               <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-                Nedávné aktivity
+                {t('dashboard.quickActions.title')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                Přehled posledních změn ve vašich plánech
-              </Typography>
-              <List>
-                {recentActivities.map((activity, index) => (
-                  <ListItem
-                    key={activity.id}
-                    sx={{
-                      px: 0,
-                      py: 1.5,
-                      borderBottom: index < recentActivities.length - 1 ? '1px solid' : 'none',
-                      borderColor: 'divider',
-                    }}
-                  >
-                    <ListItemIcon>
-                      <Box
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: 2,
-                          bgcolor: activity.iconBgColor,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {activity.icon}
-                      </Box>
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={activity.title}
-                      secondary={activity.subtitle}
-                      primaryTypographyProps={{
-                        fontWeight: 500,
-                        fontSize: '0.875rem',
-                      }}
-                      secondaryTypographyProps={{
-                        fontSize: '0.8125rem',
-                      }}
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        {/* Quick Actions */}
-        <Grid item xs={12} md={5}>
-          <Card>
-            <CardContent>
-              <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-                Rychlé akce
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                Často používané funkce systému
+                {t('dashboard.quickActions.subtitle')}
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {quickActions.map((action, index) => (
@@ -292,6 +191,8 @@ const Dashboard: React.FC = () => {
           </Card>
         </Grid>
       </Grid>
+      </>
+      )}
     </Box>
   );
 };
