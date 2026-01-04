@@ -9,8 +9,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: rootuser
       MONGO_INITDB_ROOT_PASSWORD: rootpass
-    networks:
-      - mongodb_network
+    network_mode: bridge
     healthcheck:
       test: echo 'db.runCommand("ping").ok' | mongosh mongodb://rootuser:rootpass@localhost:27017/?authSource=admin --quiet
       interval: 10s
@@ -19,22 +18,29 @@ services:
       start_period: 30s
 
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: eduplanner:latest
     container_name: eduplanner
     ports:
       - "8080:8080"
-    volumes:
-      - .:/app
     environment:
-      - JAVA_OPTS=-Xmx512m
+      - JAVA_OPTS=-Xmx512m -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-default}
+    network_mode: bridge
+    links:
+      - mongodb:mongodb
     depends_on:
       mongodb:
         condition: service_healthy
-    networks:
-      - mongodb_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
 volumes:
   data:
-
-networks:
-  mongodb_network:
