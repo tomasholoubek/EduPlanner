@@ -4,6 +4,7 @@ import com.example.eduplannerbe.dto.SubjectPlanVersionCreateDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
 import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
+import com.example.eduplannerbe.enums.Status;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -34,8 +35,8 @@ public class SubjectPlanVersionMapper {
     }
     return SubjectPlanVersion.builder()
         .label(dto.getLabel())
-        .status(dto.getStatus())
-        .approved(dto.getApproved())
+        .status(Objects.requireNonNullElse(dto.getStatus(), Status.DRAFT))
+        .approved(Objects.requireNonNullElse(dto.getApproved(), false))
         .monthlyPlans(dto.getMonthlyPlans())
         .subjectPlan(SubjectPlan.builder().id(dto.getSubjectPlanId()).build())
         .build();
@@ -52,9 +53,9 @@ public class SubjectPlanVersionMapper {
         .approved(entity.getApproved())
         .monthlyPlans(entity.getMonthlyPlans())
         .subjectPlan(subjectPlanMapper.mapToDto(entity.getSubjectPlan()))
-        .createdBy(entity.getCreatedBy() != null ? entity.getCreatedBy().getUsername() : null)
+        .createdBy(entity.getCreatedBy() != null ? entity.getCreatedBy().getName() : null)
         .createdAt(entity.getCreatedAt() != null ? entity.getCreatedAt().toString() : null)
-        .approvedBy(entity.getApprovedBy() != null ? entity.getApprovedBy().getUsername() : null)
+        .approvedBy(entity.getApprovedBy() != null ? entity.getApprovedBy().getName() : null)
         .approvedAt(entity.getApprovedAt() != null ? entity.getApprovedAt().toString() : null)
         .rejectionReason(entity.getRejectionReason())
         .approvalComment(entity.getApprovalComment())

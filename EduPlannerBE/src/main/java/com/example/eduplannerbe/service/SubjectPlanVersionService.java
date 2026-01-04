@@ -25,6 +25,10 @@ public class SubjectPlanVersionService {
     SubjectPlan subjectPlan = subjectPlanService.getSubjectPlanById(
         subjectPlanVersion.getSubjectPlan().getId());
     subjectPlanVersion.setSubjectPlan(subjectPlan);
+
+    subjectPlanVersion.setCreatedAt(LocalDateTime.now());
+    subjectPlanVersion.setCreatedBy(AuthUtil.getCurrentUser());
+
     return subjectPlanVersionRepository.save(subjectPlanVersion);
   }
 
@@ -54,7 +58,8 @@ public class SubjectPlanVersionService {
 
     // Check if plan is in DRAFT status
     if (version.getStatus() != Status.DRAFT) {
-      throw new EduPlannerException(HttpStatus.BAD_REQUEST, EduPlannerErrorKey.PLAN_NOT_IN_DRAFT_STATUS,
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_NOT_IN_DRAFT_STATUS,
           "Only plans in DRAFT status can be submitted");
     }
 
@@ -68,7 +73,8 @@ public class SubjectPlanVersionService {
 
     // Check if plan is in PENDING status
     if (version.getStatus() != Status.PENDING) {
-      throw new EduPlannerException(HttpStatus.BAD_REQUEST, EduPlannerErrorKey.PLAN_NOT_IN_PENDING_STATUS,
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_NOT_IN_PENDING_STATUS,
           "Only plans in PENDING status can be approved");
     }
 
@@ -87,7 +93,8 @@ public class SubjectPlanVersionService {
 
     // Check if plan is in PENDING status
     if (version.getStatus() != Status.PENDING) {
-      throw new EduPlannerException(HttpStatus.BAD_REQUEST, EduPlannerErrorKey.PLAN_NOT_IN_PENDING_STATUS,
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_NOT_IN_PENDING_STATUS,
           "Only plans in PENDING status can be rejected");
     }
 

@@ -15,9 +15,6 @@ RUN apt-get update && apt-get install -y \
     texlive-lang-czechslovak \
     && rm -rf /var/lib/apt/lists/*
 
-# Option 3: No TeX Live (smallest and fastest) - uncomment if you don't need LaTeX in runtime
-# RUN apt-get update && apt-get clean && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
 # Copy Maven wrapper and pom.xml first for better layer caching
@@ -71,4 +68,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:8080/actuator/health || exit 1
 
 # Run the application
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
