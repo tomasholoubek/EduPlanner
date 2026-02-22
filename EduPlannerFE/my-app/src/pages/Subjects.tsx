@@ -217,6 +217,7 @@ const Subjects: React.FC = () => {
         )}
 
         <SubjectFormDialog
+            key={selectedSubject?.id ?? 'new'}
             open={isDialogOpen}
             onClose={() => setIsDialogOpen(false)}
             onSubmit={handleSubmit}

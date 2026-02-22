@@ -14,7 +14,7 @@ import {
   MenuItem,
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
-import { SubjectDto, SubjectPlanDto, SubjectPlanDtoGradeEnum } from '../api/models';
+import { SubjectDto, SubjectDtoGradesEnum, SubjectPlanDtoGradeEnum } from '../api/models';
 import { translateEnum } from '../utils';
 
 interface SubjectPlanFormDialogProps {
@@ -39,10 +39,31 @@ const SubjectPlanFormDialog: React.FC<SubjectPlanFormDialogProps> = ({
   const [grade, setGrade] = useState<SubjectPlanDtoGradeEnum | ''>('');
   const [loading, setLoading] = useState(false);
 
+  const allGradeOptions = [
+    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.First), value: SubjectPlanDtoGradeEnum.First },
+    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.Second), value: SubjectPlanDtoGradeEnum.Second },
+    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.Third), value: SubjectPlanDtoGradeEnum.Third },
+    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.Fourth), value: SubjectPlanDtoGradeEnum.Fourth },
+  ];
+
+  const selectedSubject = subjects.find((s) => s.id === subjectId);
+  const gradeOptions = selectedSubject?.grades?.length
+    ? allGradeOptions.filter((opt) => selectedSubject.grades!.includes(opt.value as unknown as SubjectDtoGradesEnum))
+    : allGradeOptions;
+
   useEffect(() => {
     if (initialSubjectId) setSubjectId(initialSubjectId);
     if (initialSchoolYear) setSchoolYear(initialSchoolYear);
   }, [initialSubjectId, initialSchoolYear]);
+
+  // When subject changes, set grade to the lowest available grade
+  useEffect(() => {
+    if (gradeOptions.length > 0) {
+      setGrade(gradeOptions[0].value);
+    } else {
+      setGrade('');
+    }
+  }, [subjectId]);
 
   const handleSubmit = async () => {
     if (!subjectId || !schoolYear || !grade) return;
@@ -57,13 +78,6 @@ const SubjectPlanFormDialog: React.FC<SubjectPlanFormDialogProps> = ({
       setLoading(false);
     }
   };
-
-  const gradeOptions = [
-    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.First), value: SubjectPlanDtoGradeEnum.First },
-    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.Second), value: SubjectPlanDtoGradeEnum.Second },
-    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.Third), value: SubjectPlanDtoGradeEnum.Third },
-    { label: translateEnum.grade(SubjectPlanDtoGradeEnum.Fourth), value: SubjectPlanDtoGradeEnum.Fourth },
-  ];
 
   const years = [2024, 2025, 2026, 2027, 2028];
 
