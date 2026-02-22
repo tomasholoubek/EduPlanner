@@ -3,7 +3,6 @@ package com.example.eduplannerbe.logging;
 import com.example.eduplannerbe.util.AuthUtil;
 import java.util.Arrays;
 import java.util.Objects;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -16,10 +15,7 @@ import org.springframework.stereotype.Component;
 @Aspect
 @Component
 @Slf4j
-@RequiredArgsConstructor
 public class EduPlannerLogger {
-
-  private final AuthUtil authUtil;
 
   @Pointcut("execution(* com.example.eduplannerbe.controller..*(..))")
   public void controllerMethods() {
@@ -54,6 +50,6 @@ public class EduPlannerLogger {
   }
 
   String getLoggedUsername() {
-    return authUtil.getCurrentUsername();
+    return AuthUtil.getCurrentUsername();
   }
 }

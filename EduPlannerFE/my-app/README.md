@@ -1,6 +1,14 @@
-# Getting Started with Create React App
+## Getting Started
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Pro spuštění aplikace je potřeba mít nainstalovaný [Node.js](https://nodejs.org/).
+
+### Instalace závislostí
+
+V adresáři projektu spusťte:
+
+```bash
+npm install
+```
 
 ## Available Scripts
 
@@ -46,6 +54,14 @@ You can learn more in the [Create React App documentation](https://facebook.gith
 To learn React, check out the [React documentation](https://reactjs.org/).
 
 
-#OpenApi generate
-Je potřeba nejdříve rebuildnout BE
-Generate openapi: openapi-generator-cli generate -i http://localhost:8080/v3/api-docs -g typescript-fetch -o src/api
+## OpenAPI Client Generation
+
+Před generováním klienta je potřeba spustit BE aplikaci.
+
+### Generování TypeScript klienta
+
+```bash
+npx openapi-generator-cli generate -i http://localhost:8080/api/v3/api-docs -g typescript-fetch -o src/api
+```
+
+OpenAPI dokumentace je dostupná na: http://localhost:8080/api/v3/api-docs

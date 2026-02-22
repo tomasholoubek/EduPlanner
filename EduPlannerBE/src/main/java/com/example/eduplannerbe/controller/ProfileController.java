@@ -24,19 +24,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProfileController {
 
   private final ProfileFacade profileFacade;
-  private final AuthUtil authUtil;
 
   @GetMapping
   @Operation(summary = "Get current user profile", description = "Returns the profile of the currently authenticated user")
   public ResponseEntity<UserDto> getProfile() {
-    String userId = authUtil.getCurrentUserId();
+    String userId = AuthUtil.getCurrentUserId();
     return ResponseEntity.ok(profileFacade.getProfile(userId));
   }
 
   @PutMapping
   @Operation(summary = "Update current user profile", description = "Updates the profile of the currently authenticated user")
   public ResponseEntity<UserDto> updateProfile(@Valid @RequestBody ProfileUpdateDto updateDto) {
-    String userId = authUtil.getCurrentUserId();
+    String userId = AuthUtil.getCurrentUserId();
     return ResponseEntity.ok(profileFacade.updateProfile(userId, updateDto));
   }
 
@@ -44,7 +43,7 @@ public class ProfileController {
   @Operation(summary = "Change password", description = "Changes the password for the currently authenticated user")
   public ResponseEntity<Void> changePassword(
       @Valid @RequestBody ChangePasswordDto changePasswordDto) {
-    String userId = authUtil.getCurrentUserId();
+    String userId = AuthUtil.getCurrentUserId();
     profileFacade.changePassword(userId, changePasswordDto);
     return ResponseEntity.ok().build();
   }

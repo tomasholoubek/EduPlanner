@@ -1,23 +1,47 @@
 import React from "react";
-import { AppBar, Toolbar, Typography, Box, Container } from "@mui/material";
-
+import { Box, Typography } from "@mui/material";
 import { ReactNode } from "react";
-import ButtonAppBar from "./AppBar";
+import Sidebar from "./Sidebar";
+
+const DRAWER_WIDTH = 260;
 
 const Layout = ({ children }: { children: ReactNode }) => {
   return (
-<Box display="flex" flexDirection="column" minHeight="100vh" bgcolor="lightgreen">
-      {/* Horní AppBar */}
-      <ButtonAppBar />
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+      {/* Sidebar */}
+      <Sidebar />
 
-      {/* Hlavní obsah */}
-      <Box component="main" flexGrow={1} bgcolor="lightblue" sx={{ mx: { lg: 10 } }}>
-         {children}
-      </Box>
+      {/* Main Content */}
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          width: `calc(100% - ${DRAWER_WIDTH}px)`,
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        {/* Content Area */}
+        <Box sx={{ flexGrow: 1, p: 4 }}>
+          {children}
+        </Box>
 
-      {/* Footer */}
-      <Box component="footer" py={1} textAlign="center" bgcolor="darkgray">
-        <Typography variant="body2">&copy; 2025 EduPlanner - Bakalářská práce</Typography>
+        {/* Footer */}
+        <Box
+          component="footer"
+          sx={{
+            py: 2,
+            textAlign: 'center',
+            bgcolor: 'background.paper',
+            borderTop: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            &copy; 2025 EduPlanner - Bakalářská práce
+          </Typography>
+        </Box>
       </Box>
     </Box>
   );
