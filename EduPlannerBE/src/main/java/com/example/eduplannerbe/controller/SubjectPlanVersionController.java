@@ -4,6 +4,7 @@ import com.example.eduplannerbe.dto.ApproveRequestDto;
 import com.example.eduplannerbe.dto.RejectRequestDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionCreateDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
+import com.example.eduplannerbe.dto.comparison.VersionComparisonDto;
 import com.example.eduplannerbe.facade.SubjectPlanVersionFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -90,6 +92,15 @@ public class SubjectPlanVersionController {
       @PathVariable String id,
       @Valid @RequestBody RejectRequestDto request) {
     return ResponseEntity.ok(facade.rejectPlan(id, request.getRejectionReason()));
+  }
+
+  @Operation(summary = "Compare two subject plan versions", description = "Returns a structured diff between two versions of the same subject plan")
+  @ApiResponse(responseCode = "200", description = "Comparison completed successfully")
+  @GetMapping("/compare")
+  public ResponseEntity<VersionComparisonDto> compareVersions(
+      @RequestParam String sourceVersionId,
+      @RequestParam String targetVersionId) {
+    return ResponseEntity.ok(facade.compareVersions(sourceVersionId, targetVersionId));
   }
 
   @Operation(summary = "Get pending approval plans", description = "Get all plans pending approval (HEADMASTER/ADMIN only)")

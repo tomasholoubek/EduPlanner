@@ -22,7 +22,9 @@ public enum EduPlannerErrorKey {
   PLAN_NOT_IN_PENDING_STATUS("plan.notInPendingStatus"),
   PLAN_ALREADY_APPROVED("plan.alreadyApproved"),
   PLAN_NOT_OWNED_BY_USER("plan.notOwnedByUser"),
-  PLAN_CANNOT_EDIT_APPROVED("plan.cannotEditApproved");
+  PLAN_CANNOT_EDIT_APPROVED("plan.cannotEditApproved"),
+
+  VERSIONS_NOT_SAME_PLAN("versions.notSamePlan");
 
   private static final String ERROR_KEY_PREFIX = "be.error.";
 
