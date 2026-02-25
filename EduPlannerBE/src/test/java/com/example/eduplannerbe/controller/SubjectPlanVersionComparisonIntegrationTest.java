@@ -1,7 +1,6 @@
 package com.example.eduplannerbe.controller;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
-
 import com.example.eduplannerbe.AbstractIntegrationTest;
 import com.example.eduplannerbe.dto.comparison.VersionComparisonDto;
 import com.example.eduplannerbe.entity.MonthlyPlan;
@@ -77,11 +76,9 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
     Assertions.assertEquals(source.getId(), response.getSourceVersionId());
     Assertions.assertEquals(target.getId(), response.getTargetVersionId());
     Assertions.assertEquals(subjectPlan.getId(), response.getSubjectPlanId());
-    Assertions.assertEquals(0, response.getSummary().getTotalMonthsWithChanges());
     Assertions.assertEquals(0, response.getSummary().getTopicsAdded());
     Assertions.assertEquals(0, response.getSummary().getTopicsRemoved());
     Assertions.assertEquals(0, response.getSummary().getTopicsModified());
-    Assertions.assertEquals(2, response.getSummary().getTopicsUnchanged());
     Assertions.assertTrue(response.getMonthlyPlanDiffs().stream()
         .noneMatch(diff -> diff.isHasChanges()));
   }
@@ -142,7 +139,6 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
     // Then
     Assertions.assertNotNull(response);
     Assertions.assertEquals(1, response.getSummary().getTopicsAdded());
-    Assertions.assertEquals(1, response.getSummary().getTopicsUnchanged());
 
     var septemberDiff = response.getMonthlyPlanDiffs().stream()
         .filter(d -> d.getMonth() == SchoolMonth.SEPTEMBER)
@@ -215,7 +211,6 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
     // Then
     Assertions.assertNotNull(response);
     Assertions.assertEquals(1, response.getSummary().getTopicsRemoved());
-    Assertions.assertEquals(1, response.getSummary().getTopicsUnchanged());
 
     var removedTopic = response.getMonthlyPlanDiffs().get(0).getTopicDiffs().stream()
         .filter(t -> t.getChangeType() == ChangeType.REMOVED)
@@ -345,7 +340,6 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
 
     // Then
     Assertions.assertNotNull(response);
-    Assertions.assertEquals(1, response.getSummary().getTotalMonthsWithChanges());
 
     var septemberDiff = response.getMonthlyPlanDiffs().get(0);
     Assertions.assertTrue(septemberDiff.isHasChanges());
@@ -489,10 +483,8 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
 
     // Then
     Assertions.assertNotNull(response);
-    Assertions.assertEquals(1, response.getSummary().getTotalMonthsWithChanges());
     Assertions.assertEquals(1, response.getSummary().getTopicsAdded());
     Assertions.assertEquals(1, response.getSummary().getTopicsRemoved());
     Assertions.assertEquals(1, response.getSummary().getTopicsModified());
-    Assertions.assertEquals(2, response.getSummary().getTopicsUnchanged());
   }
 }

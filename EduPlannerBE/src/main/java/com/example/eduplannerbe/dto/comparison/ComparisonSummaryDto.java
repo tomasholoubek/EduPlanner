@@ -11,9 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ComparisonSummaryDto {
 
-  private int totalMonthsWithChanges;
   private int topicsAdded;
   private int topicsRemoved;
   private int topicsModified;
-  private int topicsUnchanged;
 }

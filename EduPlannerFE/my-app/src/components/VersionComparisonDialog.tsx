@@ -288,15 +288,6 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
                 }}
               />
               <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.removed')}: ${data.summary.topicsRemoved}`}
-                size="small"
-                sx={{
-                  fontWeight: 600,
-                  bgcolor: 'rgba(211, 47, 47, 0.1)',
-                  color: 'error.dark',
-                }}
-              />
-              <Chip
                 label={`${t('subjectPlanVersions.comparison.summary.modified')}: ${data.summary.topicsModified}`}
                 size="small"
                 sx={{
@@ -306,16 +297,13 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
                 }}
               />
               <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.unchanged')}: ${data.summary.topicsUnchanged}`}
+                label={`${t('subjectPlanVersions.comparison.summary.removed')}: ${data.summary.topicsRemoved}`}
                 size="small"
-                variant="outlined"
-                sx={{fontWeight: 600, color: 'text.secondary'}}
-              />
-              <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.monthsChanged')}: ${data.summary.totalMonthsWithChanges}`}
-                size="small"
-                variant="outlined"
-                sx={{fontWeight: 600}}
+                sx={{
+                  fontWeight: 600,
+                  bgcolor: 'rgba(211, 47, 47, 0.1)',
+                  color: 'error.dark',
+                }}
               />
             </Box>
 

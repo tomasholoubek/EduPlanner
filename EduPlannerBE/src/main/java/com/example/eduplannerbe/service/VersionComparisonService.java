@@ -45,11 +45,9 @@ public class VersionComparisonService {
     allMonths.addAll(targetMonthlyPlans.keySet());
 
     List<MonthlyPlanDiffDto> monthlyPlanDiffs = new ArrayList<>();
-    int totalMonthsWithChanges = 0;
     int topicsAdded = 0;
     int topicsRemoved = 0;
     int topicsModified = 0;
-    int topicsUnchanged = 0;
 
     for (SchoolMonth month : SchoolMonth.values()) {
       if (!allMonths.contains(month)) {
@@ -77,16 +75,12 @@ public class VersionComparisonService {
       boolean hasChanges = descriptionDiff.isChanged() || outcomeDiff.isChanged()
           || topicDiffs.stream().anyMatch(t -> t.getChangeType() != ChangeType.UNCHANGED);
 
-      if (hasChanges) {
-        totalMonthsWithChanges++;
-      }
-
       for (TopicDiffDto topicDiff : topicDiffs) {
         switch (topicDiff.getChangeType()) {
           case ADDED -> topicsAdded++;
           case REMOVED -> topicsRemoved++;
           case MODIFIED -> topicsModified++;
-          case UNCHANGED -> topicsUnchanged++;
+          case UNCHANGED -> {}
         }
       }
 
@@ -100,11 +94,9 @@ public class VersionComparisonService {
     }
 
     ComparisonSummaryDto summary = ComparisonSummaryDto.builder()
-        .totalMonthsWithChanges(totalMonthsWithChanges)
         .topicsAdded(topicsAdded)
         .topicsRemoved(topicsRemoved)
         .topicsModified(topicsModified)
-        .topicsUnchanged(topicsUnchanged)
         .build();
 
     return VersionComparisonDto.builder()

@@ -22,11 +22,9 @@ export interface MonthlyPlanDiffDto {
 }
 
 export interface ComparisonSummaryDto {
-  totalMonthsWithChanges: number;
   topicsAdded: number;
   topicsRemoved: number;
   topicsModified: number;
-  topicsUnchanged: number;
 }
 
 export interface VersionComparisonDto {
