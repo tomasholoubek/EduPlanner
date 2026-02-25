@@ -2,9 +2,11 @@ package com.example.eduplannerbe.facade;
 
 import com.example.eduplannerbe.dto.SubjectPlanVersionCreateDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
+import com.example.eduplannerbe.dto.comparison.VersionComparisonDto;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.mapper.SubjectPlanVersionMapper;
 import com.example.eduplannerbe.service.SubjectPlanVersionService;
+import com.example.eduplannerbe.service.VersionComparisonService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,6 +17,7 @@ public class SubjectPlanVersionFacade {
 
   private final SubjectPlanVersionService service;
   private final SubjectPlanVersionMapper mapper;
+  private final VersionComparisonService versionComparisonService;
 
   public SubjectPlanVersionDto createSubjectPlanVersion(
       SubjectPlanVersionCreateDto subjectPlanVersionCreateDto) {
@@ -42,6 +45,10 @@ public class SubjectPlanVersionFacade {
     return mapper.mapToDto(service.submitForApproval(id));
   }
 
+  public SubjectPlanVersionDto withdrawApproval(String id) {
+    return mapper.mapToDto(service.withdrawApproval(id));
+  }
+
   public SubjectPlanVersionDto approvePlan(String id, String approvalComment) {
     return mapper.mapToDto(service.approvePlan(id, approvalComment));
   }
@@ -54,5 +61,9 @@ public class SubjectPlanVersionFacade {
     return service.getPendingApprovalPlans().stream()
         .map(mapper::mapToDto)
         .toList();
+  }
+
+  public VersionComparisonDto compareVersions(String sourceVersionId, String targetVersionId) {
+    return versionComparisonService.compareVersions(sourceVersionId, targetVersionId);
   }
 }

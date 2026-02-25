@@ -4,6 +4,7 @@ import com.example.eduplannerbe.dto.ApproveRequestDto;
 import com.example.eduplannerbe.dto.RejectRequestDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionCreateDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
+import com.example.eduplannerbe.dto.comparison.VersionComparisonDto;
 import com.example.eduplannerbe.facade.SubjectPlanVersionFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -71,6 +73,13 @@ public class SubjectPlanVersionController {
     return ResponseEntity.ok(facade.submitForApproval(id));
   }
 
+  @Operation(summary = "Withdraw approval request", description = "Withdraw a pending plan back to draft (Author only)")
+  @ApiResponse(responseCode = "200", description = "Plan withdrawn successfully")
+  @PostMapping("/{id}/withdraw")
+  public ResponseEntity<SubjectPlanVersionDto> withdrawApproval(@PathVariable String id) {
+    return ResponseEntity.ok(facade.withdrawApproval(id));
+  }
+
   @Operation(summary = "Approve plan", description = "Approve a pending plan (HEADMASTER/ADMIN only)")
   @ApiResponse(responseCode = "200", description = "Plan approved successfully")
   @PreAuthorize("hasAnyRole('HEADMASTER', 'ADMIN')")
@@ -90,6 +99,15 @@ public class SubjectPlanVersionController {
       @PathVariable String id,
       @Valid @RequestBody RejectRequestDto request) {
     return ResponseEntity.ok(facade.rejectPlan(id, request.getRejectionReason()));
+  }
+
+  @Operation(summary = "Compare two subject plan versions", description = "Returns a structured diff between two versions of the same subject plan")
+  @ApiResponse(responseCode = "200", description = "Comparison completed successfully")
+  @GetMapping("/compare")
+  public ResponseEntity<VersionComparisonDto> compareVersions(
+      @RequestParam String sourceVersionId,
+      @RequestParam String targetVersionId) {
+    return ResponseEntity.ok(facade.compareVersions(sourceVersionId, targetVersionId));
   }
 
   @Operation(summary = "Get pending approval plans", description = "Get all plans pending approval (HEADMASTER/ADMIN only)")

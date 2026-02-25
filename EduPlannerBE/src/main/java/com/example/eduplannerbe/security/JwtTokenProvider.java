@@ -92,10 +92,11 @@ public class JwtTokenProvider {
         .collect(Collectors.toList());
     extraClaims.put("roles", roles);
 
-    // Add email and userId to JWT claims if User instance
+    // Add email, userId and name to JWT claims if User instance
     if (userDetails instanceof User user) {
       extraClaims.put("email", user.getEmail());
       extraClaims.put("userId", user.getId());
+      extraClaims.put("name", user.getName());
     }
 
     return Jwts
@@ -130,6 +131,7 @@ public class JwtTokenProvider {
       String username = claims.getSubject();
       String email = claims.get("email", String.class);
       String userId = claims.get("userId", String.class);
+      String name = claims.get("name", String.class);
 
       @SuppressWarnings("unchecked")
       List<String> roleStrings = claims.get("roles", List.class);
@@ -145,6 +147,7 @@ public class JwtTokenProvider {
           .id(userId)
           .username(username)
           .email(email)
+          .name(name)
           .password("") // Password not needed for authentication from token
           .roles(roles)
           .build();
