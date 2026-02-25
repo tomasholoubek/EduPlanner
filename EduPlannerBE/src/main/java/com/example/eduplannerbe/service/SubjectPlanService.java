@@ -5,7 +5,7 @@ import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
 import com.example.eduplannerbe.repository.SubjectPlanRepository;
 import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
-import java.time.Year;
+import com.example.eduplannerbe.service.validator.SubjectPlanValidator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,13 +18,10 @@ public class SubjectPlanService {
 
   private final SubjectPlanRepository subjectPlanRepository;
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
+  private final SubjectPlanValidator subjectPlanValidator;
 
   public SubjectPlan createSubjectPlan(SubjectPlan subjectPlan) {
-    if (subjectPlan.getSchoolYear() < Year.now().getValue()) {
-      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
-          EduPlannerErrorKey.SUBJECT_PLAN_YEAR_INVALID,
-          "Cannot create a subject plan for a past school year");
-    }
+    subjectPlanValidator.validateCreate(subjectPlan);
     return subjectPlanRepository.save(subjectPlan);
   }
 
