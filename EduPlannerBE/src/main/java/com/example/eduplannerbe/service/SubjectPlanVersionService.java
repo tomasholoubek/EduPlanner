@@ -67,6 +67,27 @@ public class SubjectPlanVersionService {
     return subjectPlanVersionRepository.save(version);
   }
 
+  public SubjectPlanVersion withdrawApproval(String id) {
+    SubjectPlanVersion version = getSubjectPlanVersionById(id);
+    User currentUser = AuthUtil.getCurrentUser();
+
+    // Check if user is the author
+    if (!version.getCreatedBy().getId().equals(currentUser.getId())) {
+      throw new EduPlannerException(HttpStatus.FORBIDDEN, EduPlannerErrorKey.PLAN_NOT_OWNED_BY_USER,
+          "You can only withdraw your own plans");
+    }
+
+    // Check if plan is in PENDING status
+    if (version.getStatus() != Status.PENDING) {
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_NOT_IN_PENDING_STATUS,
+          "Only plans in PENDING status can be withdrawn");
+    }
+
+    version.setStatus(Status.DRAFT);
+    return subjectPlanVersionRepository.save(version);
+  }
+
   public SubjectPlanVersion approvePlan(String id, String approvalComment) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
     User currentUser = AuthUtil.getCurrentUser();

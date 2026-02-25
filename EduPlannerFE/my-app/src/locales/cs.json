@@ -178,7 +178,64 @@
     },
     "dialog": {
       "createTitle": "Nová verze plánu",
-      "editTitle": "Upravit verzi plánu"
+      "editTitle": "Upravit verzi plánu",
+      "viewTitle": "Náhled verze plánu"
+    },
+    "form": {
+      "labelPlaceholder": "Poznámka k verzi (např. Školní rok 2024/2025 - V1)",
+      "monthlyPlans": "Měsíční plány",
+      "outcome": "Očekávaný výstup",
+      "description": "Popis / Poznámka",
+      "topics": "Témata",
+      "addTopic": "Přidat téma",
+      "topicPlaceholder": "Název tématu",
+      "topicHoursPlaceholder": "Hodin",
+      "noTopics": "Žádná témata nebyla přidána",
+      "newTopic": "Nové téma",
+      "modified": "Upraveno",
+      "pdfPreview": "Náhled PDF",
+      "pdfGenerating": "Generování...",
+      "save": "Uložit verzi plánu",
+      "saving": "Ukládání..."
+    },
+    "actions": {
+      "compare": "Porovnat s předchozí",
+      "submit": "Odeslat ke schválení",
+      "withdraw": "Stáhnout žádost o schválení",
+      "view": "Náhled"
+    },
+    "locked": "Plán má verzi čekající na schválení nebo schválenou. Editace je uzamčena.",
+    "submitConfirmTitle": "Odeslat ke schválení",
+    "submitConfirm": "Opravdu chcete odeslat tuto verzi ke schválení? Po odeslání nebude možné žádnou verzi tohoto plánu editovat.",
+    "withdrawConfirmTitle": "Stáhnout žádost",
+    "withdrawConfirm": "Opravdu chcete stáhnout žádost o schválení? Verze se vrátí do stavu Koncept a bude možné ji editovat.",
+    "comparison": {
+      "title": "Porovnání verzí",
+      "source": "Zdrojová verze",
+      "target": "Cílová verze",
+      "noChanges": "Žádné změny",
+      "hasChanges": "Obsahuje změny",
+      "loading": "Načítání porovnání...",
+      "error": "Nepodařilo se načíst porovnání verzí",
+      "summary": {
+        "title": "Souhrn změn",
+        "added": "Přidáno",
+        "removed": "Odstraněno",
+        "modified": "Změněno",
+        "unchanged": "Beze změn",
+        "monthsChanged": "Měsíců se změnami"
+      },
+      "topic": {
+        "added": "Nové téma",
+        "removed": "Odstraněné téma",
+        "modified": "Změněné téma",
+        "unchanged": "Beze změn",
+        "lessons": "hodin"
+      },
+      "field": {
+        "description": "Popis",
+        "outcome": "Očekávaný výstup"
+      }
     }
   },
   "auth": {

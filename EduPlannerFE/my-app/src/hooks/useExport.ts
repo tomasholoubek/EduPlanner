@@ -5,6 +5,7 @@ import {formatApiError} from '../utils';
 
 interface UseExportReturn {
   previewPdf: (versionId: string) => Promise<void>;
+  downloadPdf: (versionId: string, filename?: string) => Promise<void>;
   pdfUrl: string | null;
   clearPreview: () => void;
   loading: boolean;
@@ -42,8 +43,34 @@ export const useExport = (): UseExportReturn => {
     }
   };
 
+  const downloadPdf = async (versionId: string, filename?: string): Promise<void> => {
+    try {
+      setLoading(true);
+      setError(null);
+      const api = new ExportControllerApi(getApiConfig());
+      const response = await api.exportSingleRaw({subjectPlanVersionId: versionId});
+
+      const blob = await response.raw.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'plan.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      const errorMessage = formatApiError(err);
+      setError(errorMessage);
+      console.error('Error downloading PDF:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     previewPdf,
+    downloadPdf,
     pdfUrl,
     clearPreview,
     loading,

@@ -45,6 +45,10 @@ public class SubjectPlanVersionFacade {
     return mapper.mapToDto(service.submitForApproval(id));
   }
 
+  public SubjectPlanVersionDto withdrawApproval(String id) {
+    return mapper.mapToDto(service.withdrawApproval(id));
+  }
+
   public SubjectPlanVersionDto approvePlan(String id, String approvalComment) {
     return mapper.mapToDto(service.approvePlan(id, approvalComment));
   }

@@ -73,6 +73,13 @@ public class SubjectPlanVersionController {
     return ResponseEntity.ok(facade.submitForApproval(id));
   }
 
+  @Operation(summary = "Withdraw approval request", description = "Withdraw a pending plan back to draft (Author only)")
+  @ApiResponse(responseCode = "200", description = "Plan withdrawn successfully")
+  @PostMapping("/{id}/withdraw")
+  public ResponseEntity<SubjectPlanVersionDto> withdrawApproval(@PathVariable String id) {
+    return ResponseEntity.ok(facade.withdrawApproval(id));
+  }
+
   @Operation(summary = "Approve plan", description = "Approve a pending plan (HEADMASTER/ADMIN only)")
   @ApiResponse(responseCode = "200", description = "Plan approved successfully")
   @PreAuthorize("hasAnyRole('HEADMASTER', 'ADMIN')")
