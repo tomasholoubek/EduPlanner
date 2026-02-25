@@ -25,8 +25,6 @@ import {
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import ProfileFormDialog from './ProfileFormDialog';
-
 const DRAWER_WIDTH = 260;
 
 interface MenuItem {
@@ -70,8 +68,6 @@ const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
-  const [isProfileOpen, setIsProfileOpen] = React.useState(false);
-
   const handleNavigation = (path: string) => {
     navigate(path);
   };
@@ -205,7 +201,7 @@ const Sidebar: React.FC = () => {
               fullWidth
               variant="outlined"
               startIcon={<PersonIcon />}
-              onClick={() => setIsProfileOpen(true)}
+              onClick={() => navigate('/profile')}
               sx={{
                 mb: 1,
                 borderColor: 'divider',
@@ -244,10 +240,6 @@ const Sidebar: React.FC = () => {
         </Box>
       </Box>
 
-      <ProfileFormDialog
-        open={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-      />
     </Drawer>
   );
 };

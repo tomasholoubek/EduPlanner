@@ -16,6 +16,7 @@ public enum EduPlannerErrorKey {
 
   USER_ALREADY_EXISTS("user.alreadyExists"),
   INVALID_CREDENTIALS("auth.invalidCredentials"),
+  INCORRECT_PASSWORD("auth.incorrectPassword"),
   PASSWORD_MISMATCH("auth.passwordMismatch"),
 
   PLAN_NOT_IN_DRAFT_STATUS("plan.notInDraftStatus"),

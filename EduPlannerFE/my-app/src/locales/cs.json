@@ -389,7 +389,8 @@
       },
       "auth": {
         "invalidCredentials": "Neplatné přihlašovací údaje",
-        "passwordMismatch": "Hesla se neshodují"
+        "passwordMismatch": "Hesla se neshodují",
+        "incorrectPassword": "Nesprávné heslo"
       },
       "plan": {
         "notInDraftStatus": "Plán není ve stavu konceptu",
