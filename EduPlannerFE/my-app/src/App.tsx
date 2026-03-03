@@ -6,6 +6,7 @@ import Approval from './pages/Approval';
 import Users from './pages/Users';
 import SubjectPlans from './pages/SubjectPlans';
 import SubjectPlanVersions from './pages/SubjectPlanVersions';
+import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -84,6 +85,16 @@ function App() {
             <ProtectedRoute allowedRoles={['ADMIN']}>
               <Layout>
                 <Users />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <Profile />
               </Layout>
             </ProtectedRoute>
           }

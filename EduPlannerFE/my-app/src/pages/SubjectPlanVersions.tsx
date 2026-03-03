@@ -389,24 +389,6 @@ const SubjectPlanVersions: React.FC = () => {
                                       <VisibilityIcon fontSize="small"/>
                                     </IconButton>
                                   </Tooltip>
-                                  {dto.status === 'APPROVED' ? (
-                                      <Tooltip title={t('common.actions.download')}>
-                                        <IconButton
-                                            size="small"
-                                            color="error"
-                                            onClick={() => downloadPdf(dto.id ?? '', `${dto.label || 'plan'}.pdf`)}
-                                            disabled={pdfLoading}
-                                            sx={{
-                                              bgcolor: 'rgba(211, 47, 47, 0.08)',
-                                              '&:hover': {bgcolor: 'rgba(211, 47, 47, 0.12)'}
-                                            }}
-                                        >
-                                          <PdfIcon fontSize="small"/>
-                                        </IconButton>
-                                      </Tooltip>
-                                  ) : (
-                                      <Box sx={{width: 34, height: 34}}/>
-                                  )}
                                   {dto.status === 'PENDING' ? (
                                       <Tooltip title={t('subjectPlanVersions.actions.withdraw')}>
                                         <IconButton
@@ -420,6 +402,24 @@ const SubjectPlanVersions: React.FC = () => {
                                             }}
                                         >
                                           <UndoIcon fontSize="small"/>
+                                        </IconButton>
+                                      </Tooltip>
+                                  ) : (
+                                      <Box sx={{width: 34, height: 34}}/>
+                                  )}
+                                  {dto.status === 'APPROVED' ? (
+                                      <Tooltip title={t('common.actions.download')}>
+                                        <IconButton
+                                            size="small"
+                                            color="error"
+                                            onClick={() => downloadPdf(dto.id ?? '', `${dto.label || 'plan'}.pdf`)}
+                                            disabled={pdfLoading}
+                                            sx={{
+                                              bgcolor: 'rgba(211, 47, 47, 0.08)',
+                                              '&:hover': {bgcolor: 'rgba(211, 47, 47, 0.12)'}
+                                            }}
+                                        >
+                                          <PdfIcon fontSize="small"/>
                                         </IconButton>
                                       </Tooltip>
                                   ) : (

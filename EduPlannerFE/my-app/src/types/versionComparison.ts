@@ -1,7 +1,15 @@
+export type DiffSegmentType = 'EQUAL' | 'INSERT' | 'DELETE';
+
+export interface DiffSegmentDto {
+  type: DiffSegmentType;
+  text: string;
+}
+
 export interface FieldChangeDto {
   changed: boolean;
   sourceValue?: string;
   targetValue?: string;
+  diffSegments?: DiffSegmentDto[];
 }
 
 export type TopicChangeType = 'ADDED' | 'REMOVED' | 'MODIFIED' | 'UNCHANGED';
@@ -22,11 +30,9 @@ export interface MonthlyPlanDiffDto {
 }
 
 export interface ComparisonSummaryDto {
-  totalMonthsWithChanges: number;
   topicsAdded: number;
   topicsRemoved: number;
   topicsModified: number;
-  topicsUnchanged: number;
 }
 
 export interface VersionComparisonDto {

@@ -41,7 +41,7 @@ public class ProfileService {
     User user = getProfile(userId);
 
     if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-      throw new EduPlannerException(HttpStatus.BAD_REQUEST, EduPlannerErrorKey.INVALID_CREDENTIALS,
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST, EduPlannerErrorKey.INCORRECT_PASSWORD,
           "Current password is incorrect");
     }
 

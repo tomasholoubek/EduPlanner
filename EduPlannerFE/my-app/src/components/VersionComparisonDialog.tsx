@@ -22,7 +22,7 @@ import {
 } from '@mui/icons-material';
 import {useVersionComparison} from '../hooks';
 import {getMonthLabel} from '../constants/months';
-import {MonthlyPlanDiffDto, TopicDiffDto} from '../types/versionComparison';
+import {DiffSegmentDto, MonthlyPlanDiffDto, TopicDiffDto} from '../types/versionComparison';
 import {t} from '../utils';
 
 interface VersionComparisonDialogProps {
@@ -32,7 +32,65 @@ interface VersionComparisonDialogProps {
   targetVersionId: string;
 }
 
-const FieldDiff: React.FC<{ label: string; field: { changed: boolean; sourceValue?: string; targetValue?: string } }> = ({
+const DiffLine: React.FC<{ segments: DiffSegmentDto[]; mode: 'source' | 'target' }> = ({segments, mode}) => {
+  const isSource = mode === 'source';
+  const showType = isSource ? 'DELETE' : 'INSERT';
+  const highlightBg = isSource ? 'rgba(211, 47, 47, 0.18)' : 'rgba(46, 125, 50, 0.18)';
+
+  return (
+    <Box
+      sx={{
+        bgcolor: isSource ? 'rgba(211, 47, 47, 0.06)' : 'rgba(46, 125, 50, 0.06)',
+        p: 1,
+        borderRadius: 1,
+        whiteSpace: 'pre-wrap',
+        fontSize: '0.875rem',
+        lineHeight: 1.6,
+        fontFamily: 'inherit',
+        display: 'flex',
+        gap: 1,
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          fontWeight: 700,
+          color: isSource ? 'error.main' : 'success.main',
+          userSelect: 'none',
+          flexShrink: 0,
+        }}
+      >
+        {isSource ? '−' : '+'}
+      </Box>
+      <Box component="span" sx={{flex: 1}}>
+        {segments.map((seg, idx) => {
+          if (seg.type === 'EQUAL') {
+            return <span key={idx}>{seg.text}</span>;
+          }
+          if (seg.type === showType) {
+            return (
+              <span
+                key={idx}
+                style={{
+                  backgroundColor: highlightBg,
+                  borderRadius: 2,
+                  padding: '0 1px',
+                  textDecoration: isSource ? 'line-through' : 'none',
+                }}
+              >
+                {seg.text}
+              </span>
+            );
+          }
+          // Hide the opposite type (INSERT on source line, DELETE on target line)
+          return null;
+        })}
+      </Box>
+    </Box>
+  );
+};
+
+const FieldDiff: React.FC<{ label: string; field: { changed: boolean; sourceValue?: string; targetValue?: string; diffSegments?: DiffSegmentDto[] } }> = ({
   label,
   field,
 }) => {
@@ -43,35 +101,44 @@ const FieldDiff: React.FC<{ label: string; field: { changed: boolean; sourceValu
       <Typography variant="subtitle2" color="text.secondary" sx={{mb: 0.5}}>
         {label}
       </Typography>
-      {field.sourceValue && (
-        <Typography
-          variant="body2"
-          sx={{
-            textDecoration: 'line-through',
-            color: 'error.main',
-            bgcolor: 'rgba(211, 47, 47, 0.06)',
-            p: 1,
-            borderRadius: 1,
-            mb: 0.5,
-            whiteSpace: 'pre-wrap',
-          }}
-        >
-          {field.sourceValue}
-        </Typography>
-      )}
-      {field.targetValue && (
-        <Typography
-          variant="body2"
-          sx={{
-            color: 'success.dark',
-            bgcolor: 'rgba(46, 125, 50, 0.06)',
-            p: 1,
-            borderRadius: 1,
-            whiteSpace: 'pre-wrap',
-          }}
-        >
-          {field.targetValue}
-        </Typography>
+      {field.diffSegments ? (
+        <Box sx={{display: 'flex', flexDirection: 'column', gap: 0.5}}>
+          <DiffLine segments={field.diffSegments} mode="source"/>
+          <DiffLine segments={field.diffSegments} mode="target"/>
+        </Box>
+      ) : (
+        <>
+          {field.sourceValue && (
+            <Typography
+              variant="body2"
+              sx={{
+                textDecoration: 'line-through',
+                color: 'error.main',
+                bgcolor: 'rgba(211, 47, 47, 0.06)',
+                p: 1,
+                borderRadius: 1,
+                mb: 0.5,
+                whiteSpace: 'pre-wrap',
+              }}
+            >
+              {field.sourceValue}
+            </Typography>
+          )}
+          {field.targetValue && (
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'success.dark',
+                bgcolor: 'rgba(46, 125, 50, 0.06)',
+                p: 1,
+                borderRadius: 1,
+                whiteSpace: 'pre-wrap',
+              }}
+            >
+              {field.targetValue}
+            </Typography>
+          )}
+        </>
       )}
     </Box>
   );
@@ -288,15 +355,6 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
                 }}
               />
               <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.removed')}: ${data.summary.topicsRemoved}`}
-                size="small"
-                sx={{
-                  fontWeight: 600,
-                  bgcolor: 'rgba(211, 47, 47, 0.1)',
-                  color: 'error.dark',
-                }}
-              />
-              <Chip
                 label={`${t('subjectPlanVersions.comparison.summary.modified')}: ${data.summary.topicsModified}`}
                 size="small"
                 sx={{
@@ -306,16 +364,13 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
                 }}
               />
               <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.unchanged')}: ${data.summary.topicsUnchanged}`}
+                label={`${t('subjectPlanVersions.comparison.summary.removed')}: ${data.summary.topicsRemoved}`}
                 size="small"
-                variant="outlined"
-                sx={{fontWeight: 600, color: 'text.secondary'}}
-              />
-              <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.monthsChanged')}: ${data.summary.totalMonthsWithChanges}`}
-                size="small"
-                variant="outlined"
-                sx={{fontWeight: 600}}
+                sx={{
+                  fontWeight: 600,
+                  bgcolor: 'rgba(211, 47, 47, 0.1)',
+                  color: 'error.dark',
+                }}
               />
             </Box>
 

@@ -370,6 +370,40 @@
       "CONTACT_SUPPORT": "Kontaktujte prosím podporu"
     }
   },
+  "be": {
+    "error": {
+      "genericError": "Došlo k neočekávané chybě",
+      "entity": {
+        "notFound": "Požadovaný záznam nebyl nalezen",
+        "notValid": "Zadaná data nejsou platná"
+      },
+      "subject": {
+        "alreadyExists": "Předmět s tímto názvem již existuje"
+      },
+      "subjectPlan": {
+        "alreadyExists": "Plán pro tento předmět, ročník a školní rok již existuje",
+        "yearInvalid": "Neplatný školní rok"
+      },
+      "user": {
+        "alreadyExists": "Uživatel s tímto jménem již existuje"
+      },
+      "auth": {
+        "invalidCredentials": "Neplatné přihlašovací údaje",
+        "passwordMismatch": "Hesla se neshodují",
+        "incorrectPassword": "Nesprávné heslo"
+      },
+      "plan": {
+        "notInDraftStatus": "Plán není ve stavu konceptu",
+        "notInPendingStatus": "Plán není ve stavu čekající na schválení",
+        "alreadyApproved": "Plán již byl schválen",
+        "notOwnedByUser": "Nemáte oprávnění k tomuto plánu",
+        "cannotEditApproved": "Schválený plán nelze upravit"
+      },
+      "versions": {
+        "notSamePlan": "Verze nepatří ke stejnému plánu"
+      }
+    }
+  },
   "messages": {
     "success": {
       "USER_CREATED": "Uživatel byl úspěšně vytvořen",

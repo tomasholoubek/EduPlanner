@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { AuthenticationApi } from '../api/apis';
+import { AuthenticationApi, ProfileControllerApi } from '../api/apis';
 import { UserDto } from '../api/models';
 import { Configuration } from '../api/runtime';
-import { API_BASE_URL } from '../api/apiConfig';
+import { API_BASE_URL, getApiConfig } from '../api/apiConfig';
 
 export interface User {
   id: string;
@@ -19,6 +19,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
+  refreshUser: () => Promise<void>;
   isLoading: boolean;
 }
 
@@ -56,15 +57,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const token = localStorage.getItem('accessToken');
       if (token) {
         try {
-          const authApi = new AuthenticationApi(
-            new Configuration({
-              basePath: API_BASE_URL,
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            })
-          );
-          const userDto = await authApi.getCurrentUser();
+          const profileApi = new ProfileControllerApi(getApiConfig());
+          const userDto = await profileApi.getProfile();
           setUser(mapUserDtoToUser(userDto));
         } catch (error) {
           console.error('Failed to load user:', error);
@@ -123,6 +117,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  const refreshUser = async () => {
+    try {
+      const profileApi = new ProfileControllerApi(getApiConfig());
+      const userDto = await profileApi.getProfile();
+      setUser(mapUserDtoToUser(userDto));
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
@@ -135,6 +139,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isAuthenticated: !!user,
     login,
     logout,
+    refreshUser,
     isLoading,
   };
 
