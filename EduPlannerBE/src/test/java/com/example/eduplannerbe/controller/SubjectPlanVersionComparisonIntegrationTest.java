@@ -2,6 +2,8 @@ package com.example.eduplannerbe.controller;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import com.example.eduplannerbe.AbstractIntegrationTest;
+import com.example.eduplannerbe.dto.comparison.DiffSegmentDto;
+import com.example.eduplannerbe.dto.comparison.FieldChangeDto;
 import com.example.eduplannerbe.dto.comparison.VersionComparisonDto;
 import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.Subject;
@@ -10,6 +12,7 @@ import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.Topic;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.ChangeType;
+import com.example.eduplannerbe.enums.DiffSegmentType;
 import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.enums.SchoolMonth;
 import com.example.eduplannerbe.enums.UserRole;
@@ -81,6 +84,10 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
     Assertions.assertEquals(0, response.getSummary().getTopicsModified());
     Assertions.assertTrue(response.getMonthlyPlanDiffs().stream()
         .noneMatch(diff -> diff.isHasChanges()));
+    response.getMonthlyPlanDiffs().forEach(diff -> {
+      Assertions.assertNull(diff.getDescription().getDiffSegments());
+      Assertions.assertNull(diff.getOutcome().getDiffSegments());
+    });
   }
 
   @Test
@@ -153,6 +160,9 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
     Assertions.assertEquals("Topic B", addedTopic.getTitle());
     Assertions.assertNull(addedTopic.getSourceEstimatedLessons());
     Assertions.assertEquals(6, addedTopic.getTargetEstimatedLessons());
+
+    Assertions.assertNull(septemberDiff.getDescription().getDiffSegments());
+    Assertions.assertNull(septemberDiff.getOutcome().getDiffSegments());
   }
 
   @Test
@@ -349,6 +359,26 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
     Assertions.assertTrue(septemberDiff.getOutcome().isChanged());
     Assertions.assertEquals("Old outcome", septemberDiff.getOutcome().getSourceValue());
     Assertions.assertEquals("New outcome", septemberDiff.getOutcome().getTargetValue());
+
+    // Verify diffSegments for description: "Old description" -> "New description"
+    List<DiffSegmentDto> descSegments = septemberDiff.getDescription().getDiffSegments();
+    Assertions.assertNotNull(descSegments);
+    Assertions.assertFalse(descSegments.isEmpty());
+    Assertions.assertTrue(descSegments.stream()
+        .anyMatch(s -> s.getType() == DiffSegmentType.DELETE && s.getText().contains("Old")));
+    Assertions.assertTrue(descSegments.stream()
+        .anyMatch(s -> s.getType() == DiffSegmentType.INSERT && s.getText().contains("New")));
+    Assertions.assertTrue(descSegments.stream()
+        .anyMatch(s -> s.getType() == DiffSegmentType.EQUAL && s.getText().contains("description")));
+
+    // Verify diffSegments for outcome: "Old outcome" -> "New outcome"
+    List<DiffSegmentDto> outcomeSegments = septemberDiff.getOutcome().getDiffSegments();
+    Assertions.assertNotNull(outcomeSegments);
+    Assertions.assertFalse(outcomeSegments.isEmpty());
+    Assertions.assertTrue(outcomeSegments.stream()
+        .anyMatch(s -> s.getType() == DiffSegmentType.DELETE && s.getText().contains("Old")));
+    Assertions.assertTrue(outcomeSegments.stream()
+        .anyMatch(s -> s.getType() == DiffSegmentType.INSERT && s.getText().contains("New")));
   }
 
   @Test
@@ -407,6 +437,80 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
         .header(AUTHORIZATION, getTokenForUser(teacher))
         .exchange()
         .expectStatus().isNotFound();
+  }
+
+  @Test
+  void shouldReturnDiffSegmentsForInsertedWord() {
+    // Given
+    User teacher = userRepository.save(
+        UserTestBuilder.customUser("teacher9", "teacher9@example.com", "password123",
+            Set.of(UserRole.TEACHER)));
+
+    Subject subject = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
+    SubjectPlan subjectPlan = subjectPlanRepository.save(
+        SubjectPlanTestBuilder.withParams(subject, 2024, Grade.FIRST));
+
+    List<MonthlyPlan> sourcePlans = List.of(
+        MonthlyPlan.builder()
+            .month(SchoolMonth.SEPTEMBER)
+            .description("Úvod do algebry")
+            .outcome("Outcome")
+            .topics(List.of(
+                Topic.builder().title("Topic A").estimatedLessons(4).build()
+            ))
+            .build()
+    );
+
+    List<MonthlyPlan> targetPlans = List.of(
+        MonthlyPlan.builder()
+            .month(SchoolMonth.SEPTEMBER)
+            .description("Úvod do lineární algebry")
+            .outcome("Outcome")
+            .topics(List.of(
+                Topic.builder().title("Topic A").estimatedLessons(4).build()
+            ))
+            .build()
+    );
+
+    SubjectPlanVersion source = subjectPlanVersionRepository.save(
+        SubjectPlanVersionTestBuilder.withMonthlyPlans(subjectPlan, teacher, sourcePlans));
+    SubjectPlanVersion target = subjectPlanVersionRepository.save(
+        SubjectPlanVersionTestBuilder.withMonthlyPlans(subjectPlan, teacher, targetPlans));
+
+    // When
+    VersionComparisonDto response = webTestClient.get()
+        .uri(uriBuilder -> uriBuilder
+            .path(apiConfig.getApiPrefix() + "/subject-plan-version/compare")
+            .queryParam("sourceVersionId", source.getId())
+            .queryParam("targetVersionId", target.getId())
+            .build())
+        .header(AUTHORIZATION, getTokenForUser(teacher))
+        .exchange()
+        .expectStatus().isOk()
+        .expectBody(VersionComparisonDto.class)
+        .returnResult()
+        .getResponseBody();
+
+    // Then
+    Assertions.assertNotNull(response);
+    var septemberDiff = response.getMonthlyPlanDiffs().get(0);
+    Assertions.assertTrue(septemberDiff.getDescription().isChanged());
+
+    List<DiffSegmentDto> segments = septemberDiff.getDescription().getDiffSegments();
+    Assertions.assertNotNull(segments);
+    Assertions.assertEquals(3, segments.size());
+
+    Assertions.assertEquals(DiffSegmentType.EQUAL, segments.get(0).getType());
+    Assertions.assertEquals("Úvod do ", segments.get(0).getText());
+
+    Assertions.assertEquals(DiffSegmentType.INSERT, segments.get(1).getType());
+    Assertions.assertEquals("lineární ", segments.get(1).getText());
+
+    Assertions.assertEquals(DiffSegmentType.EQUAL, segments.get(2).getType());
+    Assertions.assertEquals("algebry", segments.get(2).getText());
+
+    // Outcome unchanged — no diffSegments
+    Assertions.assertNull(septemberDiff.getOutcome().getDiffSegments());
   }
 
   @Test
@@ -486,5 +590,26 @@ class SubjectPlanVersionComparisonIntegrationTest extends AbstractIntegrationTes
     Assertions.assertEquals(1, response.getSummary().getTopicsAdded());
     Assertions.assertEquals(1, response.getSummary().getTopicsRemoved());
     Assertions.assertEquals(1, response.getSummary().getTopicsModified());
+
+    // September description changed: "Sep desc" -> "Sep desc changed"
+    var septemberDiff = response.getMonthlyPlanDiffs().stream()
+        .filter(d -> d.getMonth() == SchoolMonth.SEPTEMBER)
+        .findFirst()
+        .orElseThrow();
+    FieldChangeDto descChange = septemberDiff.getDescription();
+    Assertions.assertTrue(descChange.isChanged());
+    Assertions.assertNotNull(descChange.getDiffSegments());
+    Assertions.assertTrue(descChange.getDiffSegments().stream()
+        .anyMatch(s -> s.getType() == DiffSegmentType.EQUAL && s.getText().contains("Sep desc")));
+    Assertions.assertTrue(descChange.getDiffSegments().stream()
+        .anyMatch(s -> s.getType() == DiffSegmentType.INSERT));
+
+    // October description unchanged — diffSegments should be null
+    var octoberDiff = response.getMonthlyPlanDiffs().stream()
+        .filter(d -> d.getMonth() == SchoolMonth.OCTOBER)
+        .findFirst()
+        .orElseThrow();
+    Assertions.assertNull(octoberDiff.getDescription().getDiffSegments());
+    Assertions.assertNull(octoberDiff.getOutcome().getDiffSegments());
   }
 }

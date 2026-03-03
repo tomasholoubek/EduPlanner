@@ -1,6 +1,7 @@
 package com.example.eduplannerbe.service;
 
 import com.example.eduplannerbe.dto.comparison.ComparisonSummaryDto;
+import com.example.eduplannerbe.dto.comparison.DiffSegmentDto;
 import com.example.eduplannerbe.dto.comparison.FieldChangeDto;
 import com.example.eduplannerbe.dto.comparison.MonthlyPlanDiffDto;
 import com.example.eduplannerbe.dto.comparison.TopicDiffDto;
@@ -9,10 +10,15 @@ import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.Topic;
 import com.example.eduplannerbe.enums.ChangeType;
+import com.example.eduplannerbe.enums.DiffSegmentType;
 import com.example.eduplannerbe.enums.SchoolMonth;
 import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
+import com.github.difflib.DiffUtils;
+import com.github.difflib.patch.AbstractDelta;
+import com.github.difflib.patch.Patch;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -135,13 +141,70 @@ public class VersionComparisonService {
         ));
   }
 
-  private FieldChangeDto compareFields(String sourceValue, String targetValue) {
+  FieldChangeDto compareFields(String sourceValue, String targetValue) {
     boolean changed = !Objects.equals(sourceValue, targetValue);
+    List<DiffSegmentDto> diffSegments = changed ? generateDiffSegments(sourceValue, targetValue) : null;
     return FieldChangeDto.builder()
         .changed(changed)
         .sourceValue(sourceValue)
         .targetValue(targetValue)
+        .diffSegments(diffSegments)
         .build();
+  }
+
+  private List<DiffSegmentDto> generateDiffSegments(String sourceValue, String targetValue) {
+    String safeSource = Objects.nonNull(sourceValue) ? sourceValue : "";
+    String safeTarget = Objects.nonNull(targetValue) ? targetValue : "";
+
+    List<String> sourceWords = tokenize(safeSource);
+    List<String> targetWords = tokenize(safeTarget);
+
+    Patch<String> patch = DiffUtils.diff(sourceWords, targetWords);
+    List<DiffSegmentDto> segments = new ArrayList<>();
+
+    int sourcePos = 0;
+    for (AbstractDelta<String> delta : patch.getDeltas()) {
+      int equalEnd = delta.getSource().getPosition();
+      if (equalEnd > sourcePos) {
+        segments.add(DiffSegmentDto.builder()
+            .type(DiffSegmentType.EQUAL)
+            .text(String.join("", sourceWords.subList(sourcePos, equalEnd)))
+            .build());
+      }
+
+      if (!delta.getSource().getLines().isEmpty()) {
+        segments.add(DiffSegmentDto.builder()
+            .type(DiffSegmentType.DELETE)
+            .text(String.join("", delta.getSource().getLines()))
+            .build());
+      }
+
+      if (!delta.getTarget().getLines().isEmpty()) {
+        segments.add(DiffSegmentDto.builder()
+            .type(DiffSegmentType.INSERT)
+            .text(String.join("", delta.getTarget().getLines()))
+            .build());
+      }
+
+      sourcePos = delta.getSource().getPosition() + delta.getSource().size();
+    }
+
+    if (sourcePos < sourceWords.size()) {
+      segments.add(DiffSegmentDto.builder()
+          .type(DiffSegmentType.EQUAL)
+          .text(String.join("", sourceWords.subList(sourcePos, sourceWords.size())))
+          .build());
+    }
+
+    return segments;
+  }
+
+  private List<String> tokenize(String text) {
+    if (text.isEmpty()) {
+      return Collections.emptyList();
+    }
+    // Split into tokens preserving whitespace as separate tokens
+    return Arrays.asList(text.split("(?<=\\s)|(?=\\s)"));
   }
 
   private List<TopicDiffDto> compareTopics(List<Topic> sourceTopics, List<Topic> targetTopics) {
