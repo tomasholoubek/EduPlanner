@@ -34,7 +34,7 @@ import {
 import {SubjectPlanDto, SubjectPlanVersionCreateDto, SubjectPlanVersionDto,} from '../api/models';
 import {SubjectPlanVersionControllerApi} from '../api/apis/SubjectPlanVersionControllerApi';
 import {SubjectPlanControllerApi} from '../api/apis/SubjectPlanControllerApi';
-import {getApiConfig, API_BASE_URL} from '../api/apiConfig';
+import {API_BASE_URL, getApiConfig} from '../api/apiConfig';
 import {useParams} from 'react-router-dom';
 import SubjectPlanVersionForm from '../components/SubjectPlanVersionForm';
 import VersionComparisonDialog from '../components/VersionComparisonDialog';
@@ -56,11 +56,14 @@ const SubjectPlanVersions: React.FC = () => {
   const [compareSourceId, setCompareSourceId] = useState<string>('');
   const [compareTargetId, setCompareTargetId] = useState<string>('');
   const [isViewMode, setIsViewMode] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<{ type: 'submit' | 'withdraw'; versionId: string } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{
+    type: 'submit' | 'withdraw';
+    versionId: string
+  } | null>(null);
   const {downloadPdf, loading: pdfLoading} = useExport();
 
   const isLocked = subjectPlanVersionDtos.some(
-    (v) => v.status === 'PENDING' || v.status === 'APPROVED'
+      (v) => v.status === 'PENDING' || v.status === 'APPROVED'
   );
 
   const fetchData = async () => {
@@ -194,7 +197,7 @@ const SubjectPlanVersions: React.FC = () => {
 
   const getPreviousVersionId = (currentId: string): string | null => {
     const sorted = [...subjectPlanVersionDtos].sort(
-      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+        (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
     );
     const currentIndex = sorted.findIndex((v) => v.id === currentId);
     if (currentIndex < 0 || currentIndex >= sorted.length - 1) return null;
@@ -318,17 +321,18 @@ const SubjectPlanVersions: React.FC = () => {
             <TableContainer component={Paper} sx={{
               borderRadius: 2,
               boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-              overflow: 'hidden'
+              overflow: 'hidden',
+              mx: 'auto',
             }}>
               <Table>
                 <TableHead>
                   <TableRow sx={{bgcolor: 'rgba(0, 0, 0, 0.02)'}}>
-                    <TableCell
-                        sx={{fontWeight: 700}}>{t('subjectPlanVersions.table.date')}</TableCell>
-                    <TableCell
-                        sx={{fontWeight: 700}}>{t('subjectPlanVersions.table.author')}</TableCell>
-                    <TableCell
-                        sx={{fontWeight: 700}}>{t('subjectPlanVersions.table.label')}</TableCell>
+                    <TableCell align="center"
+                               sx={{fontWeight: 700}}>{t('subjectPlanVersions.table.date')}</TableCell>
+                    <TableCell align="center"
+                               sx={{fontWeight: 700}}>{t('subjectPlanVersions.table.author')}</TableCell>
+                    <TableCell align="center"
+                               sx={{fontWeight: 700}}>{t('subjectPlanVersions.table.label')}</TableCell>
                     <TableCell align="center"
                                sx={{fontWeight: 700}}>{t('subjectPlanVersions.table.status')}</TableCell>
                     <TableCell align="center"
@@ -341,10 +345,10 @@ const SubjectPlanVersions: React.FC = () => {
                   {subjectPlanVersionDtos.map((dto) => (
                       <TableRow key={dto.id} hover
                                 sx={{'&:last-child td, &:last-child th': {border: 0}}}>
-                        <TableCell>{formatDateTime(dto.createdAt)}</TableCell>
-                        <TableCell>{dto.createdBy || '-'}</TableCell>
-                        <TableCell>{dto.label || <Typography variant="body2"
-                                                             color="text.disabled">{t('common.labels.noData')}</Typography>}</TableCell>
+                        <TableCell align="center">{formatDateTime(dto.createdAt)}</TableCell>
+                        <TableCell align="center">{dto.createdBy || '-'}</TableCell>
+                        <TableCell align="center">{dto.label || <Typography variant="body2"
+                                                                            color="text.disabled">{t('common.labels.noData')}</Typography>}</TableCell>
                         <TableCell align="center">{getStatusChip(dto.status)}</TableCell>
                         <TableCell align="center">
                           <Chip
