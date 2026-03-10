@@ -1,6 +1,10 @@
 package com.example.eduplannerbe.util;
 
 import com.example.eduplannerbe.entity.User;
+import com.example.eduplannerbe.enums.UserRole;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import lombok.experimental.UtilityClass;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
@@ -44,6 +48,27 @@ public class AuthUtil {
    */
   public static String getCurrentUserId() {
     return getCurrentUser().getId();
+  }
+
+  /**
+   * Gets the subject IDs assigned to the currently authenticated user from the JWT token.
+   * Returns an empty list for non-TEACHER roles or if no subjects are assigned.
+   *
+   * @return list of subject IDs from JWT claims
+   */
+  public static List<String> getCurrentUserSubjectIds() {
+    User currentUser = getCurrentUser();
+    if (Objects.isNull(currentUser.getSubjectIds())) {
+      return Collections.emptyList();
+    }
+    return currentUser.getSubjectIds();
+  }
+
+  /**
+   * Returns true if the currently authenticated user has the TEACHER role.
+   */
+  public static boolean isCurrentUserTeacher() {
+    return getCurrentUser().getRoles().contains(UserRole.TEACHER);
   }
 
   /**

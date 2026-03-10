@@ -2,6 +2,7 @@ package com.example.eduplannerbe.dto.user;
 
 import com.example.eduplannerbe.enums.UserRole;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,4 +23,5 @@ public class UserDto {
   private String phone;
   private Boolean isActive;
   private LocalDateTime createdAt;
+  private List<String> subjectIds;
 }

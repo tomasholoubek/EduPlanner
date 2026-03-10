@@ -19,28 +19,34 @@ public class SubjectPlanService {
   private final SubjectPlanRepository subjectPlanRepository;
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
   private final SubjectPlanValidator subjectPlanValidator;
+  private final SubjectAccessService subjectAccessService;
 
   public SubjectPlan createSubjectPlan(SubjectPlan subjectPlan) {
     subjectPlanValidator.validateCreate(subjectPlan);
+    subjectAccessService.validateSubjectAccess(subjectPlan.getSubject().getId());
     return subjectPlanRepository.save(subjectPlan);
   }
 
   public SubjectPlan getSubjectPlanById(String id) {
-    return subjectPlanRepository.findById(id).orElseThrow(() ->
+    SubjectPlan subjectPlan = subjectPlanRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
             "Subject plan with id " + id + " not found"));
+    subjectAccessService.validateSubjectAccess(subjectPlan.getSubject().getId());
+    return subjectPlan;
   }
 
   public List<SubjectPlan> getSubjectPlansBySubjectIdAndSchoolYear(String subjectId,
       Integer schoolYear) {
+    subjectAccessService.validateSubjectAccess(subjectId);
     return subjectPlanRepository.findBySubjectIdAndSchoolYear(subjectId, schoolYear);
   }
 
   @Transactional
   public void deleteSubjectPlan(String id) {
-    subjectPlanRepository.findById(id).orElseThrow(() ->
+    SubjectPlan subjectPlan = subjectPlanRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
             "Subject plan with id " + id + " not found"));
+    subjectAccessService.validateSubjectAccess(subjectPlan.getSubject().getId());
     subjectPlanVersionRepository.deleteAllBySubjectPlanId(id);
     subjectPlanRepository.deleteById(id);
   }

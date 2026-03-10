@@ -9,6 +9,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,7 +27,8 @@ public class SubjectController {
   private final SubjectFacade facade;
 
   @PostMapping
-  @Operation(summary = "Create a new subject", description = "Creates a new subject and returns its DTO.")
+  @PreAuthorize("hasRole('ADMIN') or hasRole('HEADMASTER')")
+  @Operation(summary = "Create a new subject", description = "Creates a new subject and returns its DTO. (Admin and Headmaster only)")
   public ResponseEntity<SubjectDto> createSubject(@Valid @RequestBody SubjectDto subjectDto) {
     return new ResponseEntity<>(facade.createSubject(subjectDto), HttpStatus.CREATED);
   }

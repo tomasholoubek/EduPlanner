@@ -23,6 +23,7 @@ public class SubjectPlanVersionService {
   private final SubjectPlanService subjectPlanService;
 
   public SubjectPlanVersion createSubjectPlanVersion(SubjectPlanVersion subjectPlanVersion) {
+    // getSubjectPlanById already validates subject access
     SubjectPlan subjectPlan = subjectPlanService.getSubjectPlanById(
         subjectPlanVersion.getSubjectPlan().getId());
     subjectPlanVersion.setSubjectPlan(subjectPlan);
@@ -34,16 +35,26 @@ public class SubjectPlanVersionService {
   }
 
   public SubjectPlanVersion getSubjectPlanVersionById(String id) {
-    return subjectPlanVersionRepository.findById(id).orElseThrow(() ->
+    SubjectPlanVersion version = subjectPlanVersionRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
             "Subject plan version with id " + id + " not found"));
+    // getSubjectPlanById validates subject access
+    subjectPlanService.getSubjectPlanById(version.getSubjectPlan().getId());
+    return version;
   }
 
   public List<SubjectPlanVersion> getAllSubjectPlanVersionsBySubjectPlanId(String subjectPlanId) {
+    // getSubjectPlanById validates subject access
+    subjectPlanService.getSubjectPlanById(subjectPlanId);
     return subjectPlanVersionRepository.findBySubjectPlanId(subjectPlanId);
   }
 
   public void deleteSubjectPlanVersion(String id) {
+    SubjectPlanVersion version = subjectPlanVersionRepository.findById(id).orElseThrow(() ->
+        new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
+            "Subject plan version with id " + id + " not found"));
+    // getSubjectPlanById validates subject access
+    subjectPlanService.getSubjectPlanById(version.getSubjectPlan().getId());
     subjectPlanVersionRepository.deleteById(id);
   }
 

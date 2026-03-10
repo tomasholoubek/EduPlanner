@@ -98,4 +98,20 @@ public class UserController {
     userFacade.resetPassword(id);
     return ResponseEntity.ok().build();
   }
+
+  @PostMapping("/{userId}/subjects/{subjectId}")
+  @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
+  @Operation(summary = "Assign subject to user", description = "Assigns a subject to a user (Headmaster and Admin only)")
+  public ResponseEntity<UserDto> assignSubjectToUser(@PathVariable String userId,
+      @PathVariable String subjectId) {
+    return ResponseEntity.ok(userFacade.assignSubjectToUser(userId, subjectId));
+  }
+
+  @DeleteMapping("/{userId}/subjects/{subjectId}")
+  @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
+  @Operation(summary = "Remove subject from user", description = "Removes a subject assignment from a user (Headmaster and Admin only)")
+  public ResponseEntity<UserDto> removeSubjectFromUser(@PathVariable String userId,
+      @PathVariable String subjectId) {
+    return ResponseEntity.ok(userFacade.removeSubjectFromUser(userId, subjectId));
+  }
 }

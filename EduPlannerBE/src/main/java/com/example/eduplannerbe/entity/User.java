@@ -3,6 +3,7 @@ package com.example.eduplannerbe.entity;
 import com.example.eduplannerbe.enums.UserRole;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -42,6 +43,8 @@ public class User extends AbstractEntity implements UserDetails {
   private Boolean isActive;
 
   private LocalDateTime createdAt;
+
+  private List<String> subjectIds;
 
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {

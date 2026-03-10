@@ -25,6 +25,7 @@ public class UserMapper {
         .phone(user.getPhone())
         .isActive(user.getIsActive())
         .createdAt(user.getCreatedAt())
+        .subjectIds(user.getSubjectIds())
         .build();
   }
 

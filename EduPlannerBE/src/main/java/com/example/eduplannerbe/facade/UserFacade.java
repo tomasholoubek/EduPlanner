@@ -67,6 +67,14 @@ public class UserFacade {
     // For now, we just reset it to a random value
   }
 
+  public UserDto assignSubjectToUser(String userId, String subjectId) {
+    return userMapper.toDto(userService.assignSubjectToUser(userId, subjectId));
+  }
+
+  public UserDto removeSubjectFromUser(String userId, String subjectId) {
+    return userMapper.toDto(userService.removeSubjectFromUser(userId, subjectId));
+  }
+
   private String generateRandomPassword() {
     String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
     SecureRandom random = new SecureRandom();

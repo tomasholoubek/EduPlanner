@@ -10,6 +10,7 @@ public enum EduPlannerErrorKey {
   VALIDATION_FAILED("entity.notValid"),
 
   SUBJECT_ALREADY_EXISTS("subject.alreadyExists"),
+  SUBJECT_ACCESS_DENIED("subject.accessDenied"),
 
   SUBJECT_PLAN_ALREADY_EXISTS("subjectPlan.alreadyExists"),
   SUBJECT_PLAN_YEAR_INVALID("subjectPlan.yearInvalid"),
