@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePendingApprovalPlans } from '../hooks/usePendingApprovalPlans';
 import { usePlanApproval } from '../hooks/usePlanApproval';
+import { useExport } from '../hooks/useExport';
 import { formatGrade, formatDate, t } from '../utils';
 import {
   Box,
@@ -26,11 +27,26 @@ import {
   Assignment as AssignmentIcon,
   Person as PersonIcon,
   CalendarToday as CalendarIcon,
+  PictureAsPdf as PdfIcon,
 } from '@mui/icons-material';
+import PdfPreviewDialog from '../components/PdfPreviewDialog';
 
 const Approval: React.FC = () => {
   const { plans: pendingPlans, loading, error, refetch } = usePendingApprovalPlans();
   const { approvePlan, rejectPlan, loading: actionLoading } = usePlanApproval();
+  const { previewPdf, pdfUrl, clearPreview, loading: pdfLoading, error: pdfError } = useExport();
+
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
+
+  const handlePdfPreview = (versionId: string) => {
+    setPdfPreviewOpen(true);
+    previewPdf(versionId);
+  };
+
+  const handlePdfClose = () => {
+    setPdfPreviewOpen(false);
+    clearPreview();
+  };
 
   const [approveDialogPlanId, setApproveDialogPlanId] = useState<string | null>(null);
   const [approveComment, setApproveComment] = useState('');
@@ -134,17 +150,17 @@ const Approval: React.FC = () => {
       {/* Pending Plans List */}
       {!loading && pendingPlans.length > 0 && (
         <Card>
-          <CardContent sx={{ p: 0 }}>
+          <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
             <List sx={{ py: 0 }}>
               {pendingPlans.map((plan, index) => (
                 <React.Fragment key={plan.id}>
                   <ListItem
                     sx={{
-                      py: 3,
+                      py: 1.5,
                       px: 3,
                       display: 'flex',
                       flexDirection: { xs: 'column', md: 'row' },
-                      alignItems: { xs: 'flex-start', md: 'center' },
+                      alignItems: 'center',
                       gap: 2,
                     }}
                   >
@@ -206,6 +222,19 @@ const Approval: React.FC = () => {
                     >
                       <Button
                         variant="outlined"
+                        startIcon={<PdfIcon />}
+                        onClick={() => plan.id && handlePdfPreview(plan.id)}
+                        disabled={!plan.id}
+                        sx={{
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          flex: { xs: 1, md: 'none' },
+                        }}
+                      >
+                        {t('approval.actions.previewPdf')}
+                      </Button>
+                      <Button
+                        variant="outlined"
                         color="error"
                         startIcon={<CancelIcon />}
                         onClick={() => plan.id && handleRejectOpen(plan.id)}
@@ -241,6 +270,16 @@ const Approval: React.FC = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* PDF Preview Dialog */}
+      <PdfPreviewDialog
+        open={pdfPreviewOpen}
+        url={pdfUrl}
+        onClose={handlePdfClose}
+        loading={pdfLoading}
+        error={pdfError}
+        title={t('approval.actions.previewPdf')}
+      />
 
       {/* Approve Dialog */}
       <Dialog

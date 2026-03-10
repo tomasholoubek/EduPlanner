@@ -118,7 +118,8 @@
     "actions": {
       "approve": "Schválit",
       "reject": "Zamítnout",
-      "view": "Zobrazit detail"
+      "view": "Zobrazit detail",
+      "previewPdf": "Náhled PDF"
     },
     "approveDialog": {
       "title": "Schválit výukový plán",
