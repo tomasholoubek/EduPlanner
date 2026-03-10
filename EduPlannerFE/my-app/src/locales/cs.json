@@ -51,6 +51,7 @@
     "plans": "Plány",
     "approval": "Ke schválení",
     "users": "Uživatelé",
+    "teachers": "Učitelé",
     "profile": "Profil",
     "settings": "Nastavení",
     "logout": "Odhlásit se"
@@ -104,6 +105,28 @@
       "activate": "Aktivovat",
       "deactivate": "Deaktivovat",
       "delete": "Smazat"
+    }
+  },
+  "teachers": {
+    "title": "Učitelé",
+    "subtitle": "Přiřazení předmětů učitelům",
+    "searchPlaceholder": "Hledat učitele podle jména nebo emailu...",
+    "table": {
+      "name": "Jméno",
+      "email": "Email",
+      "subjects": "Přiřazené předměty",
+      "actions": "Akce"
+    },
+    "emptyState": {
+      "title": "Žádní učitelé",
+      "subtitle": "V systému zatím nejsou žádní učitelé"
+    },
+    "noSubjectsAssigned": "Žádné předměty",
+    "assignDialog": {
+      "title": "Přiřadit předměty",
+      "subtitle": "Vyberte předměty pro učitele {name}",
+      "subjectsLabel": "Předměty",
+      "saveButton": "Uložit přiřazení"
     }
   },
   "approval": {
