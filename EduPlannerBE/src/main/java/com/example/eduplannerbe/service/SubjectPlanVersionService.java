@@ -46,7 +46,14 @@ public class SubjectPlanVersionService {
   public List<SubjectPlanVersion> getAllSubjectPlanVersionsBySubjectPlanId(String subjectPlanId) {
     // getSubjectPlanById validates subject access
     subjectPlanService.getSubjectPlanById(subjectPlanId);
-    return subjectPlanVersionRepository.findBySubjectPlanId(subjectPlanId);
+    List<SubjectPlanVersion> versions = subjectPlanVersionRepository.findBySubjectPlanId(subjectPlanId);
+    if (AuthUtil.isCurrentUserTeacher()) {
+      String currentUserId = AuthUtil.getCurrentUserId();
+      return versions.stream()
+          .filter(v -> v.getCreatedBy() != null && currentUserId.equals(v.getCreatedBy().getId()))
+          .collect(java.util.stream.Collectors.toList());
+    }
+    return versions;
   }
 
   public void deleteSubjectPlanVersion(String id) {

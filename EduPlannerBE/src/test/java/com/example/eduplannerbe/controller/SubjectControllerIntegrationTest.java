@@ -14,13 +14,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/**
- * Integration test for SubjectController.
- * <p>
- * This is an example integration test demonstrating: - How to extend AbstractIntegrationTest - How
- * to use TestBuilders - How to test REST endpoints with WebTestClient - How to verify responses and
- * database state - How to use getTokenWithRoles for authentication
- */
 class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
 
   @Autowired
@@ -52,15 +45,32 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void shouldGetSubjectById() {
-    // Given - Create a subject using TestBuilder and save to DB
+  void shouldForbidTeacherFromCreatingSubject() {
+    // Given
+    SubjectDto subjectDto = SubjectDto.builder()
+        .name("Mathematics")
+        .grades(List.of(Grade.FIRST))
+        .build();
+
+    // When & Then
+    webTestClient.post()
+        .uri(apiConfig.getApiPrefix() + "/subject")
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
+        .bodyValue(subjectDto)
+        .exchange()
+        .expectStatus().isForbidden();
+  }
+
+  @Test
+  void shouldGetSubjectByIdForTeacherWithAccess() {
+    // Given - Create a subject and token with that subject assigned
     Subject subject = SubjectTestBuilder.minimal("Math");
     Subject savedSubject = subjectRepository.save(subject);
 
     // When
     SubjectDto responseBody = webTestClient.get()
         .uri(apiConfig.getApiPrefix() + "/subject/{id}", savedSubject.getId())
-        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
+        .header(AUTHORIZATION, getTokenWithRolesAndSubjects(Set.of(UserRole.TEACHER), List.of(savedSubject.getId())))
         .exchange()
         .expectStatus().isOk()
         .expectBody(SubjectDto.class)
@@ -75,13 +85,73 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void shouldGetAllSubjects() {
-    // Given - Create multiple subjects using TestBuilder
+  void shouldReturnForbiddenWhenTeacherGetsUnassignedSubject() {
+    // Given - Create a subject but do NOT assign it to the teacher
+    Subject subject = SubjectTestBuilder.minimal("Math");
+    Subject savedSubject = subjectRepository.save(subject);
+
+    // When & Then
+    webTestClient.get()
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", savedSubject.getId())
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
+        .exchange()
+        .expectStatus().isForbidden();
+  }
+
+  @Test
+  void shouldGetAllSubjectsForAdmin() {
+    // Given - Create multiple subjects
     Subject math = SubjectTestBuilder.minimal("Math");
     Subject czech = SubjectTestBuilder.minimal("Czech");
     Subject physics = SubjectTestBuilder.minimal("Physics");
-
     subjectRepository.saveAll(List.of(math, czech, physics));
+
+    // When
+    List<SubjectDto> responseBody = webTestClient.get()
+        .uri(apiConfig.getApiPrefix() + "/subject")
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.ADMIN)))
+        .exchange()
+        .expectStatus().isOk()
+        .expectBodyList(SubjectDto.class)
+        .returnResult()
+        .getResponseBody();
+
+    // Then - Admin gets all subjects
+    Assertions.assertNotNull(responseBody);
+    Assertions.assertEquals(3, responseBody.size());
+  }
+
+  @Test
+  void shouldGetOnlyAssignedSubjectsForTeacher() {
+    // Given - Create 3 subjects, assign only 1 to the teacher
+    Subject math = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
+    Subject czech = subjectRepository.save(SubjectTestBuilder.minimal("Czech"));
+    Subject physics = subjectRepository.save(SubjectTestBuilder.minimal("Physics"));
+
+    // Teacher is only assigned to math
+    String teacherToken = getTokenWithRolesAndSubjects(Set.of(UserRole.TEACHER), List.of(math.getId()));
+
+    // When
+    List<SubjectDto> responseBody = webTestClient.get()
+        .uri(apiConfig.getApiPrefix() + "/subject")
+        .header(AUTHORIZATION, teacherToken)
+        .exchange()
+        .expectStatus().isOk()
+        .expectBodyList(SubjectDto.class)
+        .returnResult()
+        .getResponseBody();
+
+    // Then - Teacher gets only their assigned subject
+    Assertions.assertNotNull(responseBody);
+    Assertions.assertEquals(1, responseBody.size());
+    Assertions.assertEquals(math.getId(), responseBody.get(0).getId());
+  }
+
+  @Test
+  void shouldGetEmptyListForTeacherWithNoAssignedSubjects() {
+    // Given - Create subjects but assign none to the teacher
+    subjectRepository.save(SubjectTestBuilder.minimal("Math"));
+    subjectRepository.save(SubjectTestBuilder.minimal("Czech"));
 
     // When
     List<SubjectDto> responseBody = webTestClient.get()
@@ -93,13 +163,13 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
         .returnResult()
         .getResponseBody();
 
-    // Then
+    // Then - Teacher gets empty list
     Assertions.assertNotNull(responseBody);
-    Assertions.assertEquals(3, responseBody.size());
+    Assertions.assertTrue(responseBody.isEmpty());
   }
 
   @Test
-  void shouldUpdateSubject() {
+  void shouldUpdateSubjectForAdmin() {
     // Given
     Subject savedSubject = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
 
@@ -130,8 +200,28 @@ class SubjectControllerIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void shouldReturnNotFoundForNonExistentSubject() {
+  void shouldReturnForbiddenWhenTeacherUpdatesUnassignedSubject() {
+    // Given - Create a subject but do NOT assign it to the teacher
+    Subject savedSubject = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
+
+    SubjectDto updatedDto = SubjectDto.builder()
+        .id(savedSubject.getId())
+        .name("Hacked Name")
+        .grades(savedSubject.getGrades())
+        .build();
+
     // When & Then
+    webTestClient.patch()
+        .uri(apiConfig.getApiPrefix() + "/subject/{id}", savedSubject.getId())
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
+        .bodyValue(updatedDto)
+        .exchange()
+        .expectStatus().isForbidden();
+  }
+
+  @Test
+  void shouldReturnNotFoundForNonExistentSubject() {
+    // When & Then - NOT_FOUND is thrown before access check
     webTestClient.get()
         .uri(apiConfig.getApiPrefix() + "/subject/{id}", "nonexistent-id")
         .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))

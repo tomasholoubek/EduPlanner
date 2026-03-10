@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 public class SubjectService {
 
   private final SubjectRepository subjectRepository;
-  private final SubjectAccessService subjectAccessService;
+  private final SubjectAccessValidator subjectAccessValidator;
 
   public Subject createSubject(Subject subject) {
     Optional<Subject> existingSubject = subjectRepository.findByName(subject.getName());
@@ -36,7 +36,7 @@ public class SubjectService {
       List<String> subjectIds = AuthUtil.getCurrentUserSubjectIds();
       subjects = subjects.stream()
           .filter(s -> subjectIds.contains(s.getId()))
-          .toList();
+          .collect(java.util.stream.Collectors.toList());
     }
     Collator collator = Collator.getInstance(Locale.forLanguageTag("cs-CZ"));
     subjects.sort((s1, s2) -> collator.compare(s1.getName(), s2.getName()));
@@ -47,12 +47,12 @@ public class SubjectService {
     Subject subject = subjectRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
             "Subject with id " + id + " not found"));
-    subjectAccessService.validateSubjectAccess(id);
+    subjectAccessValidator.validateSubjectAccess(id);
     return subject;
   }
 
   public Subject updateSubject(Subject subject) {
-    subjectAccessService.validateSubjectAccess(subject.getId());
+    subjectAccessValidator.validateSubjectAccess(subject.getId());
     return subjectRepository.save(subject);
   }
 }

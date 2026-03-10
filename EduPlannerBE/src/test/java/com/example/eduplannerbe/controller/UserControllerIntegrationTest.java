@@ -5,8 +5,11 @@ import com.example.eduplannerbe.AbstractIntegrationTest;
 import com.example.eduplannerbe.dto.user.UserCreateDto;
 import com.example.eduplannerbe.dto.user.UserDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;
+import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.User;
+import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.enums.UserRole;
+import com.example.eduplannerbe.repository.SubjectRepository;
 import com.example.eduplannerbe.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,6 +23,9 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
   @Autowired
   private UserRepository userRepository;
+
+  @Autowired
+  private SubjectRepository subjectRepository;
 
   @Autowired
   private PasswordEncoder passwordEncoder;
@@ -372,6 +378,92 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         .header(AUTHORIZATION, getToken())
         .exchange()
         .expectStatus().isNotFound();
+  }
+
+  @Test
+  void shouldAssignSubjectToUser() {
+    // Given
+    User teacher = createTestUser("teacher@example.com", "Teacher", UserRole.TEACHER, true);
+    User savedTeacher = userRepository.save(teacher);
+
+    Subject subject = subjectRepository.save(Subject.builder()
+        .name("Mathematics")
+        .grades(List.of(Grade.FIRST))
+        .build());
+
+    // When
+    UserDto responseBody = webTestClient.post()
+        .uri(apiConfig.getApiPrefix() + "/users/{userId}/subjects/{subjectId}",
+            savedTeacher.getId(), subject.getId())
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.HEADMASTER)))
+        .exchange()
+        .expectStatus().isOk()
+        .expectBody(UserDto.class)
+        .returnResult()
+        .getResponseBody();
+
+    // Then
+    Assertions.assertNotNull(responseBody);
+    Assertions.assertNotNull(responseBody.getSubjectIds());
+    Assertions.assertTrue(responseBody.getSubjectIds().contains(subject.getId()));
+
+    User updatedUser = userRepository.findById(savedTeacher.getId()).orElseThrow();
+    Assertions.assertTrue(updatedUser.getSubjectIds().contains(subject.getId()));
+  }
+
+  @Test
+  void shouldRemoveSubjectFromUser() {
+    // Given - Teacher already has subject assigned
+    Subject subject = subjectRepository.save(Subject.builder()
+        .name("Mathematics")
+        .grades(List.of(Grade.FIRST))
+        .build());
+
+    User teacher = User.builder()
+        .username("teacher")
+        .email("teacher@example.com")
+        .password(passwordEncoder.encode("password"))
+        .name("Teacher")
+        .roles(Set.of(UserRole.TEACHER))
+        .isActive(true)
+        .createdAt(LocalDateTime.now())
+        .subjectIds(new java.util.ArrayList<>(List.of(subject.getId())))
+        .build();
+    User savedTeacher = userRepository.save(teacher);
+
+    // When
+    UserDto responseBody = webTestClient.delete()
+        .uri(apiConfig.getApiPrefix() + "/users/{userId}/subjects/{subjectId}",
+            savedTeacher.getId(), subject.getId())
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.HEADMASTER)))
+        .exchange()
+        .expectStatus().isOk()
+        .expectBody(UserDto.class)
+        .returnResult()
+        .getResponseBody();
+
+    // Then
+    Assertions.assertNotNull(responseBody);
+    Assertions.assertTrue(responseBody.getSubjectIds() == null
+        || !responseBody.getSubjectIds().contains(subject.getId()));
+
+    User updatedUser = userRepository.findById(savedTeacher.getId()).orElseThrow();
+    Assertions.assertFalse(updatedUser.getSubjectIds().contains(subject.getId()));
+  }
+
+  @Test
+  void shouldReturnForbiddenWhenTeacherAssignsSubject() {
+    // Given
+    User teacher = createTestUser("teacher@example.com", "Teacher", UserRole.TEACHER, true);
+    User savedTeacher = userRepository.save(teacher);
+
+    // When & Then
+    webTestClient.post()
+        .uri(apiConfig.getApiPrefix() + "/users/{userId}/subjects/{subjectId}",
+            savedTeacher.getId(), "some-subject-id")
+        .header(AUTHORIZATION, getTokenWithRoles(Set.of(UserRole.TEACHER)))
+        .exchange()
+        .expectStatus().isForbidden();
   }
 
   // Note: Security test for @PreAuthorize is handled by Spring Security

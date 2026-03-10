@@ -61,7 +61,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     // When - Teacher submits the plan
     SubjectPlanVersionDto responseBody = webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
-        .header(AUTHORIZATION, getTokenForUser(savedTeacher))
+        .header(AUTHORIZATION, getTokenForUserWithSubjects(savedTeacher, List.of(subject.getId())))
         .exchange()
         .expectStatus().isOk()
         .expectBody(SubjectPlanVersionDto.class)
@@ -93,7 +93,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     // When & Then - Should fail with BAD_REQUEST
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
-        .header(AUTHORIZATION, getTokenForUser(savedTeacher))
+        .header(AUTHORIZATION, getTokenForUserWithSubjects(savedTeacher, List.of(subject.getId())))
         .exchange()
         .expectStatus().isBadRequest();
   }
@@ -335,7 +335,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     // When & Then - Should fail with BAD_REQUEST
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
-        .header(AUTHORIZATION, getTokenForUser(savedTeacher))
+        .header(AUTHORIZATION, getTokenForUserWithSubjects(savedTeacher, List.of(subject.getId())))
         .exchange()
         .expectStatus().isBadRequest();
   }
@@ -366,7 +366,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     // When & Then - Should fail with BAD_REQUEST
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
-        .header(AUTHORIZATION, getTokenForUser(savedTeacher))
+        .header(AUTHORIZATION, getTokenForUserWithSubjects(savedTeacher, List.of(subject.getId())))
         .exchange()
         .expectStatus().isBadRequest();
   }
