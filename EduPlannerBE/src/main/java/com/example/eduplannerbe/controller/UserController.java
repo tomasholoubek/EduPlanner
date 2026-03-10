@@ -41,8 +41,8 @@ public class UserController {
   }
 
   @GetMapping
-  @PreAuthorize("hasRole('ADMIN')")
-  @Operation(summary = "Get all users with filters", description = "Returns a list of users with optional filters (Admin only)")
+  @PreAuthorize("hasRole('ADMIN') or hasRole('HEADMASTER')")
+  @Operation(summary = "Get all users with filters", description = "Returns a list of users with optional filters (Admin and headmaster only)")
   public ResponseEntity<List<UserDto>> getAllUsers(
       @RequestParam(required = false) String role,
       @RequestParam(required = false) Boolean isActive,

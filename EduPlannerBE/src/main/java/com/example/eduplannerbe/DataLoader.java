@@ -16,7 +16,6 @@ import com.example.eduplannerbe.repository.SubjectRepository;
 import com.example.eduplannerbe.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
 import java.time.LocalDateTime;
-import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -47,6 +46,7 @@ public class DataLoader {
         .password(passwordEncoder.encode("password"))
         .email("admin@example.com")
         .roles(Set.of(UserRole.ADMIN))
+        .name("Ing. Jan Novák")
         .isActive(true)
         .build());
 
@@ -56,6 +56,7 @@ public class DataLoader {
         .password(passwordEncoder.encode("password"))
         .email("headmaster@example.com")
         .roles(Set.of(UserRole.HEADMASTER))
+        .name("Mgr. Marie Horáková")
         .isActive(true)
         .build());
 
@@ -65,6 +66,37 @@ public class DataLoader {
         .password(passwordEncoder.encode("password"))
         .email("teacher@example.com")
         .roles(Set.of(UserRole.TEACHER))
+        .name("Mgr. Petra Svobodová")
+        .isActive(true)
+        .build());
+
+    userRepository.save(User.builder()
+        .id("testUser4")
+        .username("teacher2")
+        .password(passwordEncoder.encode("password"))
+        .email("teacher2@example.com")
+        .roles(Set.of(UserRole.TEACHER))
+        .name("Mgr. Tomáš Dvořák")
+        .isActive(true)
+        .build());
+
+    userRepository.save(User.builder()
+        .id("testUser5")
+        .username("teacher3")
+        .password(passwordEncoder.encode("password"))
+        .email("teacher3@example.com")
+        .roles(Set.of(UserRole.TEACHER))
+        .name("Mgr. Lenka Procházková")
+        .isActive(true)
+        .build());
+
+    userRepository.save(User.builder()
+        .id("testUser6")
+        .username("teacher4")
+        .password(passwordEncoder.encode("password"))
+        .email("teacher4@example.com")
+        .roles(Set.of(UserRole.TEACHER))
+        .name("Ing. Martin Krejčí")
         .isActive(true)
         .build());
 
@@ -147,19 +179,21 @@ public class DataLoader {
 
     createBiologieVersions(biologiePlan, user3, user2);
 
-    // Creates subject plans for the current and next school year for all grades
-    int currentYear = Year.now().minusYears(1).getValue();
-    for (Subject subject : subjectRepository.findAll()) {
-      for (int year = currentYear; year <= currentYear + 2; year++) {
-        for (Grade grade : Grade.values()) {
-          subjectPlanRepository.save(SubjectPlan.builder()
-              .subject(subject)
-              .schoolYear(year)
-              .grade(grade)
-              .build());
-        }
-      }
-    }
+    // Zeměpis – 1 plán pro rok 2026
+    subjectPlanRepository.save(SubjectPlan.builder()
+        .id("subjectPlanZEM")
+        .subject(subject3)
+        .schoolYear(2026)
+        .grade(Grade.SECOND)
+        .build());
+
+    // Tělocvik – 1 plán pro rok 2026
+    subjectPlanRepository.save(SubjectPlan.builder()
+        .id("subjectPlanTEL")
+        .subject(subject4)
+        .schoolYear(2026)
+        .grade(Grade.THIRD)
+        .build());
   }
 
   // ==================== Český jazyk ====================
