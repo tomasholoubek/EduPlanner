@@ -10,6 +10,7 @@ public enum EduPlannerErrorKey {
   VALIDATION_FAILED("entity.notValid"),
 
   SUBJECT_ALREADY_EXISTS("subject.alreadyExists"),
+  SUBJECT_ACCESS_DENIED("subject.accessDenied"),
 
   SUBJECT_PLAN_ALREADY_EXISTS("subjectPlan.alreadyExists"),
   SUBJECT_PLAN_YEAR_INVALID("subjectPlan.yearInvalid"),
@@ -25,7 +26,10 @@ public enum EduPlannerErrorKey {
   PLAN_NOT_OWNED_BY_USER("plan.notOwnedByUser"),
   PLAN_CANNOT_EDIT_APPROVED("plan.cannotEditApproved"),
 
-  VERSIONS_NOT_SAME_PLAN("versions.notSamePlan");
+  VERSIONS_NOT_SAME_PLAN("versions.notSamePlan"),
+
+  PLAN_MONTHLY_PLANS_EMPTY("plan.monthlyPlansEmpty"),
+  PLAN_MONTHLY_PLAN_WITHOUT_TOPICS("plan.monthlyPlanWithoutTopics");
 
   private static final String ERROR_KEY_PREFIX = "be.error.";
 

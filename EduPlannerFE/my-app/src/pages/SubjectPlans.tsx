@@ -66,12 +66,14 @@ const SubjectPlans: React.FC = () => {
     subjectApi.getAllSubjects()
     .then((data) => {
       setSubjects(data);
-      // Set the default subject to the first one if none is selected
-      if (!selectedSubject && data.length > 0) {
-        const defaultSubjectId = data[0].id;
+      const isCurrentSubjectValid = data.some(s => s.id === selectedSubject);
+      if (!isCurrentSubjectValid) {
+        const defaultSubjectId = data[0]?.id ?? '';
+        setSelectedSubject(defaultSubjectId);
         if (defaultSubjectId) {
-          setSelectedSubject(defaultSubjectId);
           localStorage.setItem('selectedSubjectId', defaultSubjectId);
+        } else {
+          localStorage.removeItem('selectedSubjectId');
         }
       }
     })

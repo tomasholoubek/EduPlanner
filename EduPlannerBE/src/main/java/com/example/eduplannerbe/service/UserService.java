@@ -5,7 +5,9 @@ import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
 import com.example.eduplannerbe.repository.UserRepository;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -103,5 +105,37 @@ public class UserService {
     User user = getUserById(id);
     user.setPassword(passwordEncoder.encode(newPassword));
     userRepository.save(user);
+  }
+
+  public User assignSubjectToUser(String userId, String subjectId) {
+    User user = getUserById(userId);
+    if (Objects.isNull(user.getSubjectIds())) {
+      user.setSubjectIds(new ArrayList<>());
+    }
+    if (!user.getSubjectIds().contains(subjectId)) {
+      user.getSubjectIds().add(subjectId);
+      userRepository.save(user);
+    }
+    return user;
+  }
+
+  public User removeSubjectFromUser(String userId, String subjectId) {
+    User user = getUserById(userId);
+    if (Objects.nonNull(user.getSubjectIds())) {
+      user.getSubjectIds().remove(subjectId);
+      userRepository.save(user);
+    }
+    return user;
+  }
+
+  public User addSubjectsToUser(String userId, List<String> subjectIds) {
+    User user = getUserById(userId);
+    if (Objects.isNull(user.getSubjectIds())) {
+      user.setSubjectIds(new ArrayList<>());
+    }
+    subjectIds.stream()
+        .filter(id -> !user.getSubjectIds().contains(id))
+        .forEach(user.getSubjectIds()::add);
+    return userRepository.save(user);
   }
 }

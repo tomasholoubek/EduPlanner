@@ -57,6 +57,12 @@ const menuItems: MenuItem[] = [
     roles: ['HEADMASTER', 'ADMIN'],
   },
   {
+    text: 'Učitelé',
+    icon: <SchoolIcon />,
+    path: '/teachers',
+    roles: ['HEADMASTER', 'ADMIN'],
+  },
+  {
     text: 'Uživatelé',
     icon: <PeopleIcon />,
     path: '/users',

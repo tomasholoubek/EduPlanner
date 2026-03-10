@@ -4,6 +4,7 @@ import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.UserRole;
 import com.example.eduplannerbe.security.JwtTokenProvider;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,6 +95,43 @@ public abstract class AbstractIntegrationTest {
    * @return a Bearer token string
    */
   protected String getTokenForUser(User user) {
+    String token = jwtTokenProvider.generateToken(user);
+    return "Bearer " + token;
+  }
+
+  /**
+   * Creates a JWT token for a specific persisted user but with overridden subject IDs.
+   * Use this when the user already exists in DB but needs subject access for the token.
+   *
+   * @param user       the persisted user entity (must have ID)
+   * @param subjectIds the subject IDs to embed in the token
+   * @return a Bearer token string
+   */
+  protected String getTokenForUserWithSubjects(User user, List<String> subjectIds) {
+    User userWithSubjects = user.toBuilder()
+        .subjectIds(subjectIds)
+        .build();
+    String token = jwtTokenProvider.generateToken(userWithSubjects);
+    return "Bearer " + token;
+  }
+
+  /**
+   * Creates a JWT authentication token with specified roles and subject assignments.
+   * Use this when testing subject access control for TEACHER role.
+   *
+   * @param roles      the user roles to include in the token
+   * @param subjectIds the list of subject IDs the user is assigned to
+   * @return a Bearer token string
+   */
+  protected String getTokenWithRolesAndSubjects(Set<UserRole> roles, List<String> subjectIds) {
+    User user = User.builder()
+        .username("username")
+        .email("test@example.com")
+        .roles(roles)
+        .isActive(true)
+        .subjectIds(subjectIds)
+        .build();
+
     String token = jwtTokenProvider.generateToken(user);
     return "Bearer " + token;
   }

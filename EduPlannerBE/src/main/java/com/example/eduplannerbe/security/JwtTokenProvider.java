@@ -92,11 +92,12 @@ public class JwtTokenProvider {
         .collect(Collectors.toList());
     extraClaims.put("roles", roles);
 
-    // Add email, userId and name to JWT claims if User instance
+    // Add email, userId, name and subjectIds to JWT claims if User instance
     if (userDetails instanceof User user) {
       extraClaims.put("email", user.getEmail());
       extraClaims.put("userId", user.getId());
       extraClaims.put("name", user.getName());
+      extraClaims.put("subjectIds", user.getSubjectIds() != null ? user.getSubjectIds() : List.of());
     }
 
     return Jwts
@@ -136,6 +137,9 @@ public class JwtTokenProvider {
       @SuppressWarnings("unchecked")
       List<String> roleStrings = claims.get("roles", List.class);
 
+      @SuppressWarnings("unchecked")
+      List<String> subjectIds = claims.get("subjectIds", List.class);
+
       // Convert role strings back to UserRole enum (remove "ROLE_" prefix)
       Set<UserRole> roles = roleStrings.stream()
           .map(role -> role.startsWith("ROLE_") ? role.substring(5) : role)
@@ -150,6 +154,7 @@ public class JwtTokenProvider {
           .name(name)
           .password("") // Password not needed for authentication from token
           .roles(roles)
+          .subjectIds(subjectIds)
           .build();
     } catch (Exception e) {
       return null;

@@ -3,6 +3,7 @@ package com.example.eduplannerbe.controller;
 import com.example.eduplannerbe.dto.user.UserCreateDto;
 import com.example.eduplannerbe.dto.user.UserDto;
 import com.example.eduplannerbe.dto.user.UserFilterDto;
+import com.example.eduplannerbe.dto.user.UserSubjectsUpdateDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;
 import com.example.eduplannerbe.facade.UserFacade;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,8 +41,8 @@ public class UserController {
   }
 
   @GetMapping
-  @PreAuthorize("hasRole('ADMIN')")
-  @Operation(summary = "Get all users with filters", description = "Returns a list of users with optional filters (Admin only)")
+  @PreAuthorize("hasRole('ADMIN') or hasRole('HEADMASTER')")
+  @Operation(summary = "Get all users with filters", description = "Returns a list of users with optional filters (Admin and headmaster only)")
   public ResponseEntity<List<UserDto>> getAllUsers(
       @RequestParam(required = false) String role,
       @RequestParam(required = false) Boolean isActive,
@@ -97,5 +98,29 @@ public class UserController {
   public ResponseEntity<Void> resetPassword(@PathVariable String id) {
     userFacade.resetPassword(id);
     return ResponseEntity.ok().build();
+  }
+
+  @PostMapping("/{userId}/subjects/{subjectId}")
+  @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
+  @Operation(summary = "Assign subject to user", description = "Assigns a subject to a user (Headmaster and Admin only)")
+  public ResponseEntity<UserDto> assignSubjectToUser(@PathVariable String userId,
+      @PathVariable String subjectId) {
+    return ResponseEntity.ok(userFacade.assignSubjectToUser(userId, subjectId));
+  }
+
+  @DeleteMapping("/{userId}/subjects/{subjectId}")
+  @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
+  @Operation(summary = "Remove subject from user", description = "Removes a subject assignment from a user (Headmaster and Admin only)")
+  public ResponseEntity<UserDto> removeSubjectFromUser(@PathVariable String userId,
+      @PathVariable String subjectId) {
+    return ResponseEntity.ok(userFacade.removeSubjectFromUser(userId, subjectId));
+  }
+
+  @PutMapping("/{id}/subjects")
+  @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
+  @Operation(summary = "Add subjects to user", description = "Adds subjects to a user without replacing existing ones (Headmaster and Admin only)")
+  public ResponseEntity<UserDto> addSubjectsToUser(@PathVariable String id,
+      @Valid @RequestBody UserSubjectsUpdateDto updateDto) {
+    return ResponseEntity.ok(userFacade.addSubjectsToUser(id, updateDto));
   }
 }

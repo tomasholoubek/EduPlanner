@@ -51,6 +51,7 @@
     "plans": "Plány",
     "approval": "Ke schválení",
     "users": "Uživatelé",
+    "teachers": "Učitelé",
     "profile": "Profil",
     "settings": "Nastavení",
     "logout": "Odhlásit se"
@@ -106,6 +107,28 @@
       "delete": "Smazat"
     }
   },
+  "teachers": {
+    "title": "Učitelé",
+    "subtitle": "Přiřazení předmětů učitelům",
+    "searchPlaceholder": "Hledat učitele podle jména nebo emailu...",
+    "table": {
+      "name": "Jméno",
+      "email": "Email",
+      "subjects": "Přiřazené předměty",
+      "actions": "Akce"
+    },
+    "emptyState": {
+      "title": "Žádní učitelé",
+      "subtitle": "V systému zatím nejsou žádní učitelé"
+    },
+    "noSubjectsAssigned": "Žádné předměty",
+    "assignDialog": {
+      "title": "Přiřadit předměty",
+      "subtitle": "Vyberte předměty pro učitele {name}",
+      "subjectsLabel": "Předměty",
+      "saveButton": "Uložit přiřazení"
+    }
+  },
   "approval": {
     "title": "Ke schválení",
     "subtitle": "Plány čekající na vaše schválení",
@@ -118,12 +141,21 @@
     "actions": {
       "approve": "Schválit",
       "reject": "Zamítnout",
-      "view": "Zobrazit detail"
+      "view": "Zobrazit detail",
+      "previewPdf": "Náhled PDF"
+    },
+    "approveDialog": {
+      "title": "Schválit výukový plán",
+      "message": "Opravdu chcete schválit tento výukový plán?",
+      "commentLabel": "Komentář ke schválení",
+      "commentPlaceholder": "Volitelný komentář..."
     },
     "rejectionDialog": {
-      "title": "Zamítnout plán",
+      "title": "Zamítnout výukový plán",
+      "message": "Uveďte důvod zamítnutí. Autor bude informován.",
       "reasonLabel": "Důvod zamítnutí",
-      "reasonPlaceholder": "Uveďte důvod zamítnutí..."
+      "reasonPlaceholder": "Uveďte důvod zamítnutí...",
+      "reasonRequired": "Důvod zamítnutí je povinný"
     }
   },
   "subjects": {

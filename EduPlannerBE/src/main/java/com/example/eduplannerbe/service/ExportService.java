@@ -5,6 +5,8 @@ import com.example.eduplannerbe.dto.export.TitlePageSettingsDto;
 import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.Topic;
+import com.example.eduplannerbe.entity.User;
+import com.example.eduplannerbe.util.AuthUtil;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -171,7 +173,7 @@ public class ExportService {
         .replace("<<TABLE_COLUMNS>>", tableColumns)
         .replace("<<PREDMET>>", version.getSubjectPlan().getSubject().getName())
         .replace("<<ROCNIK>>", version.getSubjectPlan().getGrade().getRomanNumeral())
-        .replace("<<AUTOR>>", "Bc. Ondřej Dlouhý") // TODO: Replace with actual author
+        .replace("<<AUTOR>>", escapeLatex(getUserDisplayName(version.getCreatedBy())))
         .replace("<<ROK>>", String.valueOf(version.getSubjectPlan().getSchoolYear()))
         .replace("<<MESICNI_PLANY>>", generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
   }
@@ -267,7 +269,7 @@ public class ExportService {
       mergedContent.append("% Header for ").append(version.getSubjectPlan().getSubject().getName()).append("\n");
       mergedContent.append("\\lhead{\\textbf{Předmět: ").append(escapeLatex(version.getSubjectPlan().getSubject().getName())).append("}}\n");
       mergedContent.append("\\chead{\\textbf{Ročník: ").append(version.getSubjectPlan().getGrade().getRomanNumeral()).append("}}\n");
-      mergedContent.append("\\rhead{\\textbf{").append(escapeLatex("Bc. Ondřej Dlouhý")).append("}}\n\n"); // TODO: Replace with actual author
+      mergedContent.append("\\rhead{\\textbf{").append(escapeLatex(getUserDisplayName(version.getCreatedBy()))).append("}}\n\n");
 
       // Add title for this plan
       mergedContent.append("\\centering\n");
@@ -335,7 +337,7 @@ public class ExportService {
     // Author
     String author = Objects.nonNull(settings) && Objects.nonNull(settings.getAuthor())
         ? settings.getAuthor()
-        : "Bc. Ondřej Dlouhý";
+        : getUserDisplayName(AuthUtil.getCurrentUser());
     titlePage.append("\\vspace{2cm}\n");
     titlePage.append("\\textbf{\\large{Autor: ").append(escapeLatex(author)).append("}}\\\\\n");
 
@@ -362,6 +364,13 @@ public class ExportService {
     titlePage.append("\\newpage\n");
 
     return titlePage.toString();
+  }
+
+  private String getUserDisplayName(User user) {
+    if (Objects.isNull(user)) {
+      return "";
+    }
+    return Objects.nonNull(user.getName()) ? user.getName() : user.getUsername();
   }
 
   /**

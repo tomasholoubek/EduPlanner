@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePendingApprovalPlans } from '../hooks/usePendingApprovalPlans';
 import { usePlanApproval } from '../hooks/usePlanApproval';
+import { useExport } from '../hooks/useExport';
 import { formatGrade, formatDate, t } from '../utils';
 import {
   Box,
@@ -14,6 +15,11 @@ import {
   List,
   ListItem,
   Divider,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
 } from '@mui/material';
 import {
   CheckCircle as CheckCircleIcon,
@@ -21,27 +27,64 @@ import {
   Assignment as AssignmentIcon,
   Person as PersonIcon,
   CalendarToday as CalendarIcon,
+  PictureAsPdf as PdfIcon,
 } from '@mui/icons-material';
+import PdfPreviewDialog from '../components/PdfPreviewDialog';
 
 const Approval: React.FC = () => {
   const { plans: pendingPlans, loading, error, refetch } = usePendingApprovalPlans();
   const { approvePlan, rejectPlan, loading: actionLoading } = usePlanApproval();
+  const { previewPdf, pdfUrl, clearPreview, loading: pdfLoading, error: pdfError } = useExport();
 
-  const handleApprove = async (planId: string) => {
-    const result = await approvePlan(planId);
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
+
+  const handlePdfPreview = (versionId: string) => {
+    setPdfPreviewOpen(true);
+    previewPdf(versionId);
+  };
+
+  const handlePdfClose = () => {
+    setPdfPreviewOpen(false);
+    clearPreview();
+  };
+
+  const [approveDialogPlanId, setApproveDialogPlanId] = useState<string | null>(null);
+  const [approveComment, setApproveComment] = useState('');
+
+  const [rejectDialogPlanId, setRejectDialogPlanId] = useState<string | null>(null);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectionError, setRejectionError] = useState(false);
+
+  const handleApproveOpen = (planId: string) => {
+    setApproveComment('');
+    setApproveDialogPlanId(planId);
+  };
+
+  const handleApproveConfirm = async () => {
+    if (!approveDialogPlanId) return;
+    const result = await approvePlan(approveDialogPlanId, approveComment || undefined);
     if (result) {
+      setApproveDialogPlanId(null);
       await refetch();
     }
   };
 
-  const handleReject = async (planId: string) => {
-    // TODO: Add dialog for rejection reason
-    const reason = prompt(t('approval.rejectionDialog.reasonLabel'));
-    if (reason) {
-      const result = await rejectPlan(planId, reason);
-      if (result) {
-        await refetch();
-      }
+  const handleRejectOpen = (planId: string) => {
+    setRejectionReason('');
+    setRejectionError(false);
+    setRejectDialogPlanId(planId);
+  };
+
+  const handleRejectConfirm = async () => {
+    if (!rejectDialogPlanId) return;
+    if (!rejectionReason.trim()) {
+      setRejectionError(true);
+      return;
+    }
+    const result = await rejectPlan(rejectDialogPlanId, rejectionReason.trim());
+    if (result) {
+      setRejectDialogPlanId(null);
+      await refetch();
     }
   };
 
@@ -107,17 +150,17 @@ const Approval: React.FC = () => {
       {/* Pending Plans List */}
       {!loading && pendingPlans.length > 0 && (
         <Card>
-          <CardContent sx={{ p: 0 }}>
+          <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
             <List sx={{ py: 0 }}>
               {pendingPlans.map((plan, index) => (
                 <React.Fragment key={plan.id}>
                   <ListItem
                     sx={{
-                      py: 3,
+                      py: 1.5,
                       px: 3,
                       display: 'flex',
                       flexDirection: { xs: 'column', md: 'row' },
-                      alignItems: { xs: 'flex-start', md: 'center' },
+                      alignItems: 'center',
                       gap: 2,
                     }}
                   >
@@ -179,9 +222,22 @@ const Approval: React.FC = () => {
                     >
                       <Button
                         variant="outlined"
+                        startIcon={<PdfIcon />}
+                        onClick={() => plan.id && handlePdfPreview(plan.id)}
+                        disabled={!plan.id}
+                        sx={{
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          flex: { xs: 1, md: 'none' },
+                        }}
+                      >
+                        {t('approval.actions.previewPdf')}
+                      </Button>
+                      <Button
+                        variant="outlined"
                         color="error"
                         startIcon={<CancelIcon />}
-                        onClick={() => plan.id && handleReject(plan.id)}
+                        onClick={() => plan.id && handleRejectOpen(plan.id)}
                         disabled={actionLoading || !plan.id}
                         sx={{
                           textTransform: 'none',
@@ -195,7 +251,7 @@ const Approval: React.FC = () => {
                         variant="contained"
                         color="primary"
                         startIcon={<CheckCircleIcon />}
-                        onClick={() => plan.id && handleApprove(plan.id)}
+                        onClick={() => plan.id && handleApproveOpen(plan.id)}
                         disabled={actionLoading || !plan.id}
                         sx={{
                           textTransform: 'none',
@@ -214,6 +270,111 @@ const Approval: React.FC = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* PDF Preview Dialog */}
+      <PdfPreviewDialog
+        open={pdfPreviewOpen}
+        url={pdfUrl}
+        onClose={handlePdfClose}
+        loading={pdfLoading}
+        error={pdfError}
+        title={t('approval.actions.previewPdf')}
+      />
+
+      {/* Approve Dialog */}
+      <Dialog
+        open={Boolean(approveDialogPlanId)}
+        onClose={() => !actionLoading && setApproveDialogPlanId(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 600 }}>
+          {t('approval.approveDialog.title')}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            {t('approval.approveDialog.message')}
+          </Typography>
+          <TextField
+            label={t('approval.approveDialog.commentLabel')}
+            placeholder={t('approval.approveDialog.commentPlaceholder')}
+            value={approveComment}
+            onChange={(e) => setApproveComment(e.target.value)}
+            fullWidth
+            multiline
+            rows={3}
+            variant="outlined"
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setApproveDialogPlanId(null)}
+            disabled={actionLoading}
+            sx={{ textTransform: 'none', fontWeight: 600 }}
+          >
+            {t('common.actions.cancel')}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleApproveConfirm}
+            disabled={actionLoading}
+            sx={{ textTransform: 'none', fontWeight: 600 }}
+          >
+            {actionLoading ? t('common.labels.loading') : t('approval.actions.approve')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Reject Dialog */}
+      <Dialog
+        open={Boolean(rejectDialogPlanId)}
+        onClose={() => !actionLoading && setRejectDialogPlanId(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 600 }}>
+          {t('approval.rejectionDialog.title')}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            {t('approval.rejectionDialog.message')}
+          </Typography>
+          <TextField
+            label={t('approval.rejectionDialog.reasonLabel')}
+            placeholder={t('approval.rejectionDialog.reasonPlaceholder')}
+            value={rejectionReason}
+            onChange={(e) => {
+              setRejectionReason(e.target.value);
+              if (e.target.value.trim()) setRejectionError(false);
+            }}
+            fullWidth
+            multiline
+            rows={3}
+            variant="outlined"
+            error={rejectionError}
+            helperText={rejectionError ? t('approval.rejectionDialog.reasonRequired') : undefined}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setRejectDialogPlanId(null)}
+            disabled={actionLoading}
+            sx={{ textTransform: 'none', fontWeight: 600 }}
+          >
+            {t('common.actions.cancel')}
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleRejectConfirm}
+            disabled={actionLoading}
+            sx={{ textTransform: 'none', fontWeight: 600 }}
+          >
+            {actionLoading ? t('common.labels.loading') : t('approval.actions.reject')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

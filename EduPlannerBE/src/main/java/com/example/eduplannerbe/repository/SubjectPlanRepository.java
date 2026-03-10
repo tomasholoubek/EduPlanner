@@ -9,5 +9,7 @@ public interface SubjectPlanRepository extends MongoRepository<SubjectPlan, Stri
 
   List<SubjectPlan> findBySubjectIdAndSchoolYear(String subjectId, Integer schoolYear);
 
+  List<SubjectPlan> findBySubjectIdIn(List<String> subjectIds);
+
   boolean existsBySubjectIdAndSchoolYearAndGrade(String subjectId, Integer schoolYear, Grade grade);
 }

@@ -4,6 +4,7 @@ import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.Status;
+import org.springframework.util.CollectionUtils;
 import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
 import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
@@ -22,6 +23,7 @@ public class SubjectPlanVersionService {
   private final SubjectPlanService subjectPlanService;
 
   public SubjectPlanVersion createSubjectPlanVersion(SubjectPlanVersion subjectPlanVersion) {
+    // getSubjectPlanById already validates subject access
     SubjectPlan subjectPlan = subjectPlanService.getSubjectPlanById(
         subjectPlanVersion.getSubjectPlan().getId());
     subjectPlanVersion.setSubjectPlan(subjectPlan);
@@ -33,16 +35,33 @@ public class SubjectPlanVersionService {
   }
 
   public SubjectPlanVersion getSubjectPlanVersionById(String id) {
-    return subjectPlanVersionRepository.findById(id).orElseThrow(() ->
+    SubjectPlanVersion version = subjectPlanVersionRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
             "Subject plan version with id " + id + " not found"));
+    // getSubjectPlanById validates subject access
+    subjectPlanService.getSubjectPlanById(version.getSubjectPlan().getId());
+    return version;
   }
 
   public List<SubjectPlanVersion> getAllSubjectPlanVersionsBySubjectPlanId(String subjectPlanId) {
-    return subjectPlanVersionRepository.findBySubjectPlanId(subjectPlanId);
+    // getSubjectPlanById validates subject access
+    subjectPlanService.getSubjectPlanById(subjectPlanId);
+    List<SubjectPlanVersion> versions = subjectPlanVersionRepository.findBySubjectPlanId(subjectPlanId);
+    if (AuthUtil.isCurrentUserTeacher()) {
+      String currentUserId = AuthUtil.getCurrentUserId();
+      return versions.stream()
+          .filter(v -> v.getCreatedBy() != null && currentUserId.equals(v.getCreatedBy().getId()))
+          .collect(java.util.stream.Collectors.toList());
+    }
+    return versions;
   }
 
   public void deleteSubjectPlanVersion(String id) {
+    SubjectPlanVersion version = subjectPlanVersionRepository.findById(id).orElseThrow(() ->
+        new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
+            "Subject plan version with id " + id + " not found"));
+    // getSubjectPlanById validates subject access
+    subjectPlanService.getSubjectPlanById(version.getSubjectPlan().getId());
     subjectPlanVersionRepository.deleteById(id);
   }
 
@@ -61,6 +80,22 @@ public class SubjectPlanVersionService {
       throw new EduPlannerException(HttpStatus.BAD_REQUEST,
           EduPlannerErrorKey.PLAN_NOT_IN_DRAFT_STATUS,
           "Only plans in DRAFT status can be submitted");
+    }
+
+    // Check if monthlyPlans is not null/empty
+    if (CollectionUtils.isEmpty(version.getMonthlyPlans())) {
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_MONTHLY_PLANS_EMPTY,
+          "Plan must have at least one monthly plan");
+    }
+
+    // Check if all monthly plans have at least one topic
+    boolean hasMonthlyPlanWithoutTopics = version.getMonthlyPlans().stream()
+        .anyMatch(mp -> CollectionUtils.isEmpty(mp.getTopics()));
+    if (hasMonthlyPlanWithoutTopics) {
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_MONTHLY_PLAN_WITHOUT_TOPICS,
+          "All monthly plans must have at least one topic");
     }
 
     version.setStatus(Status.PENDING);

@@ -24,6 +24,12 @@ public class SubjectPlanController {
 
   private final SubjectPlanFacade facade;
 
+  @GetMapping
+  @Operation(summary = "Get all subject plans", description = "Returns all subject plans. For TEACHER role, returns only plans for assigned subjects.")
+  public ResponseEntity<List<SubjectPlanDto>> getAllSubjectPlans() {
+    return ResponseEntity.ok(facade.getAllSubjectPlans());
+  }
+
   @PostMapping("/subject/{subjectId}/school-year/{schoolYear}/grade/{grade}")
   @Operation(summary = "Create a new subject plan", description = "Creates a new subject plan and returns its DTO.")
   public ResponseEntity<SubjectPlanDto> createSubjectPlan(

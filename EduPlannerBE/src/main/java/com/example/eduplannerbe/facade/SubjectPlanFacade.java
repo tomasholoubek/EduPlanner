@@ -19,6 +19,12 @@ public class SubjectPlanFacade {
   private final SubjectService subjectService;
   private final SubjectPlanMapper mapper;
 
+  public List<SubjectPlanDto> getAllSubjectPlans() {
+    return service.getAllSubjectPlans().stream()
+        .map(mapper::mapToDto)
+        .toList();
+  }
+
   public SubjectPlanDto createSubjectPlan(String subjectId, Integer schoolYear, Grade grade) {
     Subject subject = subjectService.getSubjectById(subjectId);
     SubjectPlan entity = SubjectPlan.builder()
