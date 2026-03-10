@@ -82,7 +82,7 @@ public class ExportController {
       @ApiResponse(responseCode = "404", description = "One or more subject plan versions not found")
   })
   @PostMapping("/bulk")
-  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER', 'TEACHER')")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
   public ResponseEntity<byte[]> bulkExport(@Valid @RequestBody BulkExportRequestDto request)
       throws IOException, InterruptedException {
 

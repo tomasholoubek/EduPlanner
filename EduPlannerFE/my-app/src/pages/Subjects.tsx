@@ -17,9 +17,12 @@ import {SubjectDto} from '../api/models';
 import {getApiConfig} from '../api/apiConfig';
 import SubjectFormDialog from '../components/SubjectFormDialog';
 import {translateEnum} from '../utils';
+import {useAuth} from '../contexts/AuthContext';
 
 const Subjects: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canManage = user?.roles.some(r => ['ADMIN', 'HEADMASTER'].includes(r)) ?? false;
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,18 +80,20 @@ const Subjects: React.FC = () => {
               Správa školních předmětů a ročníků
             </Typography>
           </Box>
-          <Button
-              variant="contained"
-              startIcon={<AddIcon/>}
-              onClick={handleCreateSubject}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 600,
-                px: 3,
-              }}
-          >
-            Nový předmět
-          </Button>
+          {canManage && (
+            <Button
+                variant="contained"
+                startIcon={<AddIcon/>}
+                onClick={handleCreateSubject}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  px: 3,
+                }}
+            >
+              Nový předmět
+            </Button>
+          )}
         </Box>
 
         {/* Error Alert */}
@@ -135,17 +140,19 @@ const Subjects: React.FC = () => {
               <Typography variant="body2" color="text.secondary" sx={{mb: 3}}>
                 Vytvořte první předmět pro začátek
               </Typography>
-              <Button
-                  variant="contained"
-                  startIcon={<AddIcon/>}
-                  onClick={handleCreateSubject}
-                  sx={{
-                    textTransform: 'none',
-                    fontWeight: 600,
-                  }}
-              >
-                Vytvořit předmět
-              </Button>
+              {canManage && (
+                <Button
+                    variant="contained"
+                    startIcon={<AddIcon/>}
+                    onClick={handleCreateSubject}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 600,
+                    }}
+                >
+                  Vytvořit předmět
+                </Button>
+              )}
             </Box>
         )}
 
@@ -190,25 +197,27 @@ const Subjects: React.FC = () => {
                               ? `Ročníky: ${subject.grades.map(g => translateEnum.grade(g)).join(', ')}`
                               : 'Bez ročníků'}
                         </Typography>
-                        <IconButton
-                            size="small"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditSubject(subject);
-                            }}
-                            sx={{
-                              position: 'absolute',
-                              bottom: 8,
-                              right: 8,
-                              bgcolor: 'rgba(0, 0, 0, 0.04)',
-                              '&:hover': {
-                                bgcolor: 'rgba(20, 184, 166, 0.1)',
-                                color: 'primary.main',
-                              },
-                            }}
-                        >
-                          <EditIcon fontSize="small"/>
-                        </IconButton>
+                        {canManage && (
+                          <IconButton
+                              size="small"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditSubject(subject);
+                              }}
+                              sx={{
+                                position: 'absolute',
+                                bottom: 8,
+                                right: 8,
+                                bgcolor: 'rgba(0, 0, 0, 0.04)',
+                                '&:hover': {
+                                  bgcolor: 'rgba(20, 184, 166, 0.1)',
+                                  color: 'primary.main',
+                                },
+                              }}
+                          >
+                            <EditIcon fontSize="small"/>
+                          </IconButton>
+                        )}
                       </CardContent>
                     </Card>
                   </Grid>

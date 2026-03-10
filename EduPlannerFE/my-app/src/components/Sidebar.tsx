@@ -22,6 +22,7 @@ import {
   School as SchoolIcon,
   Logout as LogoutIcon,
   Person as PersonIcon,
+  LibraryBooks as LibraryBooksIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -54,6 +55,12 @@ const menuItems: MenuItem[] = [
     text: 'Ke schválení',
     icon: <CheckCircleIcon />,
     path: '/approval',
+    roles: ['HEADMASTER', 'ADMIN'],
+  },
+  {
+    text: 'Kurikulum',
+    icon: <LibraryBooksIcon />,
+    path: '/curriculum',
     roles: ['HEADMASTER', 'ADMIN'],
   },
   {

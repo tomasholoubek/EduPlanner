@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {useParams} from 'react-router-dom';
 import Select, {SelectChangeEvent} from '@mui/material/Select';
 import Grid from '@mui/material/Grid2';
@@ -6,6 +6,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
 import AddIcon from '@mui/icons-material/Add';
 import {
   SubjectControllerApi,
@@ -14,12 +15,17 @@ import {
   SubjectPlanDto,
   SubjectPlanDtoGradeEnum
 } from '../api';
+import {CurriculumControllerApi} from '../api/apis';
 import {getApiConfig} from '../api/apiConfig';
 import SubjectPlanCard from '../components/SubjectPlanCard';
 import SubjectPlanFormDialog from '../components/SubjectPlanFormDialog';
+import {useAuth} from '../contexts/AuthContext';
 
 const SubjectPlans: React.FC = () => {
   const {subjectId} = useParams<{ subjectId: string }>();
+  const { user } = useAuth();
+  const isTeacher = user?.roles.includes('TEACHER') ?? false;
+  const [hasCurriculum, setHasCurriculum] = useState<boolean | null>(null);
   const [schoolYear, setSchoolYear] = useState<number>(() => {
     // Load the year from localStorage or default to the current year
     const savedYear = localStorage.getItem('selectedSchoolYear');
@@ -33,6 +39,17 @@ const SubjectPlans: React.FC = () => {
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [subjectPlans, setSubjectPlans] = useState<SubjectPlanDto[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const checkCurriculum = useCallback(async (year: number) => {
+    if (!isTeacher) return;
+    try {
+      const api = new CurriculumControllerApi(getApiConfig());
+      await api.getCurriculum({ year });
+      setHasCurriculum(true);
+    } catch {
+      setHasCurriculum(false);
+    }
+  }, [isTeacher]);
 
   useEffect(() => {
     if (subjectId) {
@@ -84,7 +101,8 @@ const SubjectPlans: React.FC = () => {
 
   useEffect(() => {
     fetchSubjectPlans();
-  }, [selectedSubject, schoolYear]); // Re-fetch when selectedSubject or schoolYear changes
+    checkCurriculum(schoolYear);
+  }, [selectedSubject, schoolYear, checkCurriculum]); // Re-fetch when selectedSubject or schoolYear changes
 
   const handleCreateSubjectPlan = async (subjectId: string, year: number, grade: SubjectPlanDtoGradeEnum) => {
     const subjectPlanApi = new SubjectPlanControllerApi(getApiConfig());
@@ -126,18 +144,20 @@ const SubjectPlans: React.FC = () => {
               Správa výukových plánů pro konkrétní předměty a ročníky
             </Typography>
           </Box>
-          <Button
-              variant="contained"
-              startIcon={<AddIcon/>}
-              onClick={() => setIsDialogOpen(true)}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 600,
-                px: 3,
-              }}
-          >
-            Nový plán
-          </Button>
+          {isTeacher && hasCurriculum === false ? (
+            <Alert severity="warning">
+              Pro tento školní rok není definováno kurikulum. Kontaktujte ředitele.
+            </Alert>
+          ) : (
+            <Button
+                variant="contained"
+                startIcon={<AddIcon/>}
+                onClick={() => setIsDialogOpen(true)}
+                sx={{textTransform: 'none', fontWeight: 600, px: 3}}
+            >
+              Nový plán
+            </Button>
+          )}
         </Box>
 
         {/* Filters */}

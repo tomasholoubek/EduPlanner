@@ -29,7 +29,10 @@ public enum EduPlannerErrorKey {
   VERSIONS_NOT_SAME_PLAN("versions.notSamePlan"),
 
   PLAN_MONTHLY_PLANS_EMPTY("plan.monthlyPlansEmpty"),
-  PLAN_MONTHLY_PLAN_WITHOUT_TOPICS("plan.monthlyPlanWithoutTopics");
+  PLAN_MONTHLY_PLAN_WITHOUT_TOPICS("plan.monthlyPlanWithoutTopics"),
+
+  CURRICULUM_NOT_FOUND("curriculum.notFound"),
+  CURRICULUM_ENTRY_NOT_FOUND("curriculum.entryNotFound");
 
   private static final String ERROR_KEY_PREFIX = "be.error.";
 

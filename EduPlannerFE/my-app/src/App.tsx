@@ -5,6 +5,7 @@ import Subjects from './pages/Subjects';
 import Approval from './pages/Approval';
 import Users from './pages/Users';
 import Teachers from './pages/Teachers';
+import Curriculum from './pages/Curriculum';
 import SubjectPlans from './pages/SubjectPlans';
 import SubjectPlanVersions from './pages/SubjectPlanVersions';
 import Profile from './pages/Profile';
@@ -86,6 +87,16 @@ function App() {
             <ProtectedRoute allowedRoles={['HEADMASTER', 'ADMIN']}>
               <Layout>
                 <Teachers />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/curriculum"
+          element={
+            <ProtectedRoute allowedRoles={['HEADMASTER', 'ADMIN']}>
+              <Layout>
+                <Curriculum />
               </Layout>
             </ProtectedRoute>
           }
