@@ -4,6 +4,7 @@ import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.Status;
+import org.springframework.util.CollectionUtils;
 import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
 import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
@@ -61,6 +62,22 @@ public class SubjectPlanVersionService {
       throw new EduPlannerException(HttpStatus.BAD_REQUEST,
           EduPlannerErrorKey.PLAN_NOT_IN_DRAFT_STATUS,
           "Only plans in DRAFT status can be submitted");
+    }
+
+    // Check if monthlyPlans is not null/empty
+    if (CollectionUtils.isEmpty(version.getMonthlyPlans())) {
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_MONTHLY_PLANS_EMPTY,
+          "Plan must have at least one monthly plan");
+    }
+
+    // Check if all monthly plans have at least one topic
+    boolean hasMonthlyPlanWithoutTopics = version.getMonthlyPlans().stream()
+        .anyMatch(mp -> CollectionUtils.isEmpty(mp.getTopics()));
+    if (hasMonthlyPlanWithoutTopics) {
+      throw new EduPlannerException(HttpStatus.BAD_REQUEST,
+          EduPlannerErrorKey.PLAN_MONTHLY_PLAN_WITHOUT_TOPICS,
+          "All monthly plans must have at least one topic");
     }
 
     version.setStatus(Status.PENDING);

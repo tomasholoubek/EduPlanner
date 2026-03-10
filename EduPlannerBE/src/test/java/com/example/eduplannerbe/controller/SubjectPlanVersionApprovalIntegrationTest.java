@@ -5,10 +5,12 @@ import com.example.eduplannerbe.AbstractIntegrationTest;
 import com.example.eduplannerbe.dto.ApproveRequestDto;
 import com.example.eduplannerbe.dto.RejectRequestDto;
 import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
+import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.User;
+import com.example.eduplannerbe.enums.SchoolMonth;
 import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.enums.Status;
 import com.example.eduplannerbe.enums.UserRole;
@@ -315,6 +317,58 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     Assertions.assertEquals(2, responseBody.size());
     Assertions.assertTrue(responseBody.stream()
         .allMatch(dto -> dto.getStatus() == Status.PENDING));
+  }
+
+  @Test
+  void shouldNotSubmitPlanWithEmptyMonthlyPlans() {
+    // Given - Create a draft plan with empty monthly plans
+    User teacher = UserTestBuilder.customUser("teacher10", "teacher10@example.com", "password123",
+        Set.of(UserRole.TEACHER));
+    User savedTeacher = userRepository.save(teacher);
+
+    Subject subject = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
+    SubjectPlan subjectPlan = subjectPlanRepository.save(
+        SubjectPlanTestBuilder.withParams(subject, 2024, Grade.FIRST));
+    SubjectPlanVersion version = subjectPlanVersionRepository.save(
+        SubjectPlanVersionTestBuilder.withMonthlyPlans(subjectPlan, savedTeacher, List.of()));
+
+    // When & Then - Should fail with BAD_REQUEST
+    webTestClient.post()
+        .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
+        .header(AUTHORIZATION, getTokenForUser(savedTeacher))
+        .exchange()
+        .expectStatus().isBadRequest();
+  }
+
+  @Test
+  void shouldNotSubmitPlanWithMonthlyPlanWithoutTopics() {
+    // Given - Create a draft plan where one monthly plan has no topics
+    User teacher = UserTestBuilder.customUser("teacher11", "teacher11@example.com", "password123",
+        Set.of(UserRole.TEACHER));
+    User savedTeacher = userRepository.save(teacher);
+
+    Subject subject = subjectRepository.save(SubjectTestBuilder.minimal("Math"));
+    SubjectPlan subjectPlan = subjectPlanRepository.save(
+        SubjectPlanTestBuilder.withParams(subject, 2024, Grade.FIRST));
+
+    List<MonthlyPlan> monthlyPlans = List.of(
+        SubjectPlanVersionTestBuilder.createMonthlyPlan(SchoolMonth.SEPTEMBER, "Intro", 4),
+        MonthlyPlan.builder()
+            .month(SchoolMonth.OCTOBER)
+            .topics(List.of())
+            .description("No topics yet")
+            .outcome("TBD")
+            .build()
+    );
+    SubjectPlanVersion version = subjectPlanVersionRepository.save(
+        SubjectPlanVersionTestBuilder.withMonthlyPlans(subjectPlan, savedTeacher, monthlyPlans));
+
+    // When & Then - Should fail with BAD_REQUEST
+    webTestClient.post()
+        .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
+        .header(AUTHORIZATION, getTokenForUser(savedTeacher))
+        .exchange()
+        .expectStatus().isBadRequest();
   }
 
   @Test

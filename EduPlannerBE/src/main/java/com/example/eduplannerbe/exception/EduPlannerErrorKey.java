@@ -25,7 +25,10 @@ public enum EduPlannerErrorKey {
   PLAN_NOT_OWNED_BY_USER("plan.notOwnedByUser"),
   PLAN_CANNOT_EDIT_APPROVED("plan.cannotEditApproved"),
 
-  VERSIONS_NOT_SAME_PLAN("versions.notSamePlan");
+  VERSIONS_NOT_SAME_PLAN("versions.notSamePlan"),
+
+  PLAN_MONTHLY_PLANS_EMPTY("plan.monthlyPlansEmpty"),
+  PLAN_MONTHLY_PLAN_WITHOUT_TOPICS("plan.monthlyPlanWithoutTopics");
 
   private static final String ERROR_KEY_PREFIX = "be.error.";
 
