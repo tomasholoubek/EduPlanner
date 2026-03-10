@@ -120,10 +120,18 @@
       "reject": "Zamítnout",
       "view": "Zobrazit detail"
     },
+    "approveDialog": {
+      "title": "Schválit výukový plán",
+      "message": "Opravdu chcete schválit tento výukový plán?",
+      "commentLabel": "Komentář ke schválení",
+      "commentPlaceholder": "Volitelný komentář..."
+    },
     "rejectionDialog": {
-      "title": "Zamítnout plán",
+      "title": "Zamítnout výukový plán",
+      "message": "Uveďte důvod zamítnutí. Autor bude informován.",
       "reasonLabel": "Důvod zamítnutí",
-      "reasonPlaceholder": "Uveďte důvod zamítnutí..."
+      "reasonPlaceholder": "Uveďte důvod zamítnutí...",
+      "reasonRequired": "Důvod zamítnutí je povinný"
     }
   },
   "subjects": {
