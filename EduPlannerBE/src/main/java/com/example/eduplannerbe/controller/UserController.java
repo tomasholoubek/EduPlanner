@@ -3,6 +3,7 @@ package com.example.eduplannerbe.controller;
 import com.example.eduplannerbe.dto.user.UserCreateDto;
 import com.example.eduplannerbe.dto.user.UserDto;
 import com.example.eduplannerbe.dto.user.UserFilterDto;
+import com.example.eduplannerbe.dto.user.UserSubjectsUpdateDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;
 import com.example.eduplannerbe.facade.UserFacade;
 import io.swagger.v3.oas.annotations.Operation;
@@ -113,5 +114,13 @@ public class UserController {
   public ResponseEntity<UserDto> removeSubjectFromUser(@PathVariable String userId,
       @PathVariable String subjectId) {
     return ResponseEntity.ok(userFacade.removeSubjectFromUser(userId, subjectId));
+  }
+
+  @PutMapping("/{id}/subjects")
+  @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
+  @Operation(summary = "Add subjects to user", description = "Adds subjects to a user without replacing existing ones (Headmaster and Admin only)")
+  public ResponseEntity<UserDto> addSubjectsToUser(@PathVariable String id,
+      @Valid @RequestBody UserSubjectsUpdateDto updateDto) {
+    return ResponseEntity.ok(userFacade.addSubjectsToUser(id, updateDto));
   }
 }

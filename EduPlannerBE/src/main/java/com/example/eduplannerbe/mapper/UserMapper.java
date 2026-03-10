@@ -1,20 +1,30 @@
 package com.example.eduplannerbe.mapper;
 
+import com.example.eduplannerbe.dto.SubjectDto;
 import com.example.eduplannerbe.dto.user.UserCreateDto;
 import com.example.eduplannerbe.dto.user.UserDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;
+import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.User;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class UserMapper {
 
-  public UserDto toDto(User user) {
-    if (user == null) {
+  private final SubjectMapper subjectMapper;
+
+  public UserDto toDto(User user, List<Subject> subjects) {
+    if (Objects.isNull(user)) {
       return null;
     }
+
+    List<SubjectDto> subjectDtos = Objects.isNull(subjects) ? List.of() :
+        subjects.stream().map(subjectMapper::mapToDto).toList();
 
     return UserDto.builder()
         .id(user.getId())
@@ -26,7 +36,12 @@ public class UserMapper {
         .isActive(user.getIsActive())
         .createdAt(user.getCreatedAt())
         .subjectIds(user.getSubjectIds())
+        .subjects(subjectDtos)
         .build();
+  }
+
+  public UserDto toDto(User user) {
+    return toDto(user, List.of());
   }
 
   public User toEntity(UserCreateDto createDto, String encodedPassword) {

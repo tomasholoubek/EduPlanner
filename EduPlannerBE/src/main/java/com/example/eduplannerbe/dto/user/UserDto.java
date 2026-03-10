@@ -1,5 +1,6 @@
 package com.example.eduplannerbe.dto.user;
 
+import com.example.eduplannerbe.dto.SubjectDto;
 import com.example.eduplannerbe.enums.UserRole;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,4 +25,5 @@ public class UserDto {
   private Boolean isActive;
   private LocalDateTime createdAt;
   private List<String> subjectIds;
+  private List<SubjectDto> subjects;
 }

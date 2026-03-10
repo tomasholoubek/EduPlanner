@@ -4,6 +4,7 @@ import com.example.eduplannerbe.exception.EduPlannerErrorKey;
 import com.example.eduplannerbe.exception.EduPlannerException;
 import com.example.eduplannerbe.util.AuthUtil;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
 
 @Component
 public class SubjectAccessValidator {

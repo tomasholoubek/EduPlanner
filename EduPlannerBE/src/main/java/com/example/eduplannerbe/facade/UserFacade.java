@@ -3,12 +3,16 @@ package com.example.eduplannerbe.facade;
 import com.example.eduplannerbe.dto.user.UserCreateDto;
 import com.example.eduplannerbe.dto.user.UserDto;
 import com.example.eduplannerbe.dto.user.UserFilterDto;
+import com.example.eduplannerbe.dto.user.UserSubjectsUpdateDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;
+import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.mapper.UserMapper;
+import com.example.eduplannerbe.repository.SubjectRepository;
 import com.example.eduplannerbe.service.UserService;
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -20,22 +24,23 @@ public class UserFacade {
   private final UserService userService;
   private final UserMapper userMapper;
   private final PasswordEncoder passwordEncoder;
+  private final SubjectRepository subjectRepository;
 
   public UserDto createUser(UserCreateDto createDto) {
     String encodedPassword = passwordEncoder.encode(createDto.getPassword());
     User user = userMapper.toEntity(createDto, encodedPassword);
     User savedUser = userService.createUser(user);
-    return userMapper.toDto(savedUser);
+    return toEnrichedDto(savedUser);
   }
 
   public UserDto getUserById(String id) {
     User user = userService.getUserById(id);
-    return userMapper.toDto(user);
+    return toEnrichedDto(user);
   }
 
   public List<UserDto> getAllUsers(UserFilterDto filterDto) {
     return userService.getAllUsers(filterDto).stream()
-        .map(userMapper::toDto)
+        .map(this::toEnrichedDto)
         .toList();
   }
 
@@ -43,7 +48,7 @@ public class UserFacade {
     User user = userService.getUserById(id);
     userMapper.updateEntity(user, updateDto);
     User updatedUser = userService.updateUser(user);
-    return userMapper.toDto(updatedUser);
+    return toEnrichedDto(updatedUser);
   }
 
   public void deleteUser(String id) {
@@ -52,12 +57,12 @@ public class UserFacade {
 
   public UserDto activateUser(String id) {
     User user = userService.activateUser(id);
-    return userMapper.toDto(user);
+    return toEnrichedDto(user);
   }
 
   public UserDto deactivateUser(String id) {
     User user = userService.deactivateUser(id);
-    return userMapper.toDto(user);
+    return toEnrichedDto(user);
   }
 
   public void resetPassword(String id) {
@@ -68,11 +73,23 @@ public class UserFacade {
   }
 
   public UserDto assignSubjectToUser(String userId, String subjectId) {
-    return userMapper.toDto(userService.assignSubjectToUser(userId, subjectId));
+    return toEnrichedDto(userService.assignSubjectToUser(userId, subjectId));
   }
 
   public UserDto removeSubjectFromUser(String userId, String subjectId) {
-    return userMapper.toDto(userService.removeSubjectFromUser(userId, subjectId));
+    return toEnrichedDto(userService.removeSubjectFromUser(userId, subjectId));
+  }
+
+  public UserDto addSubjectsToUser(String userId, UserSubjectsUpdateDto updateDto) {
+    User user = userService.addSubjectsToUser(userId, updateDto.getSubjectIds());
+    return toEnrichedDto(user);
+  }
+
+  private UserDto toEnrichedDto(User user) {
+    List<Subject> subjects = Objects.isNull(user.getSubjectIds()) || user.getSubjectIds().isEmpty()
+        ? List.of()
+        : subjectRepository.findAllById(user.getSubjectIds());
+    return userMapper.toDto(user, subjects);
   }
 
   private String generateRandomPassword() {

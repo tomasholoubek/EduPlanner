@@ -127,4 +127,15 @@ public class UserService {
     }
     return user;
   }
+
+  public User addSubjectsToUser(String userId, List<String> subjectIds) {
+    User user = getUserById(userId);
+    if (Objects.isNull(user.getSubjectIds())) {
+      user.setSubjectIds(new ArrayList<>());
+    }
+    subjectIds.stream()
+        .filter(id -> !user.getSubjectIds().contains(id))
+        .forEach(user.getSubjectIds()::add);
+    return userRepository.save(user);
+  }
 }
