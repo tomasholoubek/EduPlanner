@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { CurriculumControllerApi } from '../api/apis';
 import { CurriculumDto, CurriculumEntryDto, CurriculumCompletionDto } from '../api/models';
-import { getApiConfig } from '../api/apiConfig';
+import { getApiConfig, getApiConfigSilent } from '../api/apiConfig';
 
 interface UseCurriculumReturn {
   curriculum: CurriculumDto | null;
@@ -22,12 +22,14 @@ export const useCurriculum = (): UseCurriculumReturn => {
     try {
       setLoading(true);
       setError(null);
+      // getCurriculum uses silent config — 404 is expected when no curriculum is defined yet
+      const silentApi = new CurriculumControllerApi(getApiConfigSilent());
       const api = new CurriculumControllerApi(getApiConfig());
 
       // Fetch curriculum and completion in parallel
       // 404 on curriculum means no curriculum defined (not an error)
       const [curriculumResult, completionResult] = await Promise.allSettled([
-        api.getCurriculum({ year }),
+        silentApi.getCurriculum({ year }),
         api.getCompletion({ year }),
       ]);
 
@@ -41,6 +43,7 @@ export const useCurriculum = (): UseCurriculumReturn => {
       if (completionResult.status === 'fulfilled') {
         setCompletion(completionResult.value);
       } else {
+        console.error('Failed to fetch curriculum completion:', completionResult.reason);
         setCompletion(null);
       }
     } catch (err) {

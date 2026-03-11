@@ -3,11 +3,12 @@ import {
   Alert, Box, Button, Chip, CircularProgress, MenuItem,
   Select, SelectChangeEvent, Tooltip, Typography, Paper,
 } from '@mui/material';
-import { Download as DownloadIcon, Edit as EditIcon, Cancel as CancelIcon } from '@mui/icons-material';
+import { Download as DownloadIcon, Edit as EditIcon, Cancel as CancelIcon, Settings as SettingsIcon } from '@mui/icons-material';
 import { SubjectControllerApi, ExportControllerApi } from '../api/apis';
-import { CurriculumEntryDto, SubjectDto } from '../api/models';
-import { getApiConfig } from '../api/apiConfig';
+import { CurriculumEntryDto, CurriculumStatusEntryDto, ExportSettingsDto, SubjectDto } from '../api/models';
+import { getApiConfig, getApiConfigSilent } from '../api/apiConfig';
 import { useCurriculum } from '../hooks/useCurriculum';
+import ExportConfigDialog from '../components/ExportConfigDialog';
 
 const GRADES = [
   { value: 'FIRST', label: 'I.' },
@@ -44,6 +45,8 @@ const Curriculum: React.FC = () => {
   const [editState, setEditState] = useState<EditState>({});
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [exportLoading, setExportLoading] = useState(false);
+  const [configDialogOpen, setConfigDialogOpen] = useState(false);
+  const [exportConfig, setExportConfig] = useState<ExportSettingsDto | null>(null);
 
   const { curriculum, completion, loading, error, fetchCurriculum, saveCurriculum } = useCurriculum();
 
@@ -54,6 +57,11 @@ const Curriculum: React.FC = () => {
   useEffect(() => {
     const api = new SubjectControllerApi(getApiConfig());
     api.getAllSubjects().then(setSubjects).catch(console.error);
+  }, []);
+
+  useEffect(() => {
+    const api = new ExportControllerApi(getApiConfigSilent());
+    api.getExportConfig().then(setExportConfig).catch(() => setExportConfig(null));
   }, []);
 
   const handleYearChange = (e: SelectChangeEvent<number>) => {
@@ -124,6 +132,7 @@ const Curriculum: React.FC = () => {
         bulkExportRequestDto: {
           subjectPlanVersionIds: ids,
           exportFormat: 'SINGLE_PDF' as any,
+          exportSettings: exportConfig ?? undefined,
         },
       });
       const blob = await response.raw.blob();
@@ -145,7 +154,7 @@ const Curriculum: React.FC = () => {
   const allApproved = completion?.allApproved ?? false;
 
   // For view mode: group completion entries by subjectId
-  const completionBySubject = (completion?.entries ?? []).reduce<Record<string, typeof completion.entries>>((acc, e) => {
+  const completionBySubject = (completion?.entries ?? []).reduce<Record<string, CurriculumStatusEntryDto[]>>((acc, e) => {
     const key = e.subjectId ?? '';
     if (!acc[key]) acc[key] = [];
     acc[key]!.push(e);
@@ -177,6 +186,14 @@ const Curriculum: React.FC = () => {
               <Button variant="outlined" startIcon={<CancelIcon />} onClick={handleCancel} sx={{ textTransform: 'none' }}>Zrušit</Button>
             </>
           )}
+          <Button
+            variant="outlined"
+            startIcon={<SettingsIcon />}
+            onClick={() => setConfigDialogOpen(true)}
+            sx={{ textTransform: 'none' }}
+          >
+            Změnit konfiguraci
+          </Button>
           <Tooltip title={!allApproved ? 'Nelze exportovat – ne všechny plány jsou schváleny' : ''}>
             <span>
               <Button
@@ -186,7 +203,7 @@ const Curriculum: React.FC = () => {
                 onClick={handleExport}
                 sx={{ textTransform: 'none' }}
               >
-                Exportovat vše
+                Vygenerovat hromadný výukový plán
               </Button>
             </span>
           </Tooltip>
@@ -247,6 +264,16 @@ const Curriculum: React.FC = () => {
           )}
         </>
       )}
+
+      <ExportConfigDialog
+        open={configDialogOpen}
+        onClose={() => {
+          setConfigDialogOpen(false);
+          // Refresh config after dialog closes
+          const api = new ExportControllerApi(getApiConfigSilent());
+          api.getExportConfig().then(setExportConfig).catch(() => setExportConfig(null));
+        }}
+      />
 
       {/* Edit mode */}
       {!loading && editMode && (

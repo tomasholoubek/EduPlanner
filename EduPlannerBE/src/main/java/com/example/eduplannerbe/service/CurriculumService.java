@@ -71,10 +71,11 @@ public class CurriculumService {
 
     Curriculum curriculum = curriculumOpt.get();
     List<CurriculumStatusEntryDto> statusEntries = curriculum.getEntries().stream()
+        .filter(entry -> subjectRepository.existsById(entry.getSubjectId()))
         .map(entry -> buildStatusEntry(entry, schoolYear))
         .toList();
 
-    boolean allApproved = statusEntries.stream()
+    boolean allApproved = !statusEntries.isEmpty() && statusEntries.stream()
         .allMatch(e -> e.getStatus() == CurriculumEntryStatus.APPROVED);
 
     return CurriculumCompletionDto.builder()
