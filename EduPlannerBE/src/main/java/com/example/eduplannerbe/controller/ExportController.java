@@ -114,8 +114,10 @@ public class ExportController {
   public ResponseEntity<byte[]> bulkExport(@Valid @RequestBody BulkExportRequestDto request)
       throws IOException, InterruptedException {
 
-    // Apply default settings using mapper
-    ExportSettingsDto settings = exportMapper.applyDefaultSettings(request.getExportSettings());
+    // Fetch settings from DB, fall back to defaults
+    ExportSettingsDto settings = exportConfigService.getConfig()
+        .map(exportMapper::applyDefaultSettings)
+        .orElseGet(() -> exportMapper.applyDefaultSettings(null));
 
     byte[] exportBytes;
     String filename;
