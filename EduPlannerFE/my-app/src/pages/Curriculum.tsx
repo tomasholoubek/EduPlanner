@@ -5,8 +5,8 @@ import {
 } from '@mui/material';
 import { Download as DownloadIcon, Edit as EditIcon, Cancel as CancelIcon, Settings as SettingsIcon } from '@mui/icons-material';
 import { SubjectControllerApi, ExportControllerApi } from '../api/apis';
-import { CurriculumEntryDto, CurriculumStatusEntryDto, ExportSettingsDto, SubjectDto } from '../api/models';
-import { getApiConfig, getApiConfigSilent } from '../api/apiConfig';
+import { CurriculumEntryDto, CurriculumStatusEntryDto, SubjectDto } from '../api/models';
+import { getApiConfig } from '../api/apiConfig';
 import { useCurriculum } from '../hooks/useCurriculum';
 import ExportConfigDialog from '../components/ExportConfigDialog';
 
@@ -46,7 +46,6 @@ const Curriculum: React.FC = () => {
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [exportLoading, setExportLoading] = useState(false);
   const [configDialogOpen, setConfigDialogOpen] = useState(false);
-  const [exportConfig, setExportConfig] = useState<ExportSettingsDto | null>(null);
 
   const { curriculum, completion, loading, error, fetchCurriculum, saveCurriculum } = useCurriculum();
 
@@ -59,10 +58,6 @@ const Curriculum: React.FC = () => {
     api.getAllSubjects().then(setSubjects).catch(console.error);
   }, []);
 
-  useEffect(() => {
-    const api = new ExportControllerApi(getApiConfigSilent());
-    api.getExportConfig().then(setExportConfig).catch(() => setExportConfig(null));
-  }, []);
 
   const handleYearChange = (e: SelectChangeEvent<number>) => {
     const year = Number(e.target.value);
@@ -132,7 +127,6 @@ const Curriculum: React.FC = () => {
         bulkExportRequestDto: {
           subjectPlanVersionIds: ids,
           exportFormat: 'SINGLE_PDF' as any,
-          exportSettings: exportConfig ?? undefined,
         },
       });
       const blob = await response.raw.blob();
@@ -267,12 +261,7 @@ const Curriculum: React.FC = () => {
 
       <ExportConfigDialog
         open={configDialogOpen}
-        onClose={() => {
-          setConfigDialogOpen(false);
-          // Refresh config after dialog closes
-          const api = new ExportControllerApi(getApiConfigSilent());
-          api.getExportConfig().then(setExportConfig).catch(() => setExportConfig(null));
-        }}
+        onClose={() => setConfigDialogOpen(false)}
       />
 
       {/* Edit mode */}

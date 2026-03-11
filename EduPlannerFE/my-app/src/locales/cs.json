@@ -175,6 +175,26 @@
       "actions": "Akce"
     }
   },
+  "exportConfig": {
+    "titleCreate": "Vytvořit konfiguraci exportu",
+    "titleEdit": "Upravit konfiguraci exportu",
+    "loading": "Načítání...",
+    "includeTitlePage": "Titulní strana",
+    "includeTableOfContents": "Obsah",
+    "includePageNumbers": "Čísla stran",
+    "pageOrientation": "Orientace stránky",
+    "orientationLandscape": "Na šířku",
+    "orientationPortrait": "Na výšku",
+    "titlePageSection": "Titulní strana",
+    "fieldTitle": "Název dokumentu",
+    "fieldSubtitle": "Podtitul",
+    "fieldAuthor": "Autor",
+    "fieldSchool": "Škola",
+    "fieldSchoolYear": "Školní rok",
+    "fieldAdditionalInfo": "Doplňující informace",
+    "saveCreate": "Vytvořit",
+    "saveUpdate": "Uložit změny"
+  },
   "curriculum": {
     "title": "Kurikulum",
     "schoolYearLabel": "Školní rok",
