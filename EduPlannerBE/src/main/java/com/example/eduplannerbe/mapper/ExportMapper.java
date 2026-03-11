@@ -21,7 +21,6 @@ public class ExportMapper {
 
     ExportSettingsDto dto = new ExportSettingsDto();
     dto.setIncludeTitlePage(config.getIncludeTitlePage());
-    dto.setIncludeTableOfContents(config.getIncludeTableOfContents());
     dto.setIncludePageNumbers(config.getIncludePageNumbers());
     dto.setPageOrientation(config.getPageOrientation());
     dto.setTitlePageSettings(mapTitlePageToDto(config.getTitlePageSettings()));
@@ -30,7 +29,6 @@ public class ExportMapper {
 
   public void updateEntityFromDto(ExportConfig config, ExportSettingsDto dto) {
     config.setIncludeTitlePage(dto.getIncludeTitlePage());
-    config.setIncludeTableOfContents(dto.getIncludeTableOfContents());
     config.setIncludePageNumbers(dto.getIncludePageNumbers());
     config.setPageOrientation(dto.getPageOrientation());
     config.setTitlePageSettings(mapTitlePageToEntity(dto.getTitlePageSettings()));
@@ -43,7 +41,6 @@ public class ExportMapper {
 
     return ExportConfig.builder()
         .includeTitlePage(dto.getIncludeTitlePage())
-        .includeTableOfContents(dto.getIncludeTableOfContents())
         .includePageNumbers(dto.getIncludePageNumbers())
         .pageOrientation(dto.getPageOrientation())
         .titlePageSettings(mapTitlePageToEntity(dto.getTitlePageSettings()))
@@ -60,9 +57,6 @@ public class ExportMapper {
 
     if (Objects.isNull(settings.getIncludeTitlePage())) {
       settings.setIncludeTitlePage(true);
-    }
-    if (Objects.isNull(settings.getIncludeTableOfContents())) {
-      settings.setIncludeTableOfContents(true);
     }
     if (Objects.isNull(settings.getIncludePageNumbers())) {
       settings.setIncludePageNumbers(true);
@@ -107,7 +101,6 @@ public class ExportMapper {
   private ExportSettingsDto createDefaultSettings() {
     ExportSettingsDto settings = new ExportSettingsDto();
     settings.setIncludeTitlePage(true);
-    settings.setIncludeTableOfContents(true);
     settings.setIncludePageNumbers(true);
     settings.setPageOrientation(PageOrientation.LANDSCAPE);
     return settings;

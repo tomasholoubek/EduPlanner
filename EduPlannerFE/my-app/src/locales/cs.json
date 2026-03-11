@@ -222,7 +222,9 @@
     "exportButton": "Exportovat vše",
     "exportTooltipIncomplete": "Nelze exportovat – ne všechny plány jsou schváleny",
     "changeConfig": "Změnit konfiguraci",
-    "generateBulkButton": "Vygenerovat hromadný výukový plán",
+    "previewButton": "Náhled",
+    "previewTitle": "Náhled výukového plánu",
+    "generateBulkButton": "Vygenerovat výukový plán",
     "emptyState": {
       "title": "Kurikulum pro tento rok není definováno",
       "subtitle": "Klikněte na 'Definovat kurikulum' a vyberte předměty a ročníky.",

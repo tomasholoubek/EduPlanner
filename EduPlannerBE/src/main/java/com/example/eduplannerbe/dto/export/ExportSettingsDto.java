@@ -26,11 +26,6 @@ public class ExportSettingsDto {
   private TitlePageSettingsDto titlePageSettings;
 
   /**
-   * Whether to include a table of contents in the export.
-   */
-  private Boolean includeTableOfContents;
-
-  /**
    * Whether to include page numbers in the export.
    */
   private Boolean includePageNumbers;

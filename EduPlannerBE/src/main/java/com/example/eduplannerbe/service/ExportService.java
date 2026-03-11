@@ -174,8 +174,15 @@ public class ExportService {
         .replace("<<PREDMET>>", version.getSubjectPlan().getSubject().getName())
         .replace("<<ROCNIK>>", version.getSubjectPlan().getGrade().getRomanNumeral())
         .replace("<<AUTOR>>", escapeLatex(getUserDisplayName(version.getCreatedBy())))
-        .replace("<<ROK>>", String.valueOf(version.getSubjectPlan().getSchoolYear()))
+        .replace("<<ROK>>", formatSchoolYear(version.getSubjectPlan().getSchoolYear()))
         .replace("<<MESICNI_PLANY>>", generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
+  }
+
+  private String formatSchoolYear(Integer year) {
+    if (Objects.isNull(year)) {
+      return "";
+    }
+    return year + "/" + (year + 1);
   }
 
   /**
@@ -335,13 +342,11 @@ public class ExportService {
     }
 
     // Author
-    boolean authorExplicitlySet = Objects.nonNull(settings) && Objects.nonNull(settings.getAuthor());
-    String author = authorExplicitlySet
+    String author = Objects.nonNull(settings) && Objects.nonNull(settings.getAuthor())
         ? settings.getAuthor()
         : getUserDisplayName(AuthUtil.getCurrentUser());
-    String authorLabel = authorExplicitlySet ? "Schválil " : "Autor: ";
     titlePage.append("\\vspace{2cm}\n");
-    titlePage.append("\\textbf{\\large{").append(authorLabel).append(escapeLatex(author)).append("}}\\\\\n");
+    titlePage.append("\\textbf{\\large{Schválil ").append(escapeLatex(author)).append("}}\\\\\n");
 
     // School
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getSchool())) {

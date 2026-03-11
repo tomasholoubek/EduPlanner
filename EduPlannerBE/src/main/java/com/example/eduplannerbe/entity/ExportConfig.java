@@ -20,7 +20,6 @@ public class ExportConfig extends AbstractEntity {
 
   private Boolean includeTitlePage;
   private TitlePageSettings titlePageSettings;
-  private Boolean includeTableOfContents;
   private Boolean includePageNumbers;
   private PageOrientation pageOrientation;
 }
