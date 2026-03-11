@@ -28,7 +28,6 @@ interface ExportConfigDialogProps {
 
 const DEFAULT_SETTINGS: ExportSettingsDto = {
   includeTitlePage: true,
-  includeTableOfContents: true,
   includePageNumbers: true,
   pageOrientation: 'LANDSCAPE',
   titlePageSettings: {
@@ -112,15 +111,6 @@ const ExportConfigDialog: React.FC<ExportConfigDialogProps> = ({ open, onClose }
                   />
                 }
                 label={t('exportConfig.includeTitlePage')}
-              />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={settings.includeTableOfContents ?? true}
-                    onChange={e => setField('includeTableOfContents', e.target.checked)}
-                  />
-                }
-                label={t('exportConfig.includeTableOfContents')}
               />
               <FormControlLabel
                 control={
