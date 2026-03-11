@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { SubjectDto, SubjectDtoGradesEnum, SubjectPlanDtoGradeEnum } from '../api/models';
-import { translateEnum } from '../utils';
+import { t, translateEnum } from '../utils';
 
 interface SubjectPlanFormDialogProps {
   open: boolean;
@@ -85,7 +85,7 @@ const SubjectPlanFormDialog: React.FC<SubjectPlanFormDialogProps> = ({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
       <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-          Vytvořit plán předmětu
+          {t('subjectPlanForm.title')}
         </Typography>
         <IconButton onClick={onClose} size="small">
           <CloseIcon />
@@ -94,10 +94,10 @@ const SubjectPlanFormDialog: React.FC<SubjectPlanFormDialogProps> = ({
       <DialogContent>
         <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
           <FormControl fullWidth>
-            <InputLabel>Předmět</InputLabel>
+            <InputLabel>{t('subjectPlanForm.subjectLabel')}</InputLabel>
             <Select
               value={subjectId}
-              label="Předmět"
+              label={t('subjectPlanForm.subjectLabel')}
               onChange={(e) => setSubjectId(e.target.value)}
             >
               {subjects.map((subject) => (
@@ -109,10 +109,10 @@ const SubjectPlanFormDialog: React.FC<SubjectPlanFormDialogProps> = ({
           </FormControl>
 
           <FormControl fullWidth>
-            <InputLabel>Školní rok</InputLabel>
+            <InputLabel>{t('subjectPlanForm.schoolYearLabel')}</InputLabel>
             <Select
               value={schoolYear}
-              label="Školní rok"
+              label={t('subjectPlanForm.schoolYearLabel')}
               onChange={(e) => setSchoolYear(Number(e.target.value))}
             >
               {years.map((year) => (
@@ -124,10 +124,10 @@ const SubjectPlanFormDialog: React.FC<SubjectPlanFormDialogProps> = ({
           </FormControl>
 
           <FormControl fullWidth>
-            <InputLabel>Ročník</InputLabel>
+            <InputLabel>{t('subjectPlanForm.gradeLabel')}</InputLabel>
             <Select
               value={grade}
-              label="Ročník"
+              label={t('subjectPlanForm.gradeLabel')}
               onChange={(e) => setGrade(e.target.value as SubjectPlanDtoGradeEnum)}
             >
               {gradeOptions.map((option) => (
@@ -152,7 +152,7 @@ const SubjectPlanFormDialog: React.FC<SubjectPlanFormDialogProps> = ({
             borderRadius: 2,
           }}
         >
-          {loading ? 'Ukládání...' : 'Vytvořit plán'}
+          {loading ? t('common.saving') : t('subjectPlanForm.createButton')}
         </Button>
       </DialogActions>
     </Dialog>

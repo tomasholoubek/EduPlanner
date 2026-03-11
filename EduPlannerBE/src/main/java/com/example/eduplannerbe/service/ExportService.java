@@ -335,11 +335,13 @@ public class ExportService {
     }
 
     // Author
-    String author = Objects.nonNull(settings) && Objects.nonNull(settings.getAuthor())
+    boolean authorExplicitlySet = Objects.nonNull(settings) && Objects.nonNull(settings.getAuthor());
+    String author = authorExplicitlySet
         ? settings.getAuthor()
         : getUserDisplayName(AuthUtil.getCurrentUser());
+    String authorLabel = authorExplicitlySet ? "Schválil " : "Autor: ";
     titlePage.append("\\vspace{2cm}\n");
-    titlePage.append("\\textbf{\\large{Autor: ").append(escapeLatex(author)).append("}}\\\\\n");
+    titlePage.append("\\textbf{\\large{").append(authorLabel).append(escapeLatex(author)).append("}}\\\\\n");
 
     // School
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getSchool())) {

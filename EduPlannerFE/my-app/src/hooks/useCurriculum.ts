@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { CurriculumControllerApi } from '../api/apis';
 import { CurriculumDto, CurriculumEntryDto, CurriculumCompletionDto } from '../api/models';
 import { getApiConfig, getApiConfigSilent } from '../api/apiConfig';
+import { t } from '../utils';
 
 interface UseCurriculumReturn {
   curriculum: CurriculumDto | null;
@@ -47,7 +48,7 @@ export const useCurriculum = (): UseCurriculumReturn => {
         setCompletion(null);
       }
     } catch (err) {
-      setError('Nepodařilo se načíst kurikulum');
+      setError(t('curriculum.errors.loadFailed'));
       console.error('Error fetching curriculum:', err);
     } finally {
       setLoading(false);
@@ -62,7 +63,7 @@ export const useCurriculum = (): UseCurriculumReturn => {
       const result = await api.upsertCurriculum({ year, curriculumEntryDto: entries });
       setCurriculum(result);
     } catch (err) {
-      setError('Nepodařilo se uložit kurikulum');
+      setError(t('curriculum.errors.saveFailed'));
       console.error('Error saving curriculum:', err);
       throw err;
     } finally {

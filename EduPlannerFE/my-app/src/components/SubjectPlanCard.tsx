@@ -3,7 +3,7 @@ import {Box, Card, CardContent, Typography} from '@mui/material';
 import {Assignment as AssignmentIcon} from '@mui/icons-material';
 import {SubjectPlanDto} from '../api';
 import {useNavigate} from 'react-router-dom';
-import {formatSchoolYear, translateEnum} from '../utils';
+import {formatSchoolYear, t, translateEnum} from '../utils';
 
 const SubjectPlanCard: React.FC<{ subjectPlan: SubjectPlanDto }> = ({subjectPlan}) => {
   const navigate = useNavigate();
@@ -48,7 +48,7 @@ const SubjectPlanCard: React.FC<{ subjectPlan: SubjectPlanDto }> = ({subjectPlan
             {translateEnum.grade(subjectPlan.grade)}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{display: 'block'}}>
-            Školní rok: {formatSchoolYear(subjectPlan.schoolYear)}
+            {t('subjectPlanCard.schoolYearLabel')} {formatSchoolYear(subjectPlan.schoolYear)}
           </Typography>
         </CardContent>
       </Card>

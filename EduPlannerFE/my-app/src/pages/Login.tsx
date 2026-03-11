@@ -17,6 +17,7 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { t } from '../utils';
 
 const Login: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -41,7 +42,7 @@ const Login: React.FC = () => {
       navigate(from, { replace: true });
     } catch (err: any) {
       console.error('Login error:', err);
-      setError(err.message || 'Přihlášení se nezdařilo. Zkontrolujte přihlašovací údaje.');
+      setError(err.message || t('auth.login.loginError'));
     } finally {
       setLoading(false);
     }
@@ -87,7 +88,7 @@ const Login: React.FC = () => {
               EduPlanner
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Správa plánů výuky
+              {t('auth.login.appSubtitle')}
             </Typography>
           </Box>
 
@@ -102,7 +103,7 @@ const Login: React.FC = () => {
           <form onSubmit={handleSubmit}>
             <TextField
               fullWidth
-              label="Uživatelské jméno"
+              label={t('auth.login.usernameLabel')}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               margin="normal"
@@ -112,7 +113,7 @@ const Login: React.FC = () => {
             />
             <TextField
               fullWidth
-              label="Heslo"
+              label={t('auth.login.passwordLabel')}
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -147,14 +148,14 @@ const Login: React.FC = () => {
                 fontSize: '1rem',
               }}
             >
-              {loading ? 'Přihlašování...' : 'Přihlásit se'}
+              {loading ? t('auth.login.loggingIn') : t('auth.login.loginButton')}
             </Button>
           </form>
 
           {/* Footer */}
           <Box sx={{ textAlign: 'center', mt: 3 }}>
             <Typography variant="caption" color="text.secondary">
-              &copy; 2025 EduPlanner - Bakalářská práce
+              &copy; {t('layout.footer')}
             </Typography>
           </Box>
         </CardContent>

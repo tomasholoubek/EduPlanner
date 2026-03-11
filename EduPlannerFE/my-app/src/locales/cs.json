@@ -5,6 +5,7 @@
       "edit": "Upravit",
       "delete": "Smazat",
       "save": "Uložit",
+      "saveChanges": "Uložit změny",
       "cancel": "Zrušit",
       "confirm": "Potvrdit",
       "back": "Zpět",
@@ -43,7 +44,16 @@
     "messages": {
       "confirmDelete": "Opravdu chcete smazat tuto položku?",
       "unsavedChanges": "Máte neuložené změny. Opravdu chcete odejít?"
-    }
+    },
+    "saving": "Ukládání..."
+  },
+  "sidebar": {
+    "subtitle": "Správa plánů výuky",
+    "user": "Uživatel",
+    "myProfile": "Můj profil"
+  },
+  "layout": {
+    "footer": "2025 EduPlanner - Bakalářská práce"
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -133,6 +143,7 @@
   "approval": {
     "title": "Ke schválení",
     "subtitle": "Plány čekající na vaše schválení",
+    "unknownSubject": "Neznámý předmět",
     "version": "Verze {number}",
     "submittedAt": "Odesláno {date}",
     "emptyState": {
@@ -161,18 +172,23 @@
   },
   "subjects": {
     "title": "Předměty",
-    "subtitle": "Správa předmětů",
+    "subtitle": "Správa školních předmětů a ročníků",
     "createButton": "Nový předmět",
     "searchPlaceholder": "Hledat předměty...",
+    "gradesLabel": "Ročníky:",
+    "noGrades": "Bez ročníků",
     "emptyState": {
       "title": "Žádné předměty",
-      "subtitle": "Vytvořte první předmět",
+      "subtitle": "Vytvořte první předmět pro začátek",
       "createButton": "Vytvořit předmět"
     },
     "table": {
       "name": "Název",
       "grades": "Ročníky",
       "actions": "Akce"
+    },
+    "errors": {
+      "loadFailed": "Nepodařilo se načíst předměty"
     }
   },
   "exportConfig": {
@@ -197,25 +213,34 @@
   },
   "curriculum": {
     "title": "Kurikulum",
+    "subtitle": "Správa kurikula pro školní rok",
     "schoolYearLabel": "Školní rok",
     "editButton": "Upravit",
+    "defineButton": "Definovat kurikulum",
     "saveButton": "Uložit",
     "cancelButton": "Zrušit",
     "exportButton": "Exportovat vše",
     "exportTooltipIncomplete": "Nelze exportovat – ne všechny plány jsou schváleny",
+    "changeConfig": "Změnit konfiguraci",
+    "generateBulkButton": "Vygenerovat hromadný výukový plán",
     "emptyState": {
       "title": "Kurikulum pro tento rok není definováno",
+      "subtitle": "Klikněte na 'Definovat kurikulum' a vyberte předměty a ročníky.",
       "createButton": "Definovat kurikulum"
     },
     "status": {
       "NO_PLAN": "Plán nevytvořen",
       "NO_APPROVED_VERSION": "Bez schválené verze",
       "APPROVED": "Schváleno"
+    },
+    "errors": {
+      "loadFailed": "Nepodařilo se načíst kurikulum",
+      "saveFailed": "Nepodařilo se uložit kurikulum"
     }
   },
   "plans": {
-    "title": "Plány",
-    "subtitle": "Správa plánů výuky",
+    "title": "Plány předmětu",
+    "subtitle": "Správa výukových plánů pro konkrétní předměty a ročníky",
     "createButton": "Nový plán",
     "searchPlaceholder": "Hledat plány...",
     "noCurriculumForYear": "Pro tento školní rok není definováno kurikulum. Kontaktujte ředitele.",
@@ -314,13 +339,17 @@
     "login": {
       "title": "Přihlášení",
       "subtitle": "Přihlaste se do svého účtu",
+      "appSubtitle": "Správa plánů výuky",
+      "usernameLabel": "Uživatelské jméno",
       "emailLabel": "Email",
       "emailPlaceholder": "vase.jmeno@skola.cz",
       "passwordLabel": "Heslo",
       "passwordPlaceholder": "Vaše heslo",
       "rememberMe": "Zapamatovat si mě",
       "forgotPassword": "Zapomenuté heslo?",
-      "loginButton": "Přihlásit se"
+      "loginButton": "Přihlásit se",
+      "loggingIn": "Přihlašování...",
+      "loginError": "Přihlášení se nezdařilo. Zkontrolujte přihlašovací údaje."
     },
     "logout": {
       "confirmTitle": "Odhlásit se",
@@ -346,7 +375,8 @@
     "buttons": {
       "saveChanges": "Uložit změny",
       "changePassword": "Změnit heslo"
-    }
+    },
+    "passwordMismatch": "Hesla se neshodují"
   },
   "enums": {
     "grade": {
@@ -378,6 +408,56 @@
       "USER_UPDATED": "Uživatel aktualizován"
     }
   },
+  "subjectPlanCard": {
+    "schoolYearLabel": "Školní rok:"
+  },
+  "subjectPlanForm": {
+    "title": "Vytvořit plán předmětu",
+    "subjectLabel": "Předmět",
+    "schoolYearLabel": "Školní rok",
+    "gradeLabel": "Ročník",
+    "createButton": "Vytvořit plán"
+  },
+  "subjectForm": {
+    "titleCreate": "Vytvořit nový předmět",
+    "titleEdit": "Upravit předmět",
+    "instruction": "Zadejte název předmětu a vyberte ročníky",
+    "nameLabel": "Název předmětu",
+    "namePlaceholder": "Např. Matematika",
+    "gradesLabel": "Ročníky",
+    "saveCreate": "Vytvořit předmět",
+    "saveUpdate": "Uložit změny"
+  },
+  "userForm": {
+    "titleCreate": "Vytvořit uživatele",
+    "titleEdit": "Upravit uživatele",
+    "usernameLabel": "Uživatelské jméno",
+    "fullNameLabel": "Celé jméno",
+    "emailLabel": "Email",
+    "phoneLabel": "Telefon",
+    "passwordLabel": "Heslo",
+    "rolesLabel": "Role",
+    "saveCreate": "Vytvořit uživatele",
+    "saveUpdate": "Uložit změny"
+  },
+  "pdfPreview": {
+    "title": "Náhled PDF",
+    "generating": "Generování PDF...",
+    "error": "Chyba při generování PDF",
+    "noPreview": "Žádný náhled není k dispozici."
+  },
+  "months": {
+    "SEPTEMBER": "Září",
+    "OCTOBER": "Říjen",
+    "NOVEMBER": "Listopad",
+    "DECEMBER": "Prosinec",
+    "JANUARY": "Leden",
+    "FEBRUARY": "Únor",
+    "MARCH": "Březen",
+    "APRIL": "Duben",
+    "MAY": "Květen",
+    "JUNE": "Červen"
+  },
   "errors": {
     "auth": {
       "INVALID_CREDENTIALS": "Neplatné přihlašovací údaje",
@@ -385,7 +465,8 @@
       "TOKEN_EXPIRED": "Platnost přihlášení vypršela, přihlaste se znovu",
       "INVALID_TOKEN": "Neplatný autentizační token",
       "USER_NOT_FOUND": "Uživatel nebyl nalezen",
-      "USER_INACTIVE": "Tento uživatel je deaktivován"
+      "USER_INACTIVE": "Tento uživatel je deaktivován",
+      "LOGIN_FAILED": "Přihlášení se nezdařilo. Zkuste to prosím znovu."
     },
     "user": {
       "USERNAME_ALREADY_EXISTS": "Uživatelské jméno již existuje",

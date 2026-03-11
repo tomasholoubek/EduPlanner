@@ -184,7 +184,7 @@ const Approval: React.FC = () => {
                     <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
                         <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                          {plan.subjectPlan?.subject?.name || 'Neznámý předmět'}
+                          {plan.subjectPlan?.subject?.name || t('approval.unknownSubject')}
                         </Typography>
                         <Chip
                           label={plan.label || 'Verze'}

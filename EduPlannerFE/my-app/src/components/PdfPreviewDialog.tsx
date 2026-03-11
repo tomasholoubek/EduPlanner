@@ -10,6 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 import {Close as CloseIcon, Download as DownloadIcon,} from '@mui/icons-material';
+import { t } from '../utils';
 
 interface PdfPreviewDialogProps {
   open: boolean;
@@ -26,7 +27,7 @@ const PdfPreviewDialog: React.FC<PdfPreviewDialogProps> = ({
                                                              onClose,
                                                              loading,
                                                              error,
-                                                             title = 'Náhled PDF',
+                                                             title,
                                                            }) => {
   const handleDownload = () => {
     if (url) {
@@ -58,7 +59,7 @@ const PdfPreviewDialog: React.FC<PdfPreviewDialogProps> = ({
           borderBottom: 1,
           borderColor: 'divider'
         }}>
-          <Typography variant="h6" sx={{fontWeight: 600}}>{title}</Typography>
+          <Typography variant="h6" sx={{fontWeight: 600}}>{title ?? t('pdfPreview.title')}</Typography>
           <Box sx={{display: 'flex', gap: 1}}>
             {url && (
                 <Button
@@ -68,7 +69,7 @@ const PdfPreviewDialog: React.FC<PdfPreviewDialogProps> = ({
                     variant="outlined"
                     sx={{textTransform: 'none'}}
                 >
-                  Stáhnout
+                  {t('common.actions.download')}
                 </Button>
             )}
             <IconButton onClick={onClose} size="small">
@@ -93,7 +94,7 @@ const PdfPreviewDialog: React.FC<PdfPreviewDialogProps> = ({
               }}>
                 <CircularProgress/>
                 <Typography sx={{mt: 2}} variant="body2" color="text.secondary">
-                  Generování PDF...
+                  {t('pdfPreview.generating')}
                 </Typography>
               </Box>
           )}
@@ -115,13 +116,13 @@ const PdfPreviewDialog: React.FC<PdfPreviewDialogProps> = ({
                 flexDirection: 'column',
                 gap: 2
               }}>
-                <Typography color="error" variant="h6">Chyba při generování PDF</Typography>
+                <Typography color="error" variant="h6">{t('pdfPreview.error')}</Typography>
                 <Typography color="text.secondary">{error}</Typography>
-                <Button onClick={onClose} variant="outlined">Zavřít</Button>
+                <Button onClick={onClose} variant="outlined">{t('common.actions.close')}</Button>
               </Box>
           ) : !url && !loading && (
               <Box sx={{p: 4, textAlign: 'center'}}>
-                <Typography color="text.secondary">Žádný náhled není k dispozici.</Typography>
+                <Typography color="text.secondary">{t('pdfPreview.noPreview')}</Typography>
               </Box>
           )}
         </DialogContent>

@@ -1,4 +1,4 @@
-import { translateEnum } from './translations';
+import { t, translateEnum } from './translations';
 
 /**
  * Formátuje ročník do českého textu
@@ -110,5 +110,5 @@ export function formatSet<T>(set?: Set<T>): T[] {
  * @returns "Ano" nebo "Ne"
  */
 export function formatBoolean(value?: boolean): string {
-  return value ? 'Ano' : 'Ne';
+  return value ? t('common.labels.yes') : t('common.labels.no');
 }

@@ -9,6 +9,7 @@ import { CurriculumEntryDto, CurriculumStatusEntryDto, SubjectDto } from '../api
 import { getApiConfig } from '../api/apiConfig';
 import { useCurriculum } from '../hooks/useCurriculum';
 import ExportConfigDialog from '../components/ExportConfigDialog';
+import { t } from '../utils';
 
 const GRADES = [
   { value: 'FIRST', label: 'I.' },
@@ -28,9 +29,9 @@ const statusColors: Record<string, 'default' | 'warning' | 'success'> = {
 };
 
 const statusLabels: Record<string, string> = {
-  NO_PLAN: 'Plán nevytvořen',
-  NO_APPROVED_VERSION: 'Bez schválené verze',
-  APPROVED: 'Schváleno',
+  NO_PLAN: t('curriculum.status.NO_PLAN'),
+  NO_APPROVED_VERSION: t('curriculum.status.NO_APPROVED_VERSION'),
+  APPROVED: t('curriculum.status.APPROVED'),
 };
 
 // editState: subjectId → set of selected grade values
@@ -163,8 +164,8 @@ const Curriculum: React.FC = () => {
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Box>
-          <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>Kurikulum</Typography>
-          <Typography variant="body1" color="text.secondary">Správa kurikula pro školní rok</Typography>
+          <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>{t('curriculum.title')}</Typography>
+          <Typography variant="body1" color="text.secondary">{t('curriculum.subtitle')}</Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
           <Select value={schoolYear} onChange={handleYearChange} size="small" sx={{ minWidth: 120 }}>
@@ -172,12 +173,12 @@ const Curriculum: React.FC = () => {
           </Select>
           {!editMode ? (
             <Button variant="outlined" startIcon={<EditIcon />} onClick={handleEditStart} sx={{ textTransform: 'none' }}>
-              {curriculum ? 'Upravit' : 'Definovat kurikulum'}
+              {curriculum ? t('curriculum.editButton') : t('curriculum.defineButton')}
             </Button>
           ) : (
             <>
-              <Button variant="contained" onClick={handleSave} sx={{ textTransform: 'none' }}>Uložit</Button>
-              <Button variant="outlined" startIcon={<CancelIcon />} onClick={handleCancel} sx={{ textTransform: 'none' }}>Zrušit</Button>
+              <Button variant="contained" onClick={handleSave} sx={{ textTransform: 'none' }}>{t('curriculum.saveButton')}</Button>
+              <Button variant="outlined" startIcon={<CancelIcon />} onClick={handleCancel} sx={{ textTransform: 'none' }}>{t('curriculum.cancelButton')}</Button>
             </>
           )}
           <Button
@@ -186,9 +187,9 @@ const Curriculum: React.FC = () => {
             onClick={() => setConfigDialogOpen(true)}
             sx={{ textTransform: 'none' }}
           >
-            Změnit konfiguraci
+            {t('curriculum.changeConfig')}
           </Button>
-          <Tooltip title={!allApproved ? 'Nelze exportovat – ne všechny plány jsou schváleny' : ''}>
+          <Tooltip title={!allApproved ? t('curriculum.exportTooltipIncomplete') : ''}>
             <span>
               <Button
                 variant="contained"
@@ -197,7 +198,7 @@ const Curriculum: React.FC = () => {
                 onClick={handleExport}
                 sx={{ textTransform: 'none' }}
               >
-                Vygenerovat hromadný výukový plán
+                {t('curriculum.generateBulkButton')}
               </Button>
             </span>
           </Tooltip>
@@ -213,10 +214,10 @@ const Curriculum: React.FC = () => {
           {!curriculum && (
             <Box sx={{ textAlign: 'center', py: 8 }}>
               <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-                Kurikulum pro tento rok není definováno
+                {t('curriculum.emptyState.title')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                Klikněte na "Definovat kurikulum" a vyberte předměty a ročníky.
+                {t('curriculum.emptyState.subtitle')}
               </Typography>
             </Box>
           )}

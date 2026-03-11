@@ -16,7 +16,7 @@ import {SubjectControllerApi} from '../api/apis';
 import {SubjectDto} from '../api/models';
 import {getApiConfig} from '../api/apiConfig';
 import SubjectFormDialog from '../components/SubjectFormDialog';
-import {translateEnum} from '../utils';
+import {t, translateEnum} from '../utils';
 import {useAuth} from '../contexts/AuthContext';
 
 const Subjects: React.FC = () => {
@@ -38,7 +38,7 @@ const Subjects: React.FC = () => {
       setError(null);
     } catch (err) {
       console.error('Error fetching subjects:', err);
-      setError('Nepodařilo se načíst předměty');
+      setError(t('subjects.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -74,10 +74,10 @@ const Subjects: React.FC = () => {
         <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4}}>
           <Box>
             <Typography variant="h3" sx={{fontWeight: 600, mb: 1}}>
-              Předměty
+              {t('subjects.title')}
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              Správa školních předmětů a ročníků
+              {t('subjects.subtitle')}
             </Typography>
           </Box>
           {canManage && (
@@ -91,7 +91,7 @@ const Subjects: React.FC = () => {
                   px: 3,
                 }}
             >
-              Nový předmět
+              {t('subjects.createButton')}
             </Button>
           )}
         </Box>
@@ -135,10 +135,10 @@ const Subjects: React.FC = () => {
                 <MenuBookIcon sx={{fontSize: 48, color: 'text.secondary'}}/>
               </Box>
               <Typography variant="h5" sx={{fontWeight: 600, mb: 1}}>
-                Žádné předměty
+                {t('subjects.emptyState.title')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{mb: 3}}>
-                Vytvořte první předmět pro začátek
+                {t('subjects.emptyState.subtitle')}
               </Typography>
               {canManage && (
                 <Button
@@ -150,7 +150,7 @@ const Subjects: React.FC = () => {
                       fontWeight: 600,
                     }}
                 >
-                  Vytvořit předmět
+                  {t('subjects.emptyState.createButton')}
                 </Button>
               )}
             </Box>
@@ -194,8 +194,8 @@ const Subjects: React.FC = () => {
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {subject.grades && subject.grades.length > 0
-                              ? `Ročníky: ${subject.grades.map(g => translateEnum.grade(g)).join(', ')}`
-                              : 'Bez ročníků'}
+                              ? `${t('subjects.gradesLabel')} ${subject.grades.map(g => translateEnum.grade(g)).join(', ')}`
+                              : t('subjects.noGrades')}
                         </Typography>
                         {canManage && (
                           <IconButton

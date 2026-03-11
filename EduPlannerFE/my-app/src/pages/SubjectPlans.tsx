@@ -20,6 +20,7 @@ import {getApiConfig} from '../api/apiConfig';
 import SubjectPlanCard from '../components/SubjectPlanCard';
 import SubjectPlanFormDialog from '../components/SubjectPlanFormDialog';
 import {useAuth} from '../contexts/AuthContext';
+import {t} from '../utils';
 
 const SubjectPlans: React.FC = () => {
   const {subjectId} = useParams<{ subjectId: string }>();
@@ -138,15 +139,15 @@ const SubjectPlans: React.FC = () => {
         <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4}}>
           <Box>
             <Typography variant="h3" sx={{fontWeight: 600, mb: 1}}>
-              Plány předmětu
+              {t('plans.title')}
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              Správa výukových plánů pro konkrétní předměty a ročníky
+              {t('plans.subtitle')}
             </Typography>
           </Box>
           {isTeacher && hasCurriculum === false ? (
             <Alert severity="warning">
-              Pro tento školní rok není definováno kurikulum. Kontaktujte ředitele.
+              {t('plans.noCurriculumForYear')}
             </Alert>
           ) : (
             <Button
@@ -155,7 +156,7 @@ const SubjectPlans: React.FC = () => {
                 onClick={() => setIsDialogOpen(true)}
                 sx={{textTransform: 'none', fontWeight: 600, px: 3}}
             >
-              Nový plán
+              {t('plans.createButton')}
             </Button>
           )}
         </Box>
