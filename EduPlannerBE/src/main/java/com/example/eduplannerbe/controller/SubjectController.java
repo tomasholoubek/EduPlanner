@@ -35,6 +35,7 @@ public class SubjectController {
 
 
   @PatchMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN') or hasRole('HEADMASTER')")
   @Operation(summary = "Update an existing subject", description = "Updates a subject of given id.")
   public ResponseEntity<SubjectDto> updateSubject(@PathVariable String id,
       @Valid @RequestBody SubjectDto subjectDto) {

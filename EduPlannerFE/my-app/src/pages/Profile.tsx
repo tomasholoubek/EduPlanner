@@ -215,7 +215,7 @@ const Profile: React.FC = () => {
               value={confirmPassword}
               onChange={(e) => { setConfirmPassword(e.target.value); setPasswordSuccess(''); }}
               error={confirmPassword !== '' && newPassword !== confirmPassword}
-              helperText={confirmPassword !== '' && newPassword !== confirmPassword ? 'Hesla se neshodují' : ''}
+              helperText={confirmPassword !== '' && newPassword !== confirmPassword ? t('profile.passwordMismatch') : ''}
               slotProps={{
                 input: {
                   endAdornment: (

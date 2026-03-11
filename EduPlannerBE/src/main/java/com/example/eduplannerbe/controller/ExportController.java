@@ -4,6 +4,7 @@ import com.example.eduplannerbe.dto.export.BulkExportRequestDto;
 import com.example.eduplannerbe.dto.export.ExportSettingsDto;
 import com.example.eduplannerbe.enums.ExportFormat;
 import com.example.eduplannerbe.mapper.ExportMapper;
+import com.example.eduplannerbe.service.ExportConfigService;
 import com.example.eduplannerbe.service.ExportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -16,8 +17,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,6 +36,31 @@ public class ExportController {
 
   private final ExportService exportService;
   private final ExportMapper exportMapper;
+  private final ExportConfigService exportConfigService;
+
+  @GetMapping("/config")
+  @Operation(summary = "Get global export config")
+  public ResponseEntity<ExportSettingsDto> getExportConfig() {
+    return exportConfigService.getConfig()
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
+  }
+
+  @PostMapping("/config")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
+  @Operation(summary = "Create global export config")
+  public ResponseEntity<ExportSettingsDto> createExportConfig(
+      @RequestBody ExportSettingsDto settings) {
+    return ResponseEntity.status(201).body(exportConfigService.createConfig(settings));
+  }
+
+  @PutMapping("/config")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
+  @Operation(summary = "Update global export config")
+  public ResponseEntity<ExportSettingsDto> updateExportConfig(
+      @RequestBody ExportSettingsDto settings) {
+    return ResponseEntity.ok(exportConfigService.updateConfig(settings));
+  }
 
   /**
    * Export a single subject plan version to PDF.
@@ -82,12 +110,14 @@ public class ExportController {
       @ApiResponse(responseCode = "404", description = "One or more subject plan versions not found")
   })
   @PostMapping("/bulk")
-  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER', 'TEACHER')")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
   public ResponseEntity<byte[]> bulkExport(@Valid @RequestBody BulkExportRequestDto request)
       throws IOException, InterruptedException {
 
-    // Apply default settings using mapper
-    ExportSettingsDto settings = exportMapper.applyDefaultSettings(request.getExportSettings());
+    // Fetch settings from DB, fall back to defaults
+    ExportSettingsDto settings = exportConfigService.getConfig()
+        .map(exportMapper::applyDefaultSettings)
+        .orElseGet(() -> exportMapper.applyDefaultSettings(null));
 
     byte[] exportBytes;
     String filename;

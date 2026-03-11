@@ -21,6 +21,7 @@ public class SubjectPlanService {
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
   private final SubjectPlanValidator subjectPlanValidator;
   private final SubjectAccessValidator subjectAccessValidator;
+  private final CurriculumService curriculumService;
 
   public List<SubjectPlan> getAllSubjectPlans() {
     if (AuthUtil.isCurrentUserTeacher()) {
@@ -33,6 +34,13 @@ public class SubjectPlanService {
   public SubjectPlan createSubjectPlan(SubjectPlan subjectPlan) {
     subjectPlanValidator.validateCreate(subjectPlan);
     subjectAccessValidator.validateSubjectAccess(subjectPlan.getSubject().getId());
+    if (AuthUtil.isCurrentUserTeacher()) {
+      curriculumService.validateEntryInCurriculum(
+          subjectPlan.getSubject().getId(),
+          subjectPlan.getSchoolYear(),
+          subjectPlan.getGrade()
+      );
+    }
     return subjectPlanRepository.save(subjectPlan);
   }
 

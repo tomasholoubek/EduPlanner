@@ -40,66 +40,6 @@ public class DataLoader {
     subjectPlanRepository.deleteAll();
     subjectPlanVersionRepository.deleteAll();
 
-    User user1 = userRepository.save(User.builder()
-        .id("testUser1")
-        .username("admin")
-        .password(passwordEncoder.encode("password"))
-        .email("admin@example.com")
-        .roles(Set.of(UserRole.ADMIN))
-        .name("Ing. Jan Novák")
-        .isActive(true)
-        .build());
-
-    User user2 = userRepository.save(User.builder()
-        .id("testUser2")
-        .username("headmaster")
-        .password(passwordEncoder.encode("password"))
-        .email("headmaster@example.com")
-        .roles(Set.of(UserRole.HEADMASTER))
-        .name("Mgr. Marie Horáková")
-        .isActive(true)
-        .build());
-
-    User user3 = userRepository.save(User.builder()
-        .id("testUser3")
-        .username("teacher")
-        .password(passwordEncoder.encode("password"))
-        .email("teacher@example.com")
-        .roles(Set.of(UserRole.TEACHER))
-        .name("Mgr. Petra Svobodová")
-        .isActive(true)
-        .build());
-
-    userRepository.save(User.builder()
-        .id("testUser4")
-        .username("teacher2")
-        .password(passwordEncoder.encode("password"))
-        .email("teacher2@example.com")
-        .roles(Set.of(UserRole.TEACHER))
-        .name("Mgr. Tomáš Dvořák")
-        .isActive(true)
-        .build());
-
-    userRepository.save(User.builder()
-        .id("testUser5")
-        .username("teacher3")
-        .password(passwordEncoder.encode("password"))
-        .email("teacher3@example.com")
-        .roles(Set.of(UserRole.TEACHER))
-        .name("Mgr. Lenka Procházková")
-        .isActive(true)
-        .build());
-
-    userRepository.save(User.builder()
-        .id("testUser6")
-        .username("teacher4")
-        .password(passwordEncoder.encode("password"))
-        .email("teacher4@example.com")
-        .roles(Set.of(UserRole.TEACHER))
-        .name("Ing. Martin Krejčí")
-        .isActive(true)
-        .build());
-
     Subject subject1 = subjectRepository.save(Subject.builder()
         .name("Český jazyk")
         .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
@@ -128,6 +68,70 @@ public class DataLoader {
     Subject subject6 = subjectRepository.save(Subject.builder()
         .name("Matematika")
         .grades(List.of(Grade.FIRST, Grade.SECOND, Grade.THIRD, Grade.FOURTH))
+        .build());
+
+    User user1 = userRepository.save(User.builder()
+        .id("testUser1")
+        .username("admin")
+        .password(passwordEncoder.encode("password"))
+        .email("admin@example.com")
+        .roles(Set.of(UserRole.ADMIN))
+        .name("Ing. Jan Novák")
+        .isActive(true)
+        .build());
+
+    User user2 = userRepository.save(User.builder()
+        .id("testUser2")
+        .username("headmaster")
+        .password(passwordEncoder.encode("password"))
+        .email("headmaster@example.com")
+        .roles(Set.of(UserRole.HEADMASTER))
+        .name("Mgr. Marie Horáková")
+        .isActive(true)
+        .build());
+
+    User user3 = userRepository.save(User.builder()
+        .id("testUser3")
+        .username("teacher")
+        .password(passwordEncoder.encode("password"))
+        .email("teacher@example.com")
+        .roles(Set.of(UserRole.TEACHER))
+        .name("Mgr. Petra Svobodová")
+        .subjectIds(List.of(subject1.getId(), subject2.getId()))
+        .isActive(true)
+        .build());
+
+    userRepository.save(User.builder()
+        .id("testUser4")
+        .username("teacher2")
+        .password(passwordEncoder.encode("password"))
+        .email("teacher2@example.com")
+        .roles(Set.of(UserRole.TEACHER))
+        .name("Mgr. Tomáš Dvořák")
+        .subjectIds(List.of(subject3.getId(), subject6.getId()))
+        .isActive(true)
+        .build());
+
+    userRepository.save(User.builder()
+        .id("testUser5")
+        .username("teacher3")
+        .password(passwordEncoder.encode("password"))
+        .email("teacher3@example.com")
+        .roles(Set.of(UserRole.TEACHER))
+        .name("Mgr. Lenka Procházková")
+        .subjectIds(List.of(subject5.getId()))
+        .isActive(true)
+        .build());
+
+    userRepository.save(User.builder()
+        .id("testUser6")
+        .username("teacher4")
+        .password(passwordEncoder.encode("password"))
+        .email("teacher4@example.com")
+        .roles(Set.of(UserRole.TEACHER))
+        .name("Ing. Martin Krejčí")
+        .subjectIds(List.of(subject4.getId()))
+        .isActive(true)
         .build());
 
     // === Dějepis - existing plan with 1 version ===

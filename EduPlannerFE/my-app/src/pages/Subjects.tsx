@@ -16,10 +16,13 @@ import {SubjectControllerApi} from '../api/apis';
 import {SubjectDto} from '../api/models';
 import {getApiConfig} from '../api/apiConfig';
 import SubjectFormDialog from '../components/SubjectFormDialog';
-import {translateEnum} from '../utils';
+import {t, translateEnum} from '../utils';
+import {useAuth} from '../contexts/AuthContext';
 
 const Subjects: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canManage = user?.roles.some(r => ['ADMIN', 'HEADMASTER'].includes(r)) ?? false;
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +38,7 @@ const Subjects: React.FC = () => {
       setError(null);
     } catch (err) {
       console.error('Error fetching subjects:', err);
-      setError('Nepodařilo se načíst předměty');
+      setError(t('subjects.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -71,24 +74,26 @@ const Subjects: React.FC = () => {
         <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4}}>
           <Box>
             <Typography variant="h3" sx={{fontWeight: 600, mb: 1}}>
-              Předměty
+              {t('subjects.title')}
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              Správa školních předmětů a ročníků
+              {t('subjects.subtitle')}
             </Typography>
           </Box>
-          <Button
-              variant="contained"
-              startIcon={<AddIcon/>}
-              onClick={handleCreateSubject}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 600,
-                px: 3,
-              }}
-          >
-            Nový předmět
-          </Button>
+          {canManage && (
+            <Button
+                variant="contained"
+                startIcon={<AddIcon/>}
+                onClick={handleCreateSubject}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  px: 3,
+                }}
+            >
+              {t('subjects.createButton')}
+            </Button>
+          )}
         </Box>
 
         {/* Error Alert */}
@@ -130,22 +135,24 @@ const Subjects: React.FC = () => {
                 <MenuBookIcon sx={{fontSize: 48, color: 'text.secondary'}}/>
               </Box>
               <Typography variant="h5" sx={{fontWeight: 600, mb: 1}}>
-                Žádné předměty
+                {t('subjects.emptyState.title')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{mb: 3}}>
-                Vytvořte první předmět pro začátek
+                {t('subjects.emptyState.subtitle')}
               </Typography>
-              <Button
-                  variant="contained"
-                  startIcon={<AddIcon/>}
-                  onClick={handleCreateSubject}
-                  sx={{
-                    textTransform: 'none',
-                    fontWeight: 600,
-                  }}
-              >
-                Vytvořit předmět
-              </Button>
+              {canManage && (
+                <Button
+                    variant="contained"
+                    startIcon={<AddIcon/>}
+                    onClick={handleCreateSubject}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 600,
+                    }}
+                >
+                  {t('subjects.emptyState.createButton')}
+                </Button>
+              )}
             </Box>
         )}
 
@@ -187,28 +194,30 @@ const Subjects: React.FC = () => {
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {subject.grades && subject.grades.length > 0
-                              ? `Ročníky: ${subject.grades.map(g => translateEnum.grade(g)).join(', ')}`
-                              : 'Bez ročníků'}
+                              ? `${t('subjects.gradesLabel')} ${subject.grades.map(g => translateEnum.grade(g)).join(', ')}`
+                              : t('subjects.noGrades')}
                         </Typography>
-                        <IconButton
-                            size="small"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditSubject(subject);
-                            }}
-                            sx={{
-                              position: 'absolute',
-                              bottom: 8,
-                              right: 8,
-                              bgcolor: 'rgba(0, 0, 0, 0.04)',
-                              '&:hover': {
-                                bgcolor: 'rgba(20, 184, 166, 0.1)',
-                                color: 'primary.main',
-                              },
-                            }}
-                        >
-                          <EditIcon fontSize="small"/>
-                        </IconButton>
+                        {canManage && (
+                          <IconButton
+                              size="small"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditSubject(subject);
+                              }}
+                              sx={{
+                                position: 'absolute',
+                                bottom: 8,
+                                right: 8,
+                                bgcolor: 'rgba(0, 0, 0, 0.04)',
+                                '&:hover': {
+                                  bgcolor: 'rgba(20, 184, 166, 0.1)',
+                                  color: 'primary.main',
+                                },
+                              }}
+                          >
+                            <EditIcon fontSize="small"/>
+                          </IconButton>
+                        )}
                       </CardContent>
                     </Card>
                   </Grid>

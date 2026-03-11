@@ -22,9 +22,11 @@ import {
   School as SchoolIcon,
   Logout as LogoutIcon,
   Person as PersonIcon,
+  LibraryBooks as LibraryBooksIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { t } from '../utils';
 const DRAWER_WIDTH = 260;
 
 interface MenuItem {
@@ -36,34 +38,40 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   {
-    text: 'Dashboard',
+    text: t('navigation.dashboard'),
     icon: <DashboardIcon />,
     path: '/',
   },
   {
-    text: 'Předměty',
+    text: t('navigation.subjects'),
     icon: <MenuBookIcon />,
     path: '/subjects',
   },
   {
-    text: 'Plány předmětů',
+    text: t('navigation.plans'),
     icon: <AssignmentIcon />,
     path: '/plans',
   },
   {
-    text: 'Ke schválení',
+    text: t('navigation.approval'),
     icon: <CheckCircleIcon />,
     path: '/approval',
     roles: ['HEADMASTER', 'ADMIN'],
   },
   {
-    text: 'Učitelé',
+    text: t('navigation.curriculum'),
+    icon: <LibraryBooksIcon />,
+    path: '/curriculum',
+    roles: ['HEADMASTER', 'ADMIN'],
+  },
+  {
+    text: t('navigation.teachers'),
     icon: <SchoolIcon />,
     path: '/teachers',
     roles: ['HEADMASTER', 'ADMIN'],
   },
   {
-    text: 'Uživatelé',
+    text: t('navigation.users'),
     icon: <PeopleIcon />,
     path: '/users',
     roles: ['ADMIN'],
@@ -122,7 +130,7 @@ const Sidebar: React.FC = () => {
               EduPlanner
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
-              Správa plánů výuky
+              {t('sidebar.subtitle')}
             </Typography>
           </Box>
         </Box>
@@ -178,7 +186,7 @@ const Sidebar: React.FC = () => {
           <Box sx={{ px: 3, pb: 2 }}>
             <Box sx={{ mb: 2 }}>
               <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
-                {user?.name || 'Uživatel'}
+                {user?.name || t('sidebar.user')}
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
                 {user?.email || ''}
@@ -221,7 +229,7 @@ const Sidebar: React.FC = () => {
                 },
               }}
             >
-              Můj profil
+              {t('sidebar.myProfile')}
             </Button>
             <Button
               fullWidth
@@ -240,7 +248,7 @@ const Sidebar: React.FC = () => {
                 },
               }}
             >
-              Odhlásit se
+              {t('navigation.logout')}
             </Button>
           </Box>
         </Box>

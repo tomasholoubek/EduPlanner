@@ -1,7 +1,6 @@
 package com.example.eduplannerbe.dto.export;
 
 import com.example.eduplannerbe.enums.ExportFormat;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -30,10 +29,4 @@ public class BulkExportRequestDto {
    */
   @NotNull(message = "Export format is required")
   private ExportFormat exportFormat;
-
-  /**
-   * Export settings for customization.
-   */
-  @Valid
-  private ExportSettingsDto exportSettings;
 }

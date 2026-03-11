@@ -3,6 +3,7 @@ import { AuthenticationApi, ProfileControllerApi } from '../api/apis';
 import { UserDto } from '../api/models';
 import { Configuration } from '../api/runtime';
 import { API_BASE_URL, getApiConfig } from '../api/apiConfig';
+import { t } from '../utils';
 
 export interface User {
   id: string;
@@ -108,11 +109,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       // Parse error message
       if (error.status === 401 || error.status === 403) {
-        throw new Error('Nesprávné přihlašovací údaje');
+        throw new Error(t('errors.auth.INVALID_CREDENTIALS'));
       } else if (error.message) {
         throw new Error(error.message);
       } else {
-        throw new Error('Přihlášení se nezdařilo. Zkuste to prosím znovu.');
+        throw new Error(t('errors.auth.LOGIN_FAILED'));
       }
     }
   };

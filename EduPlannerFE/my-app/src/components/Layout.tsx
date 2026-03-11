@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Typography } from "@mui/material";
 import { ReactNode } from "react";
 import Sidebar from "./Sidebar";
+import { t } from "../utils";
 
 const DRAWER_WIDTH = 260;
 
@@ -39,7 +40,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            &copy; 2025 EduPlanner - Bakalářská práce
+            &copy; {t('layout.footer')}
           </Typography>
         </Box>
       </Box>

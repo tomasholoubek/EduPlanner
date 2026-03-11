@@ -40,12 +40,12 @@ public class ExportService {
   private final ApplicationContext applicationContext;
 
   /**
-   * Exports a single subject plan version to PDF using the original template.
-   * Uses default LANDSCAPE orientation.
+   * Exports a single subject plan version to PDF using the original template. Uses default
+   * LANDSCAPE orientation.
    *
    * @param subjectPlanVersionId ID of the version to export
    * @return PDF file as byte array
-   * @throws IOException if PDF generation fails
+   * @throws IOException          if PDF generation fails
    * @throws InterruptedException if PDF compilation is interrupted
    */
   public byte[] exportSinglePdf(String subjectPlanVersionId)
@@ -59,13 +59,13 @@ public class ExportService {
   }
 
   /**
-   * Exports multiple subject plan versions as a single merged PDF.
-   * Uses the same format as single export (with headers for each plan).
+   * Exports multiple subject plan versions as a single merged PDF. Uses the same format as single
+   * export (with headers for each plan).
    *
    * @param subjectPlanVersionIds list of IDs to export
-   * @param settings export settings
+   * @param settings              export settings
    * @return PDF file as byte array
-   * @throws IOException if PDF generation fails
+   * @throws IOException          if PDF generation fails
    * @throws InterruptedException if PDF compilation is interrupted
    */
   public byte[] exportAsSinglePdf(List<String> subjectPlanVersionIds, ExportSettingsDto settings)
@@ -80,13 +80,13 @@ public class ExportService {
   }
 
   /**
-   * Exports multiple subject plan versions as separate PDFs in a ZIP archive.
-   * Each PDF uses the same format as single export (with headers).
+   * Exports multiple subject plan versions as separate PDFs in a ZIP archive. Each PDF uses the
+   * same format as single export (with headers).
    *
    * @param subjectPlanVersionIds list of IDs to export
-   * @param settings export settings (supports orientation)
+   * @param settings              export settings (supports orientation)
    * @return ZIP file as byte array
-   * @throws IOException if PDF generation or ZIP creation fails
+   * @throws IOException          if PDF generation or ZIP creation fails
    * @throws InterruptedException if PDF compilation is interrupted
    */
   public byte[] exportAsZip(List<String> subjectPlanVersionIds, ExportSettingsDto settings)
@@ -146,7 +146,7 @@ public class ExportService {
   /**
    * Generates LaTeX content for a single subject plan version using the original template.
    *
-   * @param version the subject plan version
+   * @param version  the subject plan version
    * @param settings export settings (for orientation), can be null (defaults to LANDSCAPE)
    * @return LaTeX content
    * @throws IOException if template reading fails
@@ -174,8 +174,16 @@ public class ExportService {
         .replace("<<PREDMET>>", version.getSubjectPlan().getSubject().getName())
         .replace("<<ROCNIK>>", version.getSubjectPlan().getGrade().getRomanNumeral())
         .replace("<<AUTOR>>", escapeLatex(getUserDisplayName(version.getCreatedBy())))
-        .replace("<<ROK>>", String.valueOf(version.getSubjectPlan().getSchoolYear()))
-        .replace("<<MESICNI_PLANY>>", generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
+        .replace("<<ROK>>", formatSchoolYear(version.getSubjectPlan().getSchoolYear()))
+        .replace("<<MESICNI_PLANY>>",
+            generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
+  }
+
+  private String formatSchoolYear(Integer year) {
+    if (Objects.isNull(year)) {
+      return "";
+    }
+    return year + "/" + (year + 1);
   }
 
   /**
@@ -208,8 +216,8 @@ public class ExportService {
   }
 
   /**
-   * Generates merged LaTeX content for multiple subject plan versions.
-   * Uses the same format as single export with headers for each plan.
+   * Generates merged LaTeX content for multiple subject plan versions. Uses the same format as
+   * single export with headers for each plan.
    *
    * @param versions list of versions to merge
    * @param settings export settings (supports title page and orientation)
@@ -266,25 +274,32 @@ public class ExportService {
       SubjectPlanVersion version = versions.get(i);
 
       // Set header for this version (preserve footer for page numbers)
-      mergedContent.append("% Header for ").append(version.getSubjectPlan().getSubject().getName()).append("\n");
-      mergedContent.append("\\lhead{\\textbf{Předmět: ").append(escapeLatex(version.getSubjectPlan().getSubject().getName())).append("}}\n");
-      mergedContent.append("\\chead{\\textbf{Ročník: ").append(version.getSubjectPlan().getGrade().getRomanNumeral()).append("}}\n");
-      mergedContent.append("\\rhead{\\textbf{").append(escapeLatex(getUserDisplayName(version.getCreatedBy()))).append("}}\n\n");
+      mergedContent.append("% Header for ").append(version.getSubjectPlan().getSubject().getName())
+          .append("\n");
+      mergedContent.append("\\lhead{\\textbf{Předmět: ")
+          .append(escapeLatex(version.getSubjectPlan().getSubject().getName())).append("}}\n");
+      mergedContent.append("\\chead{\\textbf{Ročník: ")
+          .append(version.getSubjectPlan().getGrade().getRomanNumeral()).append("}}\n");
+      mergedContent.append("\\rhead{\\textbf{")
+          .append(escapeLatex(getUserDisplayName(version.getCreatedBy()))).append("}}\n\n");
 
       // Add title for this plan
       mergedContent.append("\\centering\n");
       mergedContent.append("\\renewcommand{\\arraystretch}{1.5}\n");
-      mergedContent.append("\\textbf{\\huge{Tématický plán - ").append(version.getSubjectPlan().getSchoolYear()).append("}}\n\n");
+      mergedContent.append("\\textbf{\\huge{Tématický plán - ")
+          .append(version.getSubjectPlan().getSchoolYear()).append("}}\n\n");
 
       // Add table
       mergedContent.append("{\n");
       mergedContent.append("\\begin{longtable}{").append(tableColumns).append("}\n");
       mergedContent.append("\\hline\n");
-      mergedContent.append("\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+      mergedContent.append(
+          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
       mergedContent.append("\\hline\n");
       mergedContent.append("\\endfirsthead\n");
       mergedContent.append("\\hline\n");
-      mergedContent.append("\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+      mergedContent.append(
+          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
       mergedContent.append("\\hline\n");
       mergedContent.append("\\endhead\n\n");
 
@@ -339,7 +354,8 @@ public class ExportService {
         ? settings.getAuthor()
         : getUserDisplayName(AuthUtil.getCurrentUser());
     titlePage.append("\\vspace{2cm}\n");
-    titlePage.append("\\textbf{\\large{Autor: ").append(escapeLatex(author)).append("}}\\\\\n");
+    titlePage.append("\\textbf{\\large{Schválil(a): ").append(escapeLatex(author))
+        .append("}}\\\\\n");
 
     // School
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getSchool())) {
@@ -401,7 +417,7 @@ public class ExportService {
    *
    * @param latexContent LaTeX content to compile
    * @return PDF as byte array
-   * @throws IOException if compilation fails
+   * @throws IOException          if compilation fails
    * @throws InterruptedException if compilation is interrupted
    */
   private byte[] compileLatexToPdf(String latexContent) throws IOException, InterruptedException {

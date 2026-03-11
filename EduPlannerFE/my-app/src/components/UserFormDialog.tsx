@@ -18,6 +18,7 @@ import {
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { UserDto, UserCreateDto, UserUpdateDto, UserDtoRolesEnum } from '../api/models';
+import { t } from '../utils';
 
 interface UserFormDialogProps {
   open: boolean;
@@ -27,9 +28,9 @@ interface UserFormDialogProps {
 }
 
 const ROLES = [
-  { label: 'Administrátor', value: UserDtoRolesEnum.Admin },
-  { label: 'Ředitel', value: UserDtoRolesEnum.Headmaster },
-  { label: 'Učitel', value: UserDtoRolesEnum.Teacher },
+  { label: t('enums.role.ADMIN'), value: UserDtoRolesEnum.Admin },
+  { label: t('enums.role.HEADMASTER'), value: UserDtoRolesEnum.Headmaster },
+  { label: t('enums.role.TEACHER'), value: UserDtoRolesEnum.Teacher },
 ];
 
 const UserFormDialog: React.FC<UserFormDialogProps> = ({
@@ -101,7 +102,7 @@ const UserFormDialog: React.FC<UserFormDialogProps> = ({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
       <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-          {initialData ? 'Upravit uživatele' : 'Vytvořit uživatele'}
+          {initialData ? t('userForm.titleEdit') : t('userForm.titleCreate')}
         </Typography>
         <IconButton onClick={onClose} size="small">
           <CloseIcon />
@@ -111,49 +112,49 @@ const UserFormDialog: React.FC<UserFormDialogProps> = ({
         <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <TextField
             fullWidth
-            label="Uživatelské jméno"
+            label={t('userForm.usernameLabel')}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             disabled={!!initialData}
           />
           <TextField
             fullWidth
-            label="Celé jméno"
+            label={t('userForm.fullNameLabel')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
           <TextField
             fullWidth
-            label="Email"
+            label={t('userForm.emailLabel')}
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
           <TextField
             fullWidth
-            label="Telefon"
+            label={t('userForm.phoneLabel')}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
           {!initialData && (
             <TextField
               fullWidth
-              label="Heslo"
+              label={t('userForm.passwordLabel')}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           )}
           <FormControl fullWidth>
-            <InputLabel>Role</InputLabel>
+            <InputLabel>{t('userForm.rolesLabel')}</InputLabel>
             <Select
               multiple
               value={roles}
               onChange={(e) => setRoles(e.target.value as UserDtoRolesEnum[])}
-              renderValue={(selected) => 
+              renderValue={(selected) =>
                 selected.map(role => ROLES.find(r => r.value === role)?.label).join(', ')
               }
-              label="Role"
+              label={t('userForm.rolesLabel')}
             >
               {ROLES.map((role) => (
                 <MenuItem key={role.value} value={role.value}>
@@ -173,7 +174,7 @@ const UserFormDialog: React.FC<UserFormDialogProps> = ({
           disabled={loading || !username || !name || !email || (!initialData && !password)}
           sx={{ py: 1.5, fontWeight: 600, borderRadius: 2 }}
         >
-          {loading ? 'Ukládání...' : initialData ? 'Uložit změny' : 'Vytvořit uživatele'}
+          {loading ? t('common.saving') : initialData ? t('userForm.saveUpdate') : t('userForm.saveCreate')}
         </Button>
       </DialogActions>
     </Dialog>

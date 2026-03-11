@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { SubjectDto, SubjectDtoGradesEnum } from '../api/models';
-import { translateEnum } from '../utils';
+import { t, translateEnum } from '../utils';
 
 interface SubjectFormDialogProps {
   open: boolean;
@@ -73,7 +73,7 @@ const SubjectFormDialog: React.FC<SubjectFormDialogProps> = ({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
       <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-          {initialData ? 'Upravit předmět' : 'Vytvořit nový předmět'}
+          {initialData ? t('subjectForm.titleEdit') : t('subjectForm.titleCreate')}
         </Typography>
         <IconButton onClick={onClose} size="small">
           <CloseIcon />
@@ -81,16 +81,16 @@ const SubjectFormDialog: React.FC<SubjectFormDialogProps> = ({
       </DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          Zadejte název předmětu a vyberte ročníky
+          {t('subjectForm.instruction')}
         </Typography>
         
         <Box sx={{ mb: 3 }}>
           <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
-            Název předmětu
+            {t('subjectForm.nameLabel')}
           </Typography>
           <TextField
             fullWidth
-            placeholder="Např. Matematika"
+            placeholder={t('subjectForm.namePlaceholder')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             variant="outlined"
@@ -100,7 +100,7 @@ const SubjectFormDialog: React.FC<SubjectFormDialogProps> = ({
 
         <Box sx={{ mb: 2 }}>
           <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
-            Ročníky
+            {t('subjectForm.gradesLabel')}
           </Typography>
           <FormGroup>
             {gradeOptions.map((option) => (
@@ -141,7 +141,7 @@ const SubjectFormDialog: React.FC<SubjectFormDialogProps> = ({
             },
           }}
         >
-          {loading ? 'Ukládání...' : initialData ? 'Uložit změny' : 'Vytvořit předmět'}
+          {loading ? t('common.saving') : initialData ? t('subjectForm.saveUpdate') : t('subjectForm.saveCreate')}
         </Button>
       </DialogActions>
     </Dialog>
