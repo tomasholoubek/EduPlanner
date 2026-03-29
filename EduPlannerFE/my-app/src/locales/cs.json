@@ -303,6 +303,8 @@
       "withdraw": "Stáhnout žádost o schválení",
       "view": "Náhled"
     },
+    "approvalComment": "Komentář ke schválení",
+    "rejectionReason": "Důvod zamítnutí",
     "locked": "Plán má verzi čekající na schválení nebo schválenou. Editace je uzamčena.",
     "submitConfirmTitle": "Odeslat ke schválení",
     "submitConfirm": "Opravdu chcete odeslat tuto verzi ke schválení? Po odeslání nebude možné žádnou verzi tohoto plánu editovat.",
