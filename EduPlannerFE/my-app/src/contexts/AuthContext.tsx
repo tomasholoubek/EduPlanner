@@ -108,7 +108,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.removeItem('refreshToken');
 
       // Parse error message
-      if (error.status === 401 || error.status === 403) {
+      const status = error.response?.status ?? error.status;
+      if (status === 401 || status === 403) {
         throw new Error(t('errors.auth.INVALID_CREDENTIALS'));
       } else if (error.message) {
         throw new Error(error.message);

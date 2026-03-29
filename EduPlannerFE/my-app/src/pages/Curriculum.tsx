@@ -3,14 +3,13 @@ import {
   Alert, Box, Button, Chip, CircularProgress, MenuItem,
   Select, SelectChangeEvent, Tooltip, Typography, Paper,
 } from '@mui/material';
-import { Download as DownloadIcon, Edit as EditIcon, Cancel as CancelIcon, Settings as SettingsIcon, Visibility as VisibilityIcon } from '@mui/icons-material';
+import { Download as DownloadIcon, Edit as EditIcon, Cancel as CancelIcon, Settings as SettingsIcon } from '@mui/icons-material';
 import { SubjectControllerApi } from '../api/apis';
 import { CurriculumEntryDto, CurriculumStatusEntryDto, SubjectDto } from '../api/models';
 import { getApiConfig } from '../api/apiConfig';
 import { useCurriculum } from '../hooks/useCurriculum';
 import { useExport } from '../hooks/useExport';
 import ExportConfigDialog from '../components/ExportConfigDialog';
-import PdfPreviewDialog from '../components/PdfPreviewDialog';
 import { t } from '../utils';
 
 const GRADES = [
@@ -48,10 +47,9 @@ const Curriculum: React.FC = () => {
   const [editState, setEditState] = useState<EditState>({});
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [configDialogOpen, setConfigDialogOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
 
   const { curriculum, completion, loading, error, fetchCurriculum, saveCurriculum } = useCurriculum();
-  const { previewBulkPdf, downloadBulkPdf, pdfUrl, clearPreview, loading: exportLoading, error: exportError } = useExport();
+  const { downloadBulkLatex, loading: exportLoading } = useExport();
 
   useEffect(() => {
     fetchCurriculum(schoolYear);
@@ -127,19 +125,7 @@ const Curriculum: React.FC = () => {
   const handleExport = async () => {
     const ids = getApprovedVersionIds();
     if (ids.length === 0) return;
-    await downloadBulkPdf(ids, `kurikulum-${schoolYear}.pdf`);
-  };
-
-  const handlePreview = async () => {
-    const ids = getApprovedVersionIds();
-    if (ids.length === 0) return;
-    setPreviewOpen(true);
-    await previewBulkPdf(ids);
-  };
-
-  const handlePreviewClose = () => {
-    setPreviewOpen(false);
-    clearPreview();
+    await downloadBulkLatex(ids, `kurikulum-${schoolYear}.zip`);
   };
 
   const allApproved = completion?.allApproved ?? false;
@@ -185,19 +171,6 @@ const Curriculum: React.FC = () => {
           >
             {t('curriculum.changeConfig')}
           </Button>
-          <Tooltip title={!allApproved ? t('curriculum.exportTooltipIncomplete') : ''}>
-            <span>
-              <Button
-                variant="outlined"
-                startIcon={<VisibilityIcon />}
-                disabled={!allApproved || exportLoading}
-                onClick={handlePreview}
-                sx={{ textTransform: 'none' }}
-              >
-                {t('curriculum.previewButton')}
-              </Button>
-            </span>
-          </Tooltip>
           <Tooltip title={!allApproved ? t('curriculum.exportTooltipIncomplete') : ''}>
             <span>
               <Button
@@ -272,15 +245,6 @@ const Curriculum: React.FC = () => {
       <ExportConfigDialog
         open={configDialogOpen}
         onClose={() => setConfigDialogOpen(false)}
-      />
-
-      <PdfPreviewDialog
-        open={previewOpen}
-        url={pdfUrl}
-        onClose={handlePreviewClose}
-        loading={exportLoading}
-        error={exportError}
-        title={t('curriculum.previewTitle')}
       />
 
       {/* Edit mode */}
