@@ -28,6 +28,7 @@ import {
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePendingApprovalPlans } from '../hooks/usePendingApprovalPlans';
+import { UserDtoRolesEnum } from '../api/models/UserDto';
 import { t } from '../utils';
 const DRAWER_WIDTH = 260;
 
@@ -35,7 +36,7 @@ interface MenuItem {
   text: string;
   icon: React.ReactElement;
   path: string;
-  roles?: string[];
+  roles?: UserDtoRolesEnum[];
 }
 
 const menuItems: MenuItem[] = [
@@ -58,25 +59,25 @@ const menuItems: MenuItem[] = [
     text: t('navigation.approval'),
     icon: <CheckCircleIcon />,
     path: '/approval',
-    roles: ['HEADMASTER', 'ADMIN'],
+    roles: [UserDtoRolesEnum.Headmaster, UserDtoRolesEnum.Admin],
   },
   {
     text: t('navigation.curriculum'),
     icon: <LibraryBooksIcon />,
     path: '/curriculum',
-    roles: ['HEADMASTER', 'ADMIN'],
+    roles: [UserDtoRolesEnum.Headmaster, UserDtoRolesEnum.Admin],
   },
   {
     text: t('navigation.teachers'),
     icon: <SchoolIcon />,
     path: '/teachers',
-    roles: ['HEADMASTER', 'ADMIN'],
+    roles: [UserDtoRolesEnum.Headmaster, UserDtoRolesEnum.Admin],
   },
   {
     text: t('navigation.users'),
     icon: <PeopleIcon />,
     path: '/users',
-    roles: ['ADMIN'],
+    roles: [UserDtoRolesEnum.Admin],
   },
 ];
 
@@ -84,7 +85,7 @@ const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
-  const { plans: pendingPlans } = usePendingApprovalPlans();
+  const { plans: pendingPlans } = usePendingApprovalPlans(hasRole([UserDtoRolesEnum.Headmaster, UserDtoRolesEnum.Admin]));
   const handleNavigation = (path: string) => {
     navigate(path);
   };
