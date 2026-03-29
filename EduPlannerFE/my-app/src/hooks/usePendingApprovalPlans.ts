@@ -11,12 +11,13 @@ interface UsePendingApprovalPlansReturn {
   refetch: () => Promise<void>;
 }
 
-export const usePendingApprovalPlans = (): UsePendingApprovalPlansReturn => {
+export const usePendingApprovalPlans = (enabled: boolean = true): UsePendingApprovalPlansReturn => {
   const [plans, setPlans] = useState<SubjectPlanVersionDto[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(enabled);
   const [error, setError] = useState<string | null>(null);
 
   const fetchPlans = async () => {
+    if (!enabled) return;
     try {
       setLoading(true);
       setError(null);
@@ -34,7 +35,7 @@ export const usePendingApprovalPlans = (): UsePendingApprovalPlansReturn => {
 
   useEffect(() => {
     fetchPlans();
-  }, []);
+  }, [enabled]);
 
   return {
     plans,
