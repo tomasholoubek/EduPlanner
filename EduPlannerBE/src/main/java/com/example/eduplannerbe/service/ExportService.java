@@ -6,6 +6,7 @@ import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.Topic;
 import com.example.eduplannerbe.entity.User;
+import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.util.AuthUtil;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -16,7 +17,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -56,6 +59,145 @@ public class ExportService {
 
     String latexContent = generateSingleLatexContent(version, null);
     return compileLatexToPdf(latexContent);
+  }
+
+  /**
+   * Exports multiple subject plan versions as a ZIP archive containing a main LaTeX file and
+   * per-grade fragment files. Versions within each grade are sorted alphabetically by subject name.
+   *
+   * @param subjectPlanVersionIds list of IDs to export
+   * @param settings              export settings
+   * @return ZIP archive as byte array
+   * @throws IOException if template reading fails
+   */
+  public byte[] exportAsMergedLatexZip(List<String> subjectPlanVersionIds, ExportSettingsDto settings)
+      throws IOException {
+
+    List<SubjectPlanVersion> versions = subjectPlanVersionIds.stream()
+        .map(subjectPlanVersionService::getSubjectPlanVersionById)
+        .toList();
+
+    Map<Grade, List<SubjectPlanVersion>> byGrade = versions.stream()
+        .collect(Collectors.groupingBy(v -> v.getSubjectPlan().getGrade()));
+
+    List<Grade> sortedGrades = byGrade.keySet().stream()
+        .sorted(Comparator.comparingInt(Grade::ordinal))
+        .toList();
+
+    String orientation = ", landscape";
+    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+    if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
+      if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
+        orientation = "";
+        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+      }
+    }
+
+    String baseTemplate = loadLatexTemplate();
+    baseTemplate = baseTemplate.replace("<<ORIENTATION>>", orientation);
+    int documentStartIndex = baseTemplate.indexOf("\\begin{document}");
+    String preamble = baseTemplate.substring(0, documentStartIndex);
+
+    // Build main.tex
+    StringBuilder mainContent = new StringBuilder();
+    mainContent.append(preamble);
+    mainContent.append("\\begin{document}\n\n");
+
+    if (Boolean.TRUE.equals(settings.getIncludePageNumbers())) {
+      mainContent.append("\\pagestyle{fancy}\n");
+      mainContent.append("\\fancyfoot[C]{\\thepage}\n\n");
+    } else {
+      mainContent.append("\\pagestyle{fancy}\n");
+      mainContent.append("\\fancyfoot{}\n\n");
+    }
+
+    if (Boolean.TRUE.equals(settings.getIncludeTitlePage())) {
+      mainContent.append(generateTitlePageContent(settings.getTitlePageSettings(), versions));
+    }
+
+    for (int i = 0; i < sortedGrades.size(); i++) {
+      String filename = gradeFilename(sortedGrades.get(i));
+      mainContent.append("\\input{").append(filename).append("}\n");
+      if (i < sortedGrades.size() - 1) {
+        mainContent.append("\\newpage\n");
+      }
+    }
+
+    mainContent.append("\n\\end{document}\n");
+
+    // Build ZIP
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+      addZipEntry(zos, "main.tex", mainContent.toString().getBytes(StandardCharsets.UTF_8));
+
+      for (Grade grade : sortedGrades) {
+        List<SubjectPlanVersion> gradeVersions = byGrade.get(grade).stream()
+            .sorted(Comparator.comparing(v -> v.getSubjectPlan().getSubject().getName()))
+            .toList();
+
+        String gradeContent = generateGradeLatexFragment(gradeVersions, tableColumns);
+        addZipEntry(zos, gradeFilename(grade) + ".tex",
+            gradeContent.getBytes(StandardCharsets.UTF_8));
+      }
+    }
+
+    return baos.toByteArray();
+  }
+
+  private String gradeFilename(Grade grade) {
+    return "rocnik_" + grade.getRomanNumeral().replace(".", "");
+  }
+
+  private void addZipEntry(ZipOutputStream zos, String name, byte[] content) throws IOException {
+    zos.putNextEntry(new ZipEntry(name));
+    zos.write(content);
+    zos.closeEntry();
+  }
+
+  /**
+   * Generates a LaTeX fragment (no preamble/document tags) for all versions of a single grade.
+   */
+  private String generateGradeLatexFragment(List<SubjectPlanVersion> versions, String tableColumns) {
+    StringBuilder content = new StringBuilder();
+
+    for (int i = 0; i < versions.size(); i++) {
+      SubjectPlanVersion version = versions.get(i);
+
+      content.append("% ").append(version.getSubjectPlan().getSubject().getName()).append("\n");
+      content.append("\\lhead{\\textbf{Předmět: ")
+          .append(escapeLatex(version.getSubjectPlan().getSubject().getName())).append("}}\n");
+      content.append("\\chead{\\textbf{Ročník: ")
+          .append(version.getSubjectPlan().getGrade().getRomanNumeral()).append("}}\n");
+      content.append("\\rhead{\\textbf{")
+          .append(escapeLatex(getUserDisplayName(version.getCreatedBy()))).append("}}\n\n");
+
+      content.append("\\centering\n");
+      content.append("\\renewcommand{\\arraystretch}{1.5}\n");
+      content.append("\\textbf{\\huge{Tématický plán - ")
+          .append(version.getSubjectPlan().getSchoolYear()).append("}}\n\n");
+
+      content.append("{\n");
+      content.append("\\begin{longtable}{").append(tableColumns).append("}\n");
+      content.append("\\hline\n");
+      content.append(
+          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+      content.append("\\hline\n");
+      content.append("\\endfirsthead\n");
+      content.append("\\hline\n");
+      content.append(
+          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+      content.append("\\hline\n");
+      content.append("\\endhead\n\n");
+      content.append(generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
+      content.append("\\end{longtable}\n");
+      content.append("}\n");
+
+      if (i < versions.size() - 1) {
+        content.append("\n\\newpage\n\n");
+      }
+    }
+
+    return content.toString();
   }
 
   /**
