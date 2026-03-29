@@ -5,9 +5,8 @@ import {formatApiError} from '../utils';
 
 interface UseExportReturn {
   previewPdf: (versionId: string) => Promise<void>;
-  previewBulkPdf: (versionIds: string[]) => Promise<void>;
   downloadPdf: (versionId: string, filename?: string) => Promise<void>;
-  downloadBulkPdf: (versionIds: string[], filename?: string) => Promise<void>;
+  downloadBulkLatex: (versionIds: string[], filename?: string) => Promise<void>;
   pdfUrl: string | null;
   clearPreview: () => void;
   loading: boolean;
@@ -45,30 +44,6 @@ export const useExport = (): UseExportReturn => {
     }
   };
 
-  const previewBulkPdf = async (versionIds: string[]): Promise<void> => {
-    try {
-      setLoading(true);
-      setError(null);
-      const api = new ExportControllerApi(getApiConfig());
-      const response = await api.bulkExportRaw({
-        bulkExportRequestDto: {
-          subjectPlanVersionIds: versionIds,
-          exportFormat: 'SINGLE_PDF' as any,
-        },
-      });
-
-      const blob = await response.raw.blob();
-      const url = URL.createObjectURL(blob);
-      setPdfUrl(url);
-    } catch (err) {
-      const errorMessage = formatApiError(err);
-      setError(errorMessage);
-      console.error('Error generating bulk PDF preview:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const downloadPdf = async (versionId: string, filename?: string): Promise<void> => {
     try {
       setLoading(true);
@@ -94,12 +69,12 @@ export const useExport = (): UseExportReturn => {
     }
   };
 
-  const downloadBulkPdf = async (versionIds: string[], filename?: string): Promise<void> => {
+  const downloadBulkLatex = async (versionIds: string[], filename?: string): Promise<void> => {
     try {
       setLoading(true);
       setError(null);
       const api = new ExportControllerApi(getApiConfig());
-      const response = await api.bulkExportRaw({
+      const response = await api.bulkExportLatexRaw({
         bulkExportRequestDto: {
           subjectPlanVersionIds: versionIds,
           exportFormat: 'SINGLE_PDF' as any,
@@ -110,7 +85,7 @@ export const useExport = (): UseExportReturn => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename || 'kurikulum.pdf';
+      a.download = filename || 'kurikulum.zip';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -118,7 +93,7 @@ export const useExport = (): UseExportReturn => {
     } catch (err) {
       const errorMessage = formatApiError(err);
       setError(errorMessage);
-      console.error('Error downloading bulk PDF:', err);
+      console.error('Error downloading LaTeX:', err);
     } finally {
       setLoading(false);
     }
@@ -126,9 +101,8 @@ export const useExport = (): UseExportReturn => {
 
   return {
     previewPdf,
-    previewBulkPdf,
     downloadPdf,
-    downloadBulkPdf,
+    downloadBulkLatex,
     pdfUrl,
     clearPreview,
     loading,

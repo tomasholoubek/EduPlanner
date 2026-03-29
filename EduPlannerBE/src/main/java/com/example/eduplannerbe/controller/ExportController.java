@@ -94,6 +94,45 @@ public class ExportController {
   }
 
   /**
+   * Bulk export of subject plan versions as a LaTeX source file.
+   *
+   * @param request the bulk export request containing IDs
+   * @return LaTeX file as byte array
+   * @throws IOException if LaTeX generation fails
+   */
+  @Operation(
+      summary = "Bulk export subject plan versions as LaTeX",
+      description = "Export multiple subject plan versions as a single LaTeX source file")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "LaTeX file generated successfully"),
+      @ApiResponse(responseCode = "400", description = "Invalid request"),
+      @ApiResponse(responseCode = "404", description = "One or more subject plan versions not found")
+  })
+  @PostMapping("/bulk/latex")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
+  public ResponseEntity<byte[]> bulkExportLatex(@Valid @RequestBody BulkExportRequestDto request)
+      throws IOException {
+
+    ExportSettingsDto settings = exportConfigService.getConfig()
+        .map(exportMapper::applyDefaultSettings)
+        .orElseGet(() -> exportMapper.applyDefaultSettings(null));
+
+    byte[] latexBytes = exportService.exportAsMergedLatexZip(
+        request.getSubjectPlanVersionIds(),
+        settings
+    );
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.add(HttpHeaders.CONTENT_DISPOSITION,
+        "attachment; filename=\"subject-plans-export.zip\"");
+    headers.setContentType(MediaType.parseMediaType("application/zip"));
+
+    return ResponseEntity.ok()
+        .headers(headers)
+        .body(latexBytes);
+  }
+
+  /**
    * Bulk export of subject plan versions to PDF.
    *
    * @param request the bulk export request containing IDs and settings
