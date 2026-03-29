@@ -12,6 +12,7 @@ import {
   Chip,
   Avatar,
   Button,
+  Badge,
 } from '@mui/material';
 import {
   Dashboard as DashboardIcon,
@@ -26,6 +27,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { usePendingApprovalPlans } from '../hooks/usePendingApprovalPlans';
 import { t } from '../utils';
 const DRAWER_WIDTH = 260;
 
@@ -82,6 +84,7 @@ const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { plans: pendingPlans } = usePendingApprovalPlans();
   const handleNavigation = (path: string) => {
     navigate(path);
   };
@@ -164,7 +167,22 @@ const Sidebar: React.FC = () => {
                         color: isActive ? 'primary.main' : 'text.secondary',
                       }}
                     >
-                      {item.icon}
+                      {item.path === '/approval' ? (
+                        <Badge
+                          badgeContent={pendingPlans.length}
+                          color="error"
+                          sx={{
+                            '& .MuiBadge-badge': {
+                              fontSize: '0.6rem',
+                              height: 16,
+                              minWidth: 16,
+                              padding: '0 4px',
+                            },
+                          }}
+                        >
+                          {item.icon}
+                        </Badge>
+                      ) : item.icon}
                     </ListItemIcon>
                     <ListItemText
                       primary={item.text}
