@@ -37,48 +37,28 @@ type GroupedSegment =
   | { type: 'change'; deletes: string[]; inserts: string[] };
 
 function groupDiffSegments(segments: DiffSegmentDto[]): GroupedSegment[] {
-  // First pass: group consecutive non-EQUAL segments
-  const initial: GroupedSegment[] = [];
-  let i = 0;
-  while (i < segments.length) {
-    const seg = segments[i];
-    if (seg.type === 'EQUAL') {
-      initial.push({type: 'equal', text: seg.text});
-      i++;
-    } else {
-      const deletes: string[] = [];
-      const inserts: string[] = [];
-      while (i < segments.length && segments[i].type !== 'EQUAL') {
-        if (segments[i].type === 'DELETE') deletes.push(segments[i].text);
-        else if (segments[i].type === 'INSERT') inserts.push(segments[i].text);
-        i++;
-      }
-      initial.push({type: 'change', deletes, inserts});
-    }
-  }
-
-  // Second pass: merge change groups separated only by whitespace-only EQUAL segments
-  // e.g. [~~first second~~][new1 new2] instead of [~~first~~][new1] [~~second~~][new2]
   const result: GroupedSegment[] = [];
-  let j = 0;
-  while (j < initial.length) {
-    const curr = initial[j];
-    if (
-      curr.type === 'equal' &&
-      /^\s+$/.test(curr.text) &&
-      result.length > 0 &&
-      result[result.length - 1].type === 'change' &&
-      j + 1 < initial.length &&
-      initial[j + 1].type === 'change'
-    ) {
-      const prev = result[result.length - 1] as {type: 'change'; deletes: string[]; inserts: string[]};
-      const next = initial[j + 1] as {type: 'change'; deletes: string[]; inserts: string[]};
-      prev.deletes.push(curr.text, ...next.deletes);
-      prev.inserts.push(curr.text, ...next.inserts);
-      j += 2;
+
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    const lastChange = result.length > 0 && result[result.length - 1].type === 'change'
+      ? result[result.length - 1] as {type: 'change'; deletes: string[]; inserts: string[]}
+      : null;
+
+    if (seg.type === 'DELETE') {
+      if (lastChange) lastChange.deletes.push(seg.text);
+      else result.push({type: 'change', deletes: [seg.text], inserts: []});
+    } else if (seg.type === 'INSERT') {
+      if (lastChange) lastChange.inserts.push(seg.text);
+      else result.push({type: 'change', deletes: [], inserts: [seg.text]});
     } else {
-      result.push(curr);
-      j++;
+      // Absorb whitespace-only gaps between changes so they render as one block
+      if (lastChange && /^\s+$/.test(seg.text) && i + 1 < segments.length && segments[i + 1].type !== 'EQUAL') {
+        lastChange.deletes.push(seg.text);
+        lastChange.inserts.push(seg.text);
+      } else {
+        result.push({type: 'equal', text: seg.text});
+      }
     }
   }
 
