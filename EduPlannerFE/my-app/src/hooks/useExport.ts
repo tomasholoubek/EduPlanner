@@ -5,6 +5,7 @@ import {formatApiError} from '../utils';
 
 interface UseExportReturn {
   previewPdf: (versionId: string) => Promise<void>;
+  previewIntroductionPdf: (latexContent: string) => Promise<void>;
   downloadPdf: (versionId: string, filename?: string) => Promise<void>;
   downloadBulkLatex: (versionIds: string[], filename?: string) => Promise<void>;
   pdfUrl: string | null;
@@ -39,6 +40,25 @@ export const useExport = (): UseExportReturn => {
       const errorMessage = formatApiError(err);
       setError(errorMessage);
       console.error('Error generating PDF preview:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const previewIntroductionPdf = async (latexContent: string): Promise<void> => {
+    try {
+      setLoading(true);
+      setError(null);
+      const api = new ExportControllerApi(getApiConfig());
+      const response = await api.previewIntroductionRaw({ introductionPreviewDto: { latexContent } });
+
+      const blob = await response.raw.blob();
+      const url = URL.createObjectURL(blob);
+      setPdfUrl(url);
+    } catch (err) {
+      const errorMessage = formatApiError(err);
+      setError(errorMessage);
+      console.error('Error generating introduction PDF preview:', err);
     } finally {
       setLoading(false);
     }
@@ -101,6 +121,7 @@ export const useExport = (): UseExportReturn => {
 
   return {
     previewPdf,
+    previewIntroductionPdf,
     downloadPdf,
     downloadBulkLatex,
     pdfUrl,

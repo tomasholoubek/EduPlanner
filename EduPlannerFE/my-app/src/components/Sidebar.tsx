@@ -85,6 +85,12 @@ const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+
+  const hasRole = (roles?: string[]) => {
+    if (!roles || !user) return true;
+    return roles.some(role => user.roles.includes(role));
+  };
+
   const { plans: pendingPlans } = usePendingApprovalPlans(hasRole([UserDtoRolesEnum.Headmaster, UserDtoRolesEnum.Admin]));
   const handleNavigation = (path: string) => {
     navigate(path);
@@ -93,11 +99,6 @@ const Sidebar: React.FC = () => {
   const handleLogout = () => {
     logout();
     navigate('/login');
-  };
-
-  const hasRole = (roles?: string[]) => {
-    if (!roles || !user) return true;
-    return roles.some(role => user.roles.includes(role));
   };
 
   return (

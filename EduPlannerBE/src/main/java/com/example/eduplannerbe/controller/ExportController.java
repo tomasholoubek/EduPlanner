@@ -2,6 +2,7 @@ package com.example.eduplannerbe.controller;
 
 import com.example.eduplannerbe.dto.export.BulkExportRequestDto;
 import com.example.eduplannerbe.dto.export.ExportSettingsDto;
+import com.example.eduplannerbe.dto.export.IntroductionPreviewDto;
 import com.example.eduplannerbe.enums.ExportFormat;
 import com.example.eduplannerbe.mapper.ExportMapper;
 import com.example.eduplannerbe.service.ExportConfigService;
@@ -60,6 +61,35 @@ public class ExportController {
   public ResponseEntity<ExportSettingsDto> updateExportConfig(
       @RequestBody ExportSettingsDto settings) {
     return ResponseEntity.ok(exportConfigService.updateConfig(settings));
+  }
+
+  /**
+   * Preview introduction LaTeX content as PDF.
+   *
+   * @param request the introduction preview request containing LaTeX content
+   * @return PDF file as byte array
+   * @throws IOException          if PDF generation fails
+   * @throws InterruptedException if PDF compilation is interrupted
+   */
+  @Operation(summary = "Preview introduction LaTeX content as PDF")
+  @PostMapping("/introduction/preview")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
+  public ResponseEntity<byte[]> previewIntroduction(@RequestBody IntroductionPreviewDto request)
+      throws IOException, InterruptedException {
+
+    ExportSettingsDto settings = exportConfigService.getConfig()
+        .map(exportMapper::applyDefaultSettings)
+        .orElseGet(() -> exportMapper.applyDefaultSettings(null));
+
+    byte[] pdfBytes = exportService.previewIntroductionPdf(request.getLatexContent(), settings.getPageOrientation());
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"uvod-preview.pdf\"");
+    headers.setContentType(MediaType.parseMediaType("application/pdf"));
+
+    return ResponseEntity.ok()
+        .headers(headers)
+        .body(pdfBytes);
   }
 
   /**

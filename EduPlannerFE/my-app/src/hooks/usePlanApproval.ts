@@ -3,6 +3,7 @@ import { SubjectPlanVersionControllerApi } from '../api/apis/SubjectPlanVersionC
 import { getApiConfig } from '../api/apiConfig';
 import { SubjectPlanVersionDto } from '../api/models';
 import { formatApiError } from '../utils';
+import { planEventBus } from '../utils/planEventBus';
 
 interface UsePlanApprovalReturn {
   approvePlan: (planId: string, comment?: string) => Promise<SubjectPlanVersionDto | null>;
@@ -27,6 +28,7 @@ export const usePlanApproval = (): UsePlanApprovalReturn => {
         id: planId,
         approveRequestDto: comment ? { approvalComment: comment } : undefined,
       });
+      planEventBus.emit();
       return result;
     } catch (err) {
       const errorMessage = formatApiError(err);
@@ -50,6 +52,7 @@ export const usePlanApproval = (): UsePlanApprovalReturn => {
         id: planId,
         rejectRequestDto: { rejectionReason: reason },
       });
+      planEventBus.emit();
       return result;
     } catch (err) {
       const errorMessage = formatApiError(err);

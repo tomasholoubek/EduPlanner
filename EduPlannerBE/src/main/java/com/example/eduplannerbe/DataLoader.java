@@ -1,15 +1,19 @@
 package com.example.eduplannerbe;
 
+import com.example.eduplannerbe.entity.ExportConfig;
 import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
+import com.example.eduplannerbe.entity.TitlePageSettings;
 import com.example.eduplannerbe.entity.Topic;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.Grade;
+import com.example.eduplannerbe.enums.PageOrientation;
 import com.example.eduplannerbe.enums.SchoolMonth;
 import com.example.eduplannerbe.enums.Status;
 import com.example.eduplannerbe.enums.UserRole;
+import com.example.eduplannerbe.repository.ExportConfigRepository;
 import com.example.eduplannerbe.repository.SubjectPlanRepository;
 import com.example.eduplannerbe.repository.SubjectPlanVersionRepository;
 import com.example.eduplannerbe.repository.SubjectRepository;
@@ -31,6 +35,7 @@ public class DataLoader {
   private final SubjectRepository subjectRepository;
   private final SubjectPlanRepository subjectPlanRepository;
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
+  private final ExportConfigRepository exportConfigRepository;
   private final PasswordEncoder passwordEncoder;
 
   @PostConstruct
@@ -39,6 +44,7 @@ public class DataLoader {
     subjectRepository.deleteAll();
     subjectPlanRepository.deleteAll();
     subjectPlanVersionRepository.deleteAll();
+    exportConfigRepository.deleteAll();
 
     Subject subject1 = subjectRepository.save(Subject.builder()
         .name("Český jazyk")
@@ -197,6 +203,58 @@ public class DataLoader {
         .subject(subject4)
         .schoolYear(2026)
         .grade(Grade.THIRD)
+        .build());
+
+    // === Export config s ukázkovým úvodem ===
+    exportConfigRepository.save(ExportConfig.builder()
+        .includeTitlePage(true)
+        .includePageNumbers(true)
+        .pageOrientation(PageOrientation.LANDSCAPE)
+        .titlePageSettings(TitlePageSettings.builder()
+            .title("Tématické plány")
+            .subtitle("Školní rok 2025/2026")
+            .author("Mgr. Marie Horáková")
+            .school("Gymnázium Jana Nerudy")
+            .schoolYear("2025/2026")
+            .build())
+        .introductionContent(
+            "\\vspace*{2cm}\n\n"
+            + "\\begin{center}\n"
+            + "  {\\Large\\textbf{Gymnázium Jana Nerudy}}\\\\[0.4cm]\n"
+            + "  {\\normalsize Školní rok 2025/2026}\\\\[1.2cm]\n"
+            + "  \\rule{\\linewidth}{1pt}\\\\[1cm]\n"
+            + "  {\\Huge\\textbf{Úvod}}\\\\[1cm]\n"
+            + "  \\rule{\\linewidth}{1pt}\\\\[1.5cm]\n"
+            + "\\end{center}\n\n"
+            + "\\noindent Tento dokument obsahuje souhrnné tématické plány Gymnázia Jana Nerudy "
+            + "pro školní rok \\textbf{2025/2026}. Tématické plány představují základní pedagogický "
+            + "dokument školy, který stanovuje rozsah a~posloupnost učiva v~jednotlivých předmětech "
+            + "a~ročnících. Jsou zpracovány v~souladu s~platnými učebními osnovami, Rámcovým "
+            + "vzdělávacím programem pro gymnázia (RVP G) a~Školním vzdělávacím programem.\n\n"
+            + "\\vspace{0.6cm}\n\n"
+            + "\\noindent Plány vycházejí z~dlouhodobé koncepce rozvoje školy a~reflektují aktuální "
+            + "potřeby žáků i~požadavky přijímacích zkoušek na vysoké školy. Při jejich tvorbě byl "
+            + "kladen důraz na mezipředmětové vztahy, rozvoj klíčových kompetencí a~propojení "
+            + "teoretických znalostí s~praktickými dovednostmi.\n\n"
+            + "\\vspace{0.6cm}\n\n"
+            + "\\noindent Dokument je uspořádán abecedně podle předmětů. Každý tématický plán "
+            + "obsahuje rozložení učiva po~měsících včetně hodinové dotace, stručného popisu "
+            + "obsahu probíraného učiva a~očekávaných vzdělávacích výstupů. Výstupy jsou "
+            + "formulovány tak, aby byly měřitelné a~ověřitelné v~rámci průběžného i~závěrečného "
+            + "hodnocení žáků.\n\n"
+            + "\\vspace{0.6cm}\n\n"
+            + "\\noindent Tématické plány byly projednány na pedagogické radě dne 2.~září 2025 "
+            + "a~schváleny vedením školy. Jsou závazné pro všechny vyučující příslušných předmětů "
+            + "v~daném školním roce. Případné odchylky od schváleného plánu jsou vyučující povinni "
+            + "zaznamenat a~zdůvodnit v~třídní knize.\n\n"
+            + "\\vfill\n\n"
+            + "\\begin{center}\n"
+            + "  \\rule{0.5\\linewidth}{0.5pt}\\\\[0.4cm]\n"
+            + "  \\textbf{Mgr. Marie Horáková}\\\\[0.1cm]\n"
+            + "  ředitelka školy\\\\[0.3cm]\n"
+            + "  {\\small V~Praze, září 2025}\n"
+            + "\\end{center}"
+        )
         .build());
   }
 
