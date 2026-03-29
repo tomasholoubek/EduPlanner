@@ -32,60 +32,108 @@ interface VersionComparisonDialogProps {
   targetVersionId: string;
 }
 
-const DiffLine: React.FC<{ segments: DiffSegmentDto[]; mode: 'source' | 'target' }> = ({segments, mode}) => {
-  const isSource = mode === 'source';
-  const showType = isSource ? 'DELETE' : 'INSERT';
-  const highlightBg = isSource ? 'rgba(211, 47, 47, 0.18)' : 'rgba(46, 125, 50, 0.18)';
+type GroupedSegment =
+  | { type: 'equal'; text: string }
+  | { type: 'change'; deletes: string[]; inserts: string[] };
+
+function groupDiffSegments(segments: DiffSegmentDto[]): GroupedSegment[] {
+  // First pass: group consecutive non-EQUAL segments
+  const initial: GroupedSegment[] = [];
+  let i = 0;
+  while (i < segments.length) {
+    const seg = segments[i];
+    if (seg.type === 'EQUAL') {
+      initial.push({type: 'equal', text: seg.text});
+      i++;
+    } else {
+      const deletes: string[] = [];
+      const inserts: string[] = [];
+      while (i < segments.length && segments[i].type !== 'EQUAL') {
+        if (segments[i].type === 'DELETE') deletes.push(segments[i].text);
+        else if (segments[i].type === 'INSERT') inserts.push(segments[i].text);
+        i++;
+      }
+      initial.push({type: 'change', deletes, inserts});
+    }
+  }
+
+  // Second pass: merge change groups separated only by whitespace-only EQUAL segments
+  // e.g. [~~first second~~][new1 new2] instead of [~~first~~][new1] [~~second~~][new2]
+  const result: GroupedSegment[] = [];
+  let j = 0;
+  while (j < initial.length) {
+    const curr = initial[j];
+    if (
+      curr.type === 'equal' &&
+      /^\s+$/.test(curr.text) &&
+      result.length > 0 &&
+      result[result.length - 1].type === 'change' &&
+      j + 1 < initial.length &&
+      initial[j + 1].type === 'change'
+    ) {
+      const prev = result[result.length - 1] as {type: 'change'; deletes: string[]; inserts: string[]};
+      const next = initial[j + 1] as {type: 'change'; deletes: string[]; inserts: string[]};
+      prev.deletes.push(curr.text, ...next.deletes);
+      prev.inserts.push(curr.text, ...next.inserts);
+      j += 2;
+    } else {
+      result.push(curr);
+      j++;
+    }
+  }
+
+  return result;
+}
+
+const InlineDiff: React.FC<{ segments: DiffSegmentDto[] }> = ({segments}) => {
+  const grouped = groupDiffSegments(segments);
 
   return (
     <Box
       sx={{
-        bgcolor: isSource ? 'rgba(211, 47, 47, 0.06)' : 'rgba(46, 125, 50, 0.06)',
         p: 1,
         borderRadius: 1,
+        bgcolor: 'rgba(0, 0, 0, 0.02)',
         whiteSpace: 'pre-wrap',
         fontSize: '0.875rem',
         lineHeight: 1.6,
         fontFamily: 'inherit',
-        display: 'flex',
-        gap: 1,
       }}
     >
-      <Box
-        component="span"
-        sx={{
-          fontWeight: 700,
-          color: isSource ? 'error.main' : 'success.main',
-          userSelect: 'none',
-          flexShrink: 0,
-        }}
-      >
-        {isSource ? '−' : '+'}
-      </Box>
-      <Box component="span" sx={{flex: 1}}>
-        {segments.map((seg, idx) => {
-          if (seg.type === 'EQUAL') {
-            return <span key={idx}>{seg.text}</span>;
-          }
-          if (seg.type === showType) {
-            return (
+      {grouped.map((group, idx) => {
+        if (group.type === 'equal') {
+          return <span key={idx}>{group.text}</span>;
+        }
+        return (
+          <React.Fragment key={idx}>
+            {group.deletes.length > 0 && (
               <span
-                key={idx}
                 style={{
-                  backgroundColor: highlightBg,
+                  backgroundColor: 'rgba(211, 47, 47, 0.2)',
+                  textDecoration: 'line-through',
+                  color: '#d32f2f',
                   borderRadius: 2,
                   padding: '0 1px',
-                  textDecoration: isSource ? 'line-through' : 'none',
                 }}
               >
-                {seg.text}
+                {group.deletes.join('')}
               </span>
-            );
-          }
-          // Hide the opposite type (INSERT on source line, DELETE on target line)
-          return null;
-        })}
-      </Box>
+            )}
+            {group.inserts.length > 0 && (
+              <span
+                style={{
+                  backgroundColor: 'rgba(46, 125, 50, 0.2)',
+                  color: '#2e7d32',
+                  borderRadius: 2,
+                  padding: '0 1px',
+                }}
+              >
+                {group.inserts.join('')}
+              </span>
+            )}
+          </React.Fragment>
+        );
+      })}
     </Box>
   );
 };
@@ -102,43 +150,45 @@ const FieldDiff: React.FC<{ label: string; field: { changed: boolean; sourceValu
         {label}
       </Typography>
       {field.diffSegments ? (
-        <Box sx={{display: 'flex', flexDirection: 'column', gap: 0.5}}>
-          <DiffLine segments={field.diffSegments} mode="source"/>
-          <DiffLine segments={field.diffSegments} mode="target"/>
-        </Box>
+        <InlineDiff segments={field.diffSegments}/>
       ) : (
-        <>
+        <Box
+          sx={{
+            p: 1,
+            borderRadius: 1,
+            bgcolor: 'rgba(0, 0, 0, 0.02)',
+            whiteSpace: 'pre-wrap',
+            fontSize: '0.875rem',
+            lineHeight: 1.6,
+          }}
+        >
           {field.sourceValue && (
-            <Typography
-              variant="body2"
-              sx={{
+            <span
+              style={{
+                backgroundColor: 'rgba(211, 47, 47, 0.2)',
                 textDecoration: 'line-through',
-                color: 'error.main',
-                bgcolor: 'rgba(211, 47, 47, 0.06)',
-                p: 1,
-                borderRadius: 1,
-                mb: 0.5,
-                whiteSpace: 'pre-wrap',
+                color: '#d32f2f',
+                borderRadius: 2,
+                padding: '0 1px',
               }}
             >
               {field.sourceValue}
-            </Typography>
+            </span>
           )}
+          {field.sourceValue && field.targetValue && ' '}
           {field.targetValue && (
-            <Typography
-              variant="body2"
-              sx={{
-                color: 'success.dark',
-                bgcolor: 'rgba(46, 125, 50, 0.06)',
-                p: 1,
-                borderRadius: 1,
-                whiteSpace: 'pre-wrap',
+            <span
+              style={{
+                backgroundColor: 'rgba(46, 125, 50, 0.2)',
+                color: '#2e7d32',
+                borderRadius: 2,
+                padding: '0 1px',
               }}
             >
               {field.targetValue}
-            </Typography>
+            </span>
           )}
-        </>
+        </Box>
       )}
     </Box>
   );
