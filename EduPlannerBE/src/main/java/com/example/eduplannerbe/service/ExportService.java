@@ -87,11 +87,11 @@ public class ExportService {
         .toList();
 
     String orientation = ", landscape";
-    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+    String tableColumns = "|>{{\\centering\\arraybackslash}}m{2cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{10cm}|>{{\\raggedright\\arraybackslash}}m{7cm}|";
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
       if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
         orientation = "";
-        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+        tableColumns = "|>{{\\centering\\arraybackslash}}m{1.5cm}|>{{\\raggedright\\arraybackslash}}m{4cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{4.5cm}|";
       }
     }
 
@@ -190,25 +190,34 @@ public class ExportService {
           .append(escapeLatex(getUserDisplayName(version.getCreatedBy()))).append("}}\n\n");
 
       content.append("\\centering\n");
-      content.append("\\renewcommand{\\arraystretch}{1.5}\n");
-      content.append("\\textbf{\\huge{Tématický plán - ")
-          .append(version.getSubjectPlan().getSchoolYear()).append("}}\n\n");
+      content.append("\\renewcommand{\\arraystretch}{1.6}\n");
+      content.append("\\setlength{\\extrarowheight}{2pt}\n");
+      content.append("{\\LARGE\\textbf{Tématický plán}}\\\\\n");
+      content.append("[0.3cm]{\\large ")
+          .append(escapeLatex(version.getSubjectPlan().getSubject().getName()))
+          .append(" --- ročník ")
+          .append(version.getSubjectPlan().getGrade().getRomanNumeral())
+          .append(" --- školní rok ")
+          .append(version.getSubjectPlan().getSchoolYear()).append("}\n\n");
+      content.append("\\vspace{0.4cm}\n\n");
 
-      content.append("{\n");
       content.append("\\begin{longtable}{").append(tableColumns).append("}\n");
       content.append("\\hline\n");
       content.append(
-          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
-      content.append("\\hline\n");
+          "\\textbf{Měsíc} & \\textbf{Témata -- hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\[2pt]\n");
+      content.append("\\hline\\hline\n");
       content.append("\\endfirsthead\n");
       content.append("\\hline\n");
       content.append(
-          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+          "\\textbf{Měsíc} & \\textbf{Témata -- hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\[2pt]\n");
+      content.append("\\hline\\hline\n");
+      content.append("\\endhead\n");
       content.append("\\hline\n");
-      content.append("\\endhead\n\n");
+      content.append("\\endfoot\n");
+      content.append("\\hline\n");
+      content.append("\\endlastfoot\n\n");
       content.append(generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
       content.append("\\end{longtable}\n");
-      content.append("}\n");
 
       if (i < versions.size() - 1) {
         content.append("\n\\newpage\n\n");
@@ -318,13 +327,13 @@ public class ExportService {
     // Determine orientation and column widths
     // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
     String orientation = ", landscape";
-    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+    String tableColumns = "|>{{\\centering\\arraybackslash}}m{2cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{10cm}|>{{\\raggedright\\arraybackslash}}m{7cm}|";
 
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
       if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
         // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
         orientation = "";
-        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+        tableColumns = "|>{{\\centering\\arraybackslash}}m{1.5cm}|>{{\\raggedright\\arraybackslash}}m{4cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{4.5cm}|";
       }
     }
 
@@ -360,10 +369,10 @@ public class ExportService {
 
       List<Topic> topics = monthlyPlan.getTopics();
       if (topics != null && !topics.isEmpty()) {
-        tableRows.append("\\begin{itemize}\n");
+        tableRows.append("\\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=*]\n");
         for (Topic topic : topics) {
-          tableRows.append("\\item ").append(escapeLatex(topic.getTitle())).append(" - ")
-              .append(topic.getEstimatedLessons()).append("h\n");
+          tableRows.append("\\item ").append(escapeLatex(topic.getTitle())).append(" -- ")
+              .append(topic.getEstimatedLessons()).append("~h\n");
         }
         tableRows.append("\\end{itemize}");
       }
@@ -395,13 +404,13 @@ public class ExportService {
     // Determine orientation and column widths
     // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
     String orientation = ", landscape";
-    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+    String tableColumns = "|>{{\\centering\\arraybackslash}}m{2cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{10cm}|>{{\\raggedright\\arraybackslash}}m{7cm}|";
 
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
       if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
         // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
         orientation = "";
-        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+        tableColumns = "|>{{\\centering\\arraybackslash}}m{1.5cm}|>{{\\raggedright\\arraybackslash}}m{4cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{4.5cm}|";
       }
     }
 
