@@ -22,6 +22,7 @@ import {
 import {
   Add as AddIcon,
   Close as CloseIcon,
+  Comment as CommentIcon,
   CompareArrows as CompareArrowsIcon,
   Edit as EditIcon,
   History as HistoryIcon,
@@ -61,6 +62,7 @@ const SubjectPlanVersions: React.FC = () => {
     versionId: string
   } | null>(null);
   const {downloadPdf, loading: pdfLoading} = useExport();
+  const [commentDialog, setCommentDialog] = useState<{ title: string; text: string } | null>(null);
 
   const isLocked = subjectPlanVersionDtos.some(
       (v) => v.status === 'PENDING' || v.status === 'APPROVED'
@@ -349,7 +351,25 @@ const SubjectPlanVersions: React.FC = () => {
                         <TableCell align="center">{dto.createdBy || '-'}</TableCell>
                         <TableCell align="center">{dto.label || <Typography variant="body2"
                                                                             color="text.disabled">{t('common.labels.noData')}</Typography>}</TableCell>
-                        <TableCell align="center">{getStatusChip(dto.status)}</TableCell>
+                        <TableCell align="center">
+                          <Box sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5}}>
+                            {getStatusChip(dto.status)}
+                            {(dto.rejectionReason || dto.approvalComment) && (
+                                <IconButton
+                                    size="small"
+                                    onClick={() => setCommentDialog({
+                                      title: dto.status === 'REJECTED'
+                                          ? t('subjectPlanVersions.rejectionReason')
+                                          : t('subjectPlanVersions.approvalComment'),
+                                      text: (dto.rejectionReason || dto.approvalComment)!,
+                                    })}
+                                    sx={{color: 'text.secondary'}}
+                                >
+                                  <CommentIcon fontSize="small"/>
+                                </IconButton>
+                            )}
+                          </Box>
+                        </TableCell>
                         <TableCell align="center">
                           <Chip
                               label={dto.approved ? t('common.labels.yes') : t('common.labels.no')}
@@ -513,6 +533,18 @@ const SubjectPlanVersions: React.FC = () => {
             sourceVersionId={compareSourceId}
             targetVersionId={compareTargetId}
         />
+
+        <Dialog open={!!commentDialog} onClose={() => setCommentDialog(null)} maxWidth="sm" fullWidth>
+          <DialogTitle sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+            <Typography variant="h6" sx={{fontWeight: 600}}>{commentDialog?.title}</Typography>
+            <IconButton onClick={() => setCommentDialog(null)} size="small">
+              <CloseIcon/>
+            </IconButton>
+          </DialogTitle>
+          <DialogContent dividers>
+            <Typography variant="body1">{commentDialog?.text}</Typography>
+          </DialogContent>
+        </Dialog>
 
         <ConfirmDialog
             open={!!confirmAction}
