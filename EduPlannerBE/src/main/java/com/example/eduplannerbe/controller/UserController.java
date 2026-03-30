@@ -7,6 +7,8 @@ import com.example.eduplannerbe.dto.user.UserSubjectsUpdateDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;
 import com.example.eduplannerbe.facade.UserFacade;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -35,14 +37,26 @@ public class UserController {
 
   @PostMapping
   @PreAuthorize("hasRole('ADMIN')")
-  @Operation(summary = "Create a new user", description = "Creates a new user (Admin only)")
+  @Operation(summary = "Vytvořit uživatele", description = "Vytvoří nového uživatele se zadanými rolemi. (Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "201", description = "Uživatel vytvořen"),
+      @ApiResponse(responseCode = "400", description = "Neplatná data"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "409", description = "Uživatelské jméno nebo e-mail již existuje")
+  })
   public ResponseEntity<UserDto> createUser(@Valid @RequestBody UserCreateDto createDto) {
     return new ResponseEntity<>(userFacade.createUser(createDto), HttpStatus.CREATED);
   }
 
   @GetMapping
   @PreAuthorize("hasRole('ADMIN') or hasRole('HEADMASTER')")
-  @Operation(summary = "Get all users with filters", description = "Returns a list of users with optional filters (Admin and headmaster only)")
+  @Operation(summary = "Získat všechny uživatele", description = "Vrátí seznam uživatelů s volitelným filtrováním podle role, aktivity a vyhledávacího dotazu. (Admin a Headmaster)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Seznam uživatelů vrácen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění")
+  })
   public ResponseEntity<List<UserDto>> getAllUsers(
       @RequestParam(required = false) String role,
       @RequestParam(required = false) Boolean isActive,
@@ -58,13 +72,25 @@ public class UserController {
   }
 
   @GetMapping("/{id}")
-  @Operation(summary = "Get user by ID", description = "Returns details of a user with given id")
+  @Operation(summary = "Získat uživatele podle ID", description = "Vrátí detail uživatele se zadaným ID.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Uživatel nalezen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<UserDto> getUserById(@PathVariable String id) {
     return ResponseEntity.ok(userFacade.getUserById(id));
   }
 
   @PutMapping("/{id}")
-  @Operation(summary = "Update user", description = "Updates a user's information")
+  @Operation(summary = "Aktualizovat uživatele", description = "Aktualizuje informace o uživateli (jméno, e-mail, role, aktivita).")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Uživatel aktualizován"),
+      @ApiResponse(responseCode = "400", description = "Neplatná data"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen"),
+      @ApiResponse(responseCode = "409", description = "Uživatelské jméno nebo e-mail je obsazeno")
+  })
   public ResponseEntity<UserDto> updateUser(@PathVariable String id,
       @Valid @RequestBody UserUpdateDto updateDto) {
     return ResponseEntity.ok(userFacade.updateUser(id, updateDto));
@@ -72,7 +98,13 @@ public class UserController {
 
   @DeleteMapping("/{id}")
   @PreAuthorize("hasRole('ADMIN')")
-  @Operation(summary = "Delete user", description = "Deletes a user (Admin only)")
+  @Operation(summary = "Smazat uživatele", description = "Trvale odstraní uživatele ze systému. (Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "204", description = "Uživatel smazán"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<Void> deleteUser(@PathVariable String id) {
     userFacade.deleteUser(id);
     return ResponseEntity.noContent().build();
@@ -80,21 +112,39 @@ public class UserController {
 
   @PatchMapping("/{id}/activate")
   @PreAuthorize("hasRole('ADMIN')")
-  @Operation(summary = "Activate user", description = "Activates a user account (Admin only)")
+  @Operation(summary = "Aktivovat uživatele", description = "Aktivuje uživatelský účet (isActive = true). (Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Uživatel aktivován"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<UserDto> activateUser(@PathVariable String id) {
     return ResponseEntity.ok(userFacade.activateUser(id));
   }
 
   @PatchMapping("/{id}/deactivate")
   @PreAuthorize("hasRole('ADMIN')")
-  @Operation(summary = "Deactivate user", description = "Deactivates a user account (Admin only)")
+  @Operation(summary = "Deaktivovat uživatele", description = "Deaktivuje uživatelský účet (isActive = false). (Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Uživatel deaktivován"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<UserDto> deactivateUser(@PathVariable String id) {
     return ResponseEntity.ok(userFacade.deactivateUser(id));
   }
 
   @PostMapping("/{id}/reset-password")
   @PreAuthorize("hasRole('ADMIN')")
-  @Operation(summary = "Reset user password", description = "Resets a user's password to a random value (Admin only)")
+  @Operation(summary = "Resetovat heslo uživatele", description = "Vygeneruje nové náhodné heslo a odešle ho uživateli. (Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Heslo resetováno"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<Void> resetPassword(@PathVariable String id) {
     userFacade.resetPassword(id);
     return ResponseEntity.ok().build();
@@ -102,7 +152,13 @@ public class UserController {
 
   @PostMapping("/{userId}/subjects/{subjectId}")
   @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
-  @Operation(summary = "Assign subject to user", description = "Assigns a subject to a user (Headmaster and Admin only)")
+  @Operation(summary = "Přiřadit předmět uživateli", description = "Přiřadí konkrétní předmět uživateli. Pokud již přiřazen je, operace je bezpečně ignorována. (Headmaster a Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Předmět přiřazen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<UserDto> assignSubjectToUser(@PathVariable String userId,
       @PathVariable String subjectId) {
     return ResponseEntity.ok(userFacade.assignSubjectToUser(userId, subjectId));
@@ -110,7 +166,13 @@ public class UserController {
 
   @DeleteMapping("/{userId}/subjects/{subjectId}")
   @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
-  @Operation(summary = "Remove subject from user", description = "Removes a subject assignment from a user (Headmaster and Admin only)")
+  @Operation(summary = "Odebrat předmět uživateli", description = "Odebere přiřazení předmětu od uživatele. Pokud přiřazení neexistuje, operace je bezpečně ignorována. (Headmaster a Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Předmět odebrán"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<UserDto> removeSubjectFromUser(@PathVariable String userId,
       @PathVariable String subjectId) {
     return ResponseEntity.ok(userFacade.removeSubjectFromUser(userId, subjectId));
@@ -118,7 +180,14 @@ public class UserController {
 
   @PutMapping("/{id}/subjects")
   @PreAuthorize("hasRole('HEADMASTER') or hasRole('ADMIN')")
-  @Operation(summary = "Add subjects to user", description = "Adds subjects to a user without replacing existing ones (Headmaster and Admin only)")
+  @Operation(summary = "Hromadné přiřazení předmětů uživateli", description = "Přidá seznam předmětů uživateli bez nahrazení stávajících. Duplicity jsou ignorovány. (Headmaster a Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Předměty přiřazeny"),
+      @ApiResponse(responseCode = "400", description = "Neplatná data"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Uživatel nenalezen")
+  })
   public ResponseEntity<UserDto> addSubjectsToUser(@PathVariable String id,
       @Valid @RequestBody UserSubjectsUpdateDto updateDto) {
     return ResponseEntity.ok(userFacade.addSubjectsToUser(id, updateDto));

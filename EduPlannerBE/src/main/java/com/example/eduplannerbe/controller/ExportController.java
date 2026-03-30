@@ -10,6 +10,7 @@ import com.example.eduplannerbe.service.ExportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/export")
 @RequiredArgsConstructor
+@Tag(name = "Export Controller", description = "API pro export předmětových plánů do PDF a LaTeX")
 public class ExportController {
 
   private final ExportService exportService;
@@ -40,7 +42,12 @@ public class ExportController {
   private final ExportConfigService exportConfigService;
 
   @GetMapping("/config")
-  @Operation(summary = "Get global export config")
+  @Operation(summary = "Získat globální konfiguraci exportu", description = "Vrátí aktuální globální nastavení exportu (orientace stránky, titulní strana apod.).")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Konfigurace nalezena"),
+      @ApiResponse(responseCode = "404", description = "Konfigurace zatím neexistuje"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token")
+  })
   public ResponseEntity<ExportSettingsDto> getExportConfig() {
     return exportConfigService.getConfig()
         .map(ResponseEntity::ok)
@@ -49,7 +56,13 @@ public class ExportController {
 
   @PostMapping("/config")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
-  @Operation(summary = "Create global export config")
+  @Operation(summary = "Vytvořit globální konfiguraci exportu", description = "Vytvoří novou konfiguraci exportu. V systému může existovat pouze jedna. (Admin a Headmaster)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "201", description = "Konfigurace vytvořena"),
+      @ApiResponse(responseCode = "409", description = "Konfigurace již existuje"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění")
+  })
   public ResponseEntity<ExportSettingsDto> createExportConfig(
       @RequestBody ExportSettingsDto settings) {
     return ResponseEntity.status(201).body(exportConfigService.createConfig(settings));
@@ -57,7 +70,13 @@ public class ExportController {
 
   @PutMapping("/config")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
-  @Operation(summary = "Update global export config")
+  @Operation(summary = "Aktualizovat globální konfiguraci exportu", description = "Aktualizuje existující konfiguraci exportu. (Admin a Headmaster)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Konfigurace aktualizována"),
+      @ApiResponse(responseCode = "404", description = "Konfigurace neexistuje"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění")
+  })
   public ResponseEntity<ExportSettingsDto> updateExportConfig(
       @RequestBody ExportSettingsDto settings) {
     return ResponseEntity.ok(exportConfigService.updateConfig(settings));
@@ -71,7 +90,13 @@ public class ExportController {
    * @throws IOException          if PDF generation fails
    * @throws InterruptedException if PDF compilation is interrupted
    */
-  @Operation(summary = "Preview introduction LaTeX content as PDF")
+  @Operation(summary = "Náhled úvodní strany jako PDF", description = "Zkompiluje zadaný LaTeX obsah úvodní strany a vrátí PDF náhled. (Admin a Headmaster)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "PDF náhled vygenerován"),
+      @ApiResponse(responseCode = "400", description = "Neplatný LaTeX obsah"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění")
+  })
   @PostMapping("/introduction/preview")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
   public ResponseEntity<byte[]> previewIntroduction(@RequestBody IntroductionPreviewDto request)
@@ -101,11 +126,13 @@ public class ExportController {
    * @throws InterruptedException if PDF compilation is interrupted
    */
   @Operation(
-      summary = "Export single subject plan version",
-      description = "Export a single subject plan version as PDF")
+      summary = "Export jedné verze předmětového plánu",
+      description = "Zkompiluje verzi předmětového plánu do PDF a vrátí soubor ke stažení. (Admin, Headmaster, Teacher)")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "200", description = "PDF generated successfully"),
-      @ApiResponse(responseCode = "404", description = "Subject plan version not found")
+      @ApiResponse(responseCode = "200", description = "PDF úspěšně vygenerováno"),
+      @ApiResponse(responseCode = "404", description = "Verze předmětového plánu nenalezena"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění")
   })
   @PostMapping("/single/{subjectPlanVersionId}")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER', 'TEACHER')")
@@ -131,12 +158,14 @@ public class ExportController {
    * @throws IOException if LaTeX generation fails
    */
   @Operation(
-      summary = "Bulk export subject plan versions as LaTeX",
-      description = "Export multiple subject plan versions as a single LaTeX source file")
+      summary = "Hromadný export jako LaTeX ZIP",
+      description = "Exportuje více verzí předmětových plánů jako ZIP archiv s LaTeX zdrojovými soubory (main.tex + soubory per předmět). (Admin a Headmaster)")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "200", description = "LaTeX file generated successfully"),
-      @ApiResponse(responseCode = "400", description = "Invalid request"),
-      @ApiResponse(responseCode = "404", description = "One or more subject plan versions not found")
+      @ApiResponse(responseCode = "200", description = "ZIP archiv s LaTeX soubory úspěšně vygenerován"),
+      @ApiResponse(responseCode = "400", description = "Neplatný požadavek"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Jedna nebo více verzí předmětových plánů nenalezena")
   })
   @PostMapping("/bulk/latex")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
@@ -171,12 +200,14 @@ public class ExportController {
    * @throws InterruptedException if PDF compilation is interrupted
    */
   @Operation(
-      summary = "Bulk export subject plan versions",
-      description = "Export multiple subject plan versions as a single PDF or ZIP archive with individual PDFs")
+      summary = "Hromadný export jako PDF nebo ZIP",
+      description = "Exportuje více verzí předmětových plánů jako jeden sloučený PDF (SINGLE_PDF) nebo jako ZIP archiv s jednotlivými PDF soubory (ZIP_PDF). (Admin a Headmaster)")
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "200", description = "Export generated successfully"),
-      @ApiResponse(responseCode = "400", description = "Invalid request"),
-      @ApiResponse(responseCode = "404", description = "One or more subject plan versions not found")
+      @ApiResponse(responseCode = "200", description = "Export úspěšně vygenerován (PDF nebo ZIP)"),
+      @ApiResponse(responseCode = "400", description = "Neplatný požadavek"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Jedna nebo více verzí předmětových plánů nenalezena")
   })
   @PostMapping("/bulk")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")

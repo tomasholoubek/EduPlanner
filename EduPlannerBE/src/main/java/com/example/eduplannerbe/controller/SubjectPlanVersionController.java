@@ -32,8 +32,13 @@ public class SubjectPlanVersionController {
 
   private final SubjectPlanVersionFacade facade;
 
-  @Operation(summary = "Create a new subject plan version", description = "Creates a new subject plan version and returns its DTO.")
-  @ApiResponse(responseCode = "201", description = "Subject plan version created successfully")
+  @Operation(summary = "Vytvořit verzi předmětového plánu", description = "Vytvoří novou verzi předmětového plánu ve stavu DRAFT.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "201", description = "Verze vytvořena"),
+      @ApiResponse(responseCode = "400", description = "Neplatná data"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "404", description = "Nadřazený plán nenalezen")
+  })
   @PostMapping
   public ResponseEntity<SubjectPlanVersionDto> createSubjectPlanVersion(
       @Valid @RequestBody SubjectPlanVersionCreateDto subjectPlanVersionCreateDto) {
@@ -41,16 +46,25 @@ public class SubjectPlanVersionController {
         HttpStatus.CREATED);
   }
 
-  @Operation(summary = "Get subject plan version by ID", description = "Returns details of a subject plan version with given id.")
-  @ApiResponse(responseCode = "200", description = "Subject plan version found")
+  @Operation(summary = "Získat verzi plánu podle ID", description = "Vrátí detail verze předmětového plánu se zadaným ID.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Verze nalezena"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Předmět není přiřazen přihlášenému učiteli"),
+      @ApiResponse(responseCode = "404", description = "Verze nenalezena")
+  })
   @GetMapping("/{id}")
   public ResponseEntity<SubjectPlanVersionDto> getSubjectPlanVersionById(@PathVariable String id) {
     SubjectPlanVersionDto dto = facade.getSubjectPlanVersionDtoById(id);
     return new ResponseEntity<>(dto, HttpStatus.OK);
   }
 
-  @Operation(summary = "Get all subject plan versions by subject plan ID", description = "Returns a list of all subject plan versions for a given subject plan.")
-  @ApiResponse(responseCode = "200", description = "Subject plan versions found")
+  @Operation(summary = "Získat verze plánu pro daný předmětový plán", description = "Vrátí všechny verze daného předmětového plánu. Role TEACHER vidí pouze vlastní verze.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Verze vráceny"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "404", description = "Předmětový plán nenalezen")
+  })
   @GetMapping("/subject-plan/{subjectPlanId}")
   public ResponseEntity<List<SubjectPlanVersionDto>> getAllSubjectPlanVersionsBySubjectPlanId(
       @PathVariable String subjectPlanId) {
@@ -58,30 +72,52 @@ public class SubjectPlanVersionController {
         subjectPlanId), HttpStatus.OK);
   }
 
-  @Operation(summary = "Delete subject plan version by ID", description = "Deletes a subject plan version with given id.")
-  @ApiResponse(responseCode = "204", description = "Subject plan version deleted successfully")
+  @Operation(summary = "Smazat verzi předmětového plánu", description = "Smaže verzi předmětového plánu se zadaným ID.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "204", description = "Verze smazána"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "404", description = "Verze nenalezena")
+  })
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteSubjectPlanVersion(@PathVariable String id) {
     facade.deleteSubjectPlanVersion(id);
     return new ResponseEntity<>(HttpStatus.NO_CONTENT);
   }
 
-  @Operation(summary = "Submit plan for approval", description = "Submit a plan version for approval (Author only)")
-  @ApiResponse(responseCode = "200", description = "Plan submitted successfully")
+  @Operation(summary = "Odeslat verzi ke schválení", description = "Odešle verzi plánu ke schválení (přechod DRAFT → PENDING). Vyžaduje, aby verzi odesílal její autor.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Verze odeslána ke schválení"),
+      @ApiResponse(responseCode = "400", description = "Verze není ve stavu DRAFT nebo chybí měsíční plány/témata"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Uživatel není autorem verze"),
+      @ApiResponse(responseCode = "404", description = "Verze nenalezena")
+  })
   @PostMapping("/{id}/submit")
   public ResponseEntity<SubjectPlanVersionDto> submitForApproval(@PathVariable String id) {
     return ResponseEntity.ok(facade.submitForApproval(id));
   }
 
-  @Operation(summary = "Withdraw approval request", description = "Withdraw a pending plan back to draft (Author only)")
-  @ApiResponse(responseCode = "200", description = "Plan withdrawn successfully")
+  @Operation(summary = "Stáhnout verzi zpět do DRAFT", description = "Stáhne verzi plánu zpět do stavu DRAFT (přechod PENDING → DRAFT). Vyžaduje, aby verzi stahoval její autor.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Verze stažena do stavu DRAFT"),
+      @ApiResponse(responseCode = "400", description = "Verze není ve stavu PENDING"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Uživatel není autorem verze"),
+      @ApiResponse(responseCode = "404", description = "Verze nenalezena")
+  })
   @PostMapping("/{id}/withdraw")
   public ResponseEntity<SubjectPlanVersionDto> withdrawApproval(@PathVariable String id) {
     return ResponseEntity.ok(facade.withdrawApproval(id));
   }
 
-  @Operation(summary = "Approve plan", description = "Approve a pending plan (HEADMASTER/ADMIN only)")
-  @ApiResponse(responseCode = "200", description = "Plan approved successfully")
+  @Operation(summary = "Schválit verzi plánu", description = "Schválí verzi plánu (přechod PENDING → APPROVED). Volitelně lze přidat komentář ke schválení. (Headmaster a Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Verze schválena"),
+      @ApiResponse(responseCode = "400", description = "Verze není ve stavu PENDING"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Verze nenalezena")
+  })
   @PreAuthorize("hasAnyRole('HEADMASTER', 'ADMIN')")
   @PostMapping("/{id}/approve")
   public ResponseEntity<SubjectPlanVersionDto> approvePlan(
@@ -91,8 +127,14 @@ public class SubjectPlanVersionController {
     return ResponseEntity.ok(facade.approvePlan(id, comment));
   }
 
-  @Operation(summary = "Reject plan", description = "Reject a pending plan with reason (HEADMASTER/ADMIN only)")
-  @ApiResponse(responseCode = "200", description = "Plan rejected successfully")
+  @Operation(summary = "Zamítnout verzi plánu", description = "Zamítne verzi plánu (přechod PENDING → REJECTED) s povinným důvodem zamítnutí. (Headmaster a Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Verze zamítnuta"),
+      @ApiResponse(responseCode = "400", description = "Verze není ve stavu PENDING nebo chybí důvod zamítnutí"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Verze nenalezena")
+  })
   @PreAuthorize("hasAnyRole('HEADMASTER', 'ADMIN')")
   @PostMapping("/{id}/reject")
   public ResponseEntity<SubjectPlanVersionDto> rejectPlan(
@@ -101,8 +143,13 @@ public class SubjectPlanVersionController {
     return ResponseEntity.ok(facade.rejectPlan(id, request.getRejectionReason()));
   }
 
-  @Operation(summary = "Compare two subject plan versions", description = "Returns a structured diff between two versions of the same subject plan")
-  @ApiResponse(responseCode = "200", description = "Comparison completed successfully")
+  @Operation(summary = "Porovnat dvě verze plánu", description = "Vrátí strukturovaný diff mezi dvěma verzemi stejného předmětového plánu na úrovni měsíců, popisů a témat.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Porovnání provedeno"),
+      @ApiResponse(responseCode = "400", description = "Verze nepatří ke stejnému plánu"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "404", description = "Jedna nebo obě verze nenalezeny")
+  })
   @GetMapping("/compare")
   public ResponseEntity<VersionComparisonDto> compareVersions(
       @RequestParam String sourceVersionId,
@@ -110,8 +157,12 @@ public class SubjectPlanVersionController {
     return ResponseEntity.ok(facade.compareVersions(sourceVersionId, targetVersionId));
   }
 
-  @Operation(summary = "Get pending approval plans", description = "Get all plans pending approval (HEADMASTER/ADMIN only)")
-  @ApiResponse(responseCode = "200", description = "Pending plans retrieved successfully")
+  @Operation(summary = "Verze čekající na schválení", description = "Vrátí všechny verze předmětových plánů ve stavu PENDING. (Headmaster a Admin)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Seznam čekajících verzí vrácen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění")
+  })
   @PreAuthorize("hasAnyRole('HEADMASTER', 'ADMIN')")
   @GetMapping("/pending-approval")
   public ResponseEntity<List<SubjectPlanVersionDto>> getPendingApprovalPlans() {
