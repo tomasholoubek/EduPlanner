@@ -75,9 +75,6 @@ const UserFormDialog: React.FC<UserFormDialogProps> = ({
           email,
           phone,
         };
-        // Note: API might not support updating roles via UserUpdateDto based on the model I saw,
-        // but UserCreateDto has roles. If roles need to be updated, it might be a different endpoint
-        // or the model was incomplete. For now I'll follow the model.
         await onSubmit(updateDto, initialData.id);
       } else {
         const createDto: UserCreateDto = {
