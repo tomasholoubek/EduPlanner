@@ -21,6 +21,12 @@ public class DashboardService {
   private final SubjectPlanRepository subjectPlanRepository;
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
 
+  /**
+   * Vrátí statistiky dashboardu pro aktuálně přihlášeného uživatele.
+   * Učitelé vidí pouze plány, na kterých se podíleli. Ostatní role vidí všechny plány.
+   *
+   * @return DTO se statistikami (celkový počet plánů, schválené, neschválené)
+   */
   public DashboardStatsDto getDashboardStats() {
     User currentUser = AuthUtil.getCurrentUser();
     List<SubjectPlan> allPlans = subjectPlanRepository.findAll();
@@ -40,6 +46,13 @@ public class DashboardService {
         .build();
   }
 
+  /**
+   * Filtruje plány podle role uživatele. Učitelé bez role ředitele/admina vidí pouze své plány.
+   *
+   * @param plans       seznam všech plánů
+   * @param currentUser aktuálně přihlášený uživatel
+   * @return filtrovaný seznam plánů
+   */
   private List<SubjectPlan> filterPlansByRole(List<SubjectPlan> plans, User currentUser) {
     if (currentUser.getRoles().contains(UserRole.TEACHER)
         && !currentUser.getRoles().contains(UserRole.HEADMASTER)
@@ -51,6 +64,13 @@ public class DashboardService {
     return plans;
   }
 
+  /**
+   * Zjistí, zda má plán alespoň jednu verzi vytvořenou daným uživatelem.
+   *
+   * @param plan plán k prověření
+   * @param user uživatel, jehož autorství se ověřuje
+   * @return {@code true} pokud existuje alespoň jedna verze vytvořená daným uživatelem
+   */
   private boolean hasVersionCreatedByUser(SubjectPlan plan, User user) {
     List<SubjectPlanVersion> versions = subjectPlanVersionRepository.findBySubjectPlanId(
         plan.getId());
@@ -59,6 +79,12 @@ public class DashboardService {
             && version.getCreatedBy().getId().equals(user.getId()));
   }
 
+  /**
+   * Zjistí, zda má plán alespoň jednu verzi ve stavu APPROVED.
+   *
+   * @param plan plán k prověření
+   * @return {@code true} pokud existuje alespoň jedna schválená verze
+   */
   private boolean hasApprovedVersion(SubjectPlan plan) {
     List<SubjectPlanVersion> versions = subjectPlanVersionRepository.findBySubjectPlanId(
         plan.getId());

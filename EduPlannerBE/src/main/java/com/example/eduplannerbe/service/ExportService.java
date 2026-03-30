@@ -157,6 +157,12 @@ public class ExportService {
     return baos.toByteArray();
   }
 
+  /**
+   * Převede název předmětu na bezpečný název souboru pro LaTeX (bez diakritiky a speciálních znaků).
+   *
+   * @param subjectName název předmětu
+   * @return název souboru bez přípony (např. {@code predmet_cesky_jazyk})
+   */
   private String subjectFilename(String subjectName) {
     String normalized = Normalizer.normalize(subjectName.toLowerCase(), Normalizer.Form.NFD)
         .replaceAll("\\p{InCombiningDiacriticalMarks}", "");
@@ -166,6 +172,14 @@ public class ExportService {
         .replaceAll("^_|_$", "");
   }
 
+  /**
+   * Přidá jednu položku do ZIP archivu.
+   *
+   * @param zos     výstupní ZIP stream
+   * @param name    název položky v archivu (název souboru)
+   * @param content obsah souboru jako pole bajtů
+   * @throws IOException při chybě zápisu do ZIP streamu
+   */
   private void addZipEntry(ZipOutputStream zos, String name, byte[] content) throws IOException {
     zos.putNextEntry(new ZipEntry(name));
     zos.write(content);
@@ -348,6 +362,12 @@ public class ExportService {
             generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
   }
 
+  /**
+   * Formátuje školní rok ve tvaru {@code RRRR/RRRR+1} (např. {@code 2024/2025}).
+   *
+   * @param year počáteční rok školního roku
+   * @return formátovaný řetězec školního roku, nebo prázdný řetězec pro {@code null}
+   */
   private String formatSchoolYear(Integer year) {
     if (Objects.isNull(year)) {
       return "";
@@ -551,6 +571,12 @@ public class ExportService {
     return titlePage.toString();
   }
 
+  /**
+   * Vrátí zobrazované jméno uživatele. Preferuje celé jméno, jinak uživatelské jméno.
+   *
+   * @param user uživatel; může být {@code null}
+   * @return zobrazované jméno, nebo prázdný řetězec pokud je uživatel {@code null}
+   */
   private String getUserDisplayName(User user) {
     if (Objects.isNull(user)) {
       return "";

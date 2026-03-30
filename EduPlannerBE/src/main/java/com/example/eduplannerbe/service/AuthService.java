@@ -25,6 +25,12 @@ public class AuthService {
   private final JwtTokenProvider jwtTokenProvider;
   private final UserMapper userMapper;
 
+  /**
+   * Přihlásí uživatele pomocí uživatelského jména a hesla a vrátí přístupový a obnovovací token.
+   *
+   * @param request DTO s přihlašovacími údaji (uživatelské jméno, heslo)
+   * @return DTO s přístupovým tokenem, obnovovacím tokenem a informacemi o uživateli
+   */
   public AuthResponseDto login(LoginRequestDto request) {
     log.info("Attempting login for user: {}", request.getUsername());
 
@@ -50,6 +56,13 @@ public class AuthService {
         .build();
   }
 
+  /**
+   * Obnoví přístupový token pomocí platného obnovovacího tokenu.
+   *
+   * @param request DTO s obnovovacím tokenem
+   * @return DTO s novým přístupovým tokenem, novým obnovovacím tokenem a informacemi o uživateli
+   * @throws RuntimeException pokud je obnovovací token neplatný
+   */
   public AuthResponseDto refreshToken(RefreshTokenRequestDto request) {
     String refreshToken = request.getRefreshToken();
 
@@ -72,6 +85,11 @@ public class AuthService {
         .build();
   }
 
+  /**
+   * Vrátí informace o aktuálně přihlášeném uživateli.
+   *
+   * @return DTO s informacemi o přihlášeném uživateli
+   */
   public UserDto getCurrentUser() {
     User user = AuthUtil.getCurrentUser();
     return userMapper.toDto(user);
