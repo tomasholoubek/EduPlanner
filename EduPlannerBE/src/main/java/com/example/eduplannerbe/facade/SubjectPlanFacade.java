@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.facade;
 
-import com.example.eduplannerbe.dto.SubjectPlanDto;
+import com.example.eduplannerbe.dto.subjectplan.SubjectPlanDto;
 import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.enums.Grade;

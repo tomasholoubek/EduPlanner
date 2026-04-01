@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.controller;
 
-import com.example.eduplannerbe.dto.SubjectDto;
+import com.example.eduplannerbe.dto.subject.SubjectDto;
 import com.example.eduplannerbe.facade.SubjectFacade;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

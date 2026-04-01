@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.mapper;
 
-import com.example.eduplannerbe.dto.SubjectPlanDto;
+import com.example.eduplannerbe.dto.subjectplan.SubjectPlanDto;
 import com.example.eduplannerbe.entity.SubjectPlan;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

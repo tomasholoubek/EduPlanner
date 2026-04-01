@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.controller;
 
-import com.example.eduplannerbe.dto.SubjectPlanDto;
+import com.example.eduplannerbe.dto.subjectplan.SubjectPlanDto;
 import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.facade.SubjectPlanFacade;
 import io.swagger.v3.oas.annotations.Operation;

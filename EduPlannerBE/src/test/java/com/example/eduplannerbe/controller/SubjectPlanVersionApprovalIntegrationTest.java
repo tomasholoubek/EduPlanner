@@ -2,9 +2,9 @@ package com.example.eduplannerbe.controller;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import com.example.eduplannerbe.AbstractIntegrationTest;
-import com.example.eduplannerbe.dto.ApproveRequestDto;
-import com.example.eduplannerbe.dto.RejectRequestDto;
-import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
+import com.example.eduplannerbe.dto.subjectplanversion.ApproveRequestDto;
+import com.example.eduplannerbe.dto.subjectplanversion.RejectRequestDto;
+import com.example.eduplannerbe.dto.subjectplanversion.SubjectPlanVersionDto;
 import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.SubjectPlan;

@@ -1,5 +1,6 @@
-package com.example.eduplannerbe.dto;
+package com.example.eduplannerbe.dto.subjectplan;
 
+import com.example.eduplannerbe.dto.subject.SubjectDto;
 import com.example.eduplannerbe.enums.Grade;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;

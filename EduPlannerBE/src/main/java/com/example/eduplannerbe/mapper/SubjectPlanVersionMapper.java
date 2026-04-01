@@ -1,7 +1,7 @@
 package com.example.eduplannerbe.mapper;
 
-import com.example.eduplannerbe.dto.SubjectPlanVersionCreateDto;
-import com.example.eduplannerbe.dto.SubjectPlanVersionDto;
+import com.example.eduplannerbe.dto.subjectplanversion.SubjectPlanVersionCreateDto;
+import com.example.eduplannerbe.dto.subjectplanversion.SubjectPlanVersionDto;
 import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.enums.Status;

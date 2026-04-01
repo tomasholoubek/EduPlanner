@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.mapper;
 
-import com.example.eduplannerbe.dto.SubjectDto;
+import com.example.eduplannerbe.dto.subject.SubjectDto;
 import com.example.eduplannerbe.entity.Subject;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
