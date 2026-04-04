@@ -24,9 +24,9 @@ public class SubjectPlanService {
   private final CurriculumService curriculumService;
 
   /**
-   * Vrátí seznam všech předmětových plánů. Učitelé obdrží pouze plány pro předměty, které mají přiřazeny.
+   * Vrátí seznam všech výukových plánů. Učitelé obdrží pouze plány pro předměty, které mají přiřazeny.
    *
-   * @return seznam předmětových plánů
+   * @return seznam výukových plánů
    */
   public List<SubjectPlan> getAllSubjectPlans() {
     if (AuthUtil.isCurrentUserTeacher()) {
@@ -37,11 +37,11 @@ public class SubjectPlanService {
   }
 
   /**
-   * Vytvoří nový předmětový plán. Ověří validitu plánu, přístup k předmětu a pro učitele
+   * Vytvoří nový výukový plán. Ověří validitu plánu, přístup k předmětu a pro učitele
    * také existenci záznamu v osnovách pro daný předmět, školní rok a ročník.
    *
    * @param subjectPlan plán k vytvoření
-   * @return uložený předmětový plán
+   * @return uložený výukový plán
    * @throws EduPlannerException při chybě validace nebo neexistenci záznamu v osnovách (HTTP 403)
    */
   public SubjectPlan createSubjectPlan(SubjectPlan subjectPlan) {
@@ -58,10 +58,10 @@ public class SubjectPlanService {
   }
 
   /**
-   * Vrátí předmětový plán podle ID. Ověří přístupová práva aktuálního uživatele k danému předmětu.
+   * Vrátí výukový plán podle ID. Ověří přístupová práva aktuálního uživatele k danému předmětu.
    *
-   * @param id ID předmětového plánu
-   * @return nalezený předmětový plán
+   * @param id ID výukového plánu
+   * @return nalezený výukový plán
    * @throws EduPlannerException pokud plán neexistuje (HTTP 404) nebo uživatel nemá přístup
    */
   public SubjectPlan getSubjectPlanById(String id) {
@@ -77,7 +77,7 @@ public class SubjectPlanService {
    *
    * @param subjectId  ID předmětu
    * @param schoolYear školní rok (např. 2024)
-   * @return seznam předmětových plánů odpovídajících kritériím
+   * @return seznam výukových plánů odpovídajících kritériím
    * @throws EduPlannerException pokud uživatel nemá přístup k danému předmětu
    */
   public List<SubjectPlan> getSubjectPlansBySubjectIdAndSchoolYear(String subjectId,
@@ -88,9 +88,9 @@ public class SubjectPlanService {
 
   @Transactional
   /**
-   * Smaže předmětový plán včetně všech jeho verzí.
+   * Smaže výukový plán včetně všech jeho verzí.
    *
-   * @param id ID předmětového plánu k odstranění
+   * @param id ID výukového plánu k odstranění
    * @throws EduPlannerException pokud plán neexistuje (HTTP 404) nebo uživatel nemá přístup k předmětu
    */
   public void deleteSubjectPlan(String id) {

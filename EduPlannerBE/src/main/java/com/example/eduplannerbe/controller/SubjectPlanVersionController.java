@@ -33,7 +33,7 @@ public class SubjectPlanVersionController {
 
   private final SubjectPlanVersionFacade facade;
 
-  @Operation(summary = "Vytvořit verzi předmětového plánu", description = "Vytvoří novou verzi předmětového plánu ve stavu DRAFT.")
+  @Operation(summary = "Vytvořit verzi výukového plánu", description = "Vytvoří novou verzi výukového plánu ve stavu DRAFT.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "201", description = "Verze vytvořena"),
       @ApiResponse(responseCode = "400", description = "Neplatná data"),
@@ -47,7 +47,7 @@ public class SubjectPlanVersionController {
         HttpStatus.CREATED);
   }
 
-  @Operation(summary = "Získat verzi plánu podle ID", description = "Vrátí detail verze předmětového plánu se zadaným ID.")
+  @Operation(summary = "Získat verzi plánu podle ID", description = "Vrátí detail verze výukového plánu se zadaným ID.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Verze nalezena"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
@@ -60,7 +60,7 @@ public class SubjectPlanVersionController {
     return new ResponseEntity<>(dto, HttpStatus.OK);
   }
 
-  @Operation(summary = "Získat verze plánu pro daný předmětový plán", description = "Vrátí všechny verze daného předmětového plánu. Role TEACHER vidí pouze vlastní verze.")
+  @Operation(summary = "Získat verze plánu pro daný předmětový plán", description = "Vrátí všechny verze daného výukového plánu. Role TEACHER vidí pouze vlastní verze.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Verze vráceny"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
@@ -73,7 +73,7 @@ public class SubjectPlanVersionController {
         subjectPlanId), HttpStatus.OK);
   }
 
-  @Operation(summary = "Smazat verzi předmětového plánu", description = "Smaže verzi předmětového plánu se zadaným ID.")
+  @Operation(summary = "Smazat verzi výukového plánu", description = "Smaže verzi výukového plánu se zadaným ID.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "204", description = "Verze smazána"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
@@ -144,7 +144,7 @@ public class SubjectPlanVersionController {
     return ResponseEntity.ok(facade.rejectPlan(id, request.getRejectionReason()));
   }
 
-  @Operation(summary = "Porovnat dvě verze plánu", description = "Vrátí strukturovaný diff mezi dvěma verzemi stejného předmětového plánu na úrovni měsíců, popisů a témat.")
+  @Operation(summary = "Porovnat dvě verze plánu", description = "Vrátí strukturovaný diff mezi dvěma verzemi stejného výukového plánu na úrovni měsíců, popisů a témat.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Porovnání provedeno"),
       @ApiResponse(responseCode = "400", description = "Verze nepatří ke stejnému plánu"),
@@ -158,7 +158,7 @@ public class SubjectPlanVersionController {
     return ResponseEntity.ok(facade.compareVersions(sourceVersionId, targetVersionId));
   }
 
-  @Operation(summary = "Verze čekající na schválení", description = "Vrátí všechny verze předmětových plánů ve stavu PENDING. (Headmaster a Admin)")
+  @Operation(summary = "Verze čekající na schválení", description = "Vrátí všechny verze výukových plánů ve stavu PENDING. (Headmaster a Admin)")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Seznam čekajících verzí vrácen"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),

@@ -24,7 +24,7 @@ public class DashboardController {
   @GetMapping("/stats")
   @Operation(
       summary = "Statistiky dashboardu",
-      description = "Vrátí statistiky předmětových plánů podle stavu dokončení. Plán je považován za dokončený, pokud má alespoň jednu schválenou verzi. Role TEACHER vidí pouze vlastní plány, role HEADMASTER a ADMIN vidí všechny plány."
+      description = "Vrátí statistiky výukových plánů podle stavu dokončení. Plán je považován za dokončený, pokud má alespoň jednu schválenou verzi. Role TEACHER vidí pouze vlastní plány, role HEADMASTER a ADMIN vidí všechny plány."
   )
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Statistiky vráceny"),

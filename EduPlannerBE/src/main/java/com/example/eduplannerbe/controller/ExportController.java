@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/export")
 @RequiredArgsConstructor
-@Tag(name = "Export Controller", description = "API pro export předmětových plánů do PDF a LaTeX")
+@Tag(name = "Export Controller", description = "API pro export výukových plánů do PDF a LaTeX")
 public class ExportController {
 
   private final ExportService exportService;
@@ -106,7 +106,8 @@ public class ExportController {
         .map(exportMapper::applyDefaultSettings)
         .orElseGet(() -> exportMapper.applyDefaultSettings(null));
 
-    byte[] pdfBytes = exportService.previewIntroductionPdf(request.getLatexContent(), settings.getPageOrientation());
+    byte[] pdfBytes = exportService.previewIntroductionPdf(request.getLatexContent(),
+        settings.getPageOrientation());
 
     HttpHeaders headers = new HttpHeaders();
     headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"uvod-preview.pdf\"");
@@ -159,13 +160,13 @@ public class ExportController {
    */
   @Operation(
       summary = "Hromadný export jako LaTeX ZIP",
-      description = "Exportuje více verzí předmětových plánů jako ZIP archiv s LaTeX zdrojovými soubory (main.tex + soubory per předmět). (Admin a Headmaster)")
+      description = "Exportuje více verzí výukových plánů jako ZIP archiv s LaTeX zdrojovými soubory (main.tex + soubory per předmět). (Admin a Headmaster)")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "ZIP archiv s LaTeX soubory úspěšně vygenerován"),
       @ApiResponse(responseCode = "400", description = "Neplatný požadavek"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
       @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
-      @ApiResponse(responseCode = "404", description = "Jedna nebo více verzí předmětových plánů nenalezena")
+      @ApiResponse(responseCode = "404", description = "Jedna nebo více verzí výukových plánů nenalezena")
   })
   @PostMapping("/bulk/latex")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")
@@ -201,13 +202,13 @@ public class ExportController {
    */
   @Operation(
       summary = "Hromadný export jako PDF nebo ZIP",
-      description = "Exportuje více verzí předmětových plánů jako jeden sloučený PDF (SINGLE_PDF) nebo jako ZIP archiv s jednotlivými PDF soubory (ZIP_PDF). (Admin a Headmaster)")
+      description = "Exportuje více verzí výukových plánů jako jeden sloučený PDF (SINGLE_PDF) nebo jako ZIP archiv s jednotlivými PDF soubory (ZIP_PDF). (Admin a Headmaster)")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Export úspěšně vygenerován (PDF nebo ZIP)"),
       @ApiResponse(responseCode = "400", description = "Neplatný požadavek"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
       @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
-      @ApiResponse(responseCode = "404", description = "Jedna nebo více verzí předmětových plánů nenalezena")
+      @ApiResponse(responseCode = "404", description = "Jedna nebo více verzí výukových plánů nenalezena")
   })
   @PostMapping("/bulk")
   @PreAuthorize("hasAnyRole('ADMIN', 'HEADMASTER')")

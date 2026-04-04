@@ -23,10 +23,10 @@ public class SubjectPlanVersionService {
   private final SubjectPlanService subjectPlanService;
 
   /**
-   * Vytvoří novou verzi předmětového plánu. Nastaví čas vytvoření a autora dle přihlášeného uživatele.
+   * Vytvoří novou verzi výukového plánu. Nastaví čas vytvoření a autora dle přihlášeného uživatele.
    *
    * @param subjectPlanVersion verze k vytvoření (musí obsahovat referenci na existující plán)
-   * @return uložená verze předmětového plánu
+   * @return uložená verze výukového plánu
    */
   public SubjectPlanVersion createSubjectPlanVersion(SubjectPlanVersion subjectPlanVersion) {
     // getSubjectPlanById already validates subject access
@@ -41,10 +41,10 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Vrátí verzi předmětového plánu podle ID. Zároveň ověří přístup k nadřazenému plánu.
+   * Vrátí verzi výukového plánu podle ID. Zároveň ověří přístup k nadřazenému plánu.
    *
    * @param id ID verze
-   * @return nalezená verze předmětového plánu
+   * @return nalezená verze výukového plánu
    * @throws EduPlannerException pokud verze neexistuje (HTTP 404)
    */
   public SubjectPlanVersion getSubjectPlanVersionById(String id) {
@@ -57,9 +57,9 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Vrátí všechny verze daného předmětového plánu. Učitelé vidí pouze vlastní verze.
+   * Vrátí všechny verze daného výukového plánu. Učitelé vidí pouze vlastní verze.
    *
-   * @param subjectPlanId ID předmětového plánu
+   * @param subjectPlanId ID výukového plánu
    * @return seznam verzí; učitelé obdrží pouze verze, které sami vytvořili
    */
   public List<SubjectPlanVersion> getAllSubjectPlanVersionsBySubjectPlanId(String subjectPlanId) {
@@ -76,7 +76,7 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Smaže verzi předmětového plánu podle ID.
+   * Smaže verzi výukového plánu podle ID.
    *
    * @param id ID verze k odstranění
    * @throws EduPlannerException pokud verze neexistuje (HTTP 404)
@@ -91,7 +91,7 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Odešle verzi předmětového plánu ke schválení (přechod DRAFT → PENDING).
+   * Odešle verzi výukového plánu ke schválení (přechod DRAFT → PENDING).
    * Ověří, že verzi odesílá její autor a že je ve stavu DRAFT.
    * Vyžaduje alespoň jeden měsíční plán a každý měsíční plán musí mít alespoň jedno téma.
    *
@@ -138,7 +138,7 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Stáhne verzi předmětového plánu zpět do stavu DRAFT (přechod PENDING → DRAFT).
+   * Stáhne verzi výukového plánu zpět do stavu DRAFT (přechod PENDING → DRAFT).
    * Ověří, že verzi stahuje její autor a že je ve stavu PENDING.
    *
    * @param id ID verze
@@ -167,7 +167,7 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Schválí verzi předmětového plánu (přechod PENDING → APPROVED).
+   * Schválí verzi výukového plánu (přechod PENDING → APPROVED).
    * Zaznamená schvalovatele, čas schválení a volitelný komentář.
    *
    * @param id              ID verze
@@ -196,7 +196,7 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Zamítne verzi předmětového plánu (přechod PENDING → REJECTED).
+   * Zamítne verzi výukového plánu (přechod PENDING → REJECTED).
    * Zaznamená zamítajícího uživatele, čas zamítnutí a důvod zamítnutí.
    *
    * @param id              ID verze
@@ -225,7 +225,7 @@ public class SubjectPlanVersionService {
   }
 
   /**
-   * Vrátí všechny verze předmětových plánů čekající na schválení (stav PENDING).
+   * Vrátí všechny verze výukových plánů čekající na schválení (stav PENDING).
    *
    * @return seznam verzí ve stavu PENDING
    */

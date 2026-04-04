@@ -27,7 +27,7 @@ public class SubjectPlanController {
   private final SubjectPlanFacade facade;
 
   @GetMapping
-  @Operation(summary = "Získat všechny předmětové plány", description = "Vrátí všechny předmětové plány. Role TEACHER vidí pouze plány pro přiřazené předměty.")
+  @Operation(summary = "Získat všechny výukové plány", description = "Vrátí všechny výukové plány. Role TEACHER vidí pouze plány pro přiřazené předměty.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Seznam plánů vrácen"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token")
@@ -37,8 +37,8 @@ public class SubjectPlanController {
   }
 
   @PostMapping("/subject/{subjectId}/school-year/{schoolYear}/grade/{grade}")
-  @Operation(summary = "Vytvořit předmětový plán",
-      description = "Vytvoří nový předmětový plán pro zadaný předmět, školní rok a ročník. Role TEACHER vyžaduje existenci záznamu v osnovách.")
+  @Operation(summary = "Vytvořit výukový plán",
+      description = "Vytvoří nový výukový plán pro zadaný předmět, školní rok a ročník. Role TEACHER vyžaduje existenci záznamu v osnovách.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "201", description = "Plán vytvořen"),
       @ApiResponse(responseCode = "400", description = "Neplatná data nebo plán pro tuto kombinaci již existuje"),
@@ -55,7 +55,7 @@ public class SubjectPlanController {
   }
 
   @GetMapping("/{id}")
-  @Operation(summary = "Získat předmětový plán podle ID", description = "Vrátí detail předmětového plánu se zadaným ID.")
+  @Operation(summary = "Získat výukový plán podle ID", description = "Vrátí detail výukového plánu se zadaným ID.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Plán nalezen"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
@@ -67,7 +67,7 @@ public class SubjectPlanController {
   }
 
   @GetMapping("/subject/{subjectId}/school-year/{schoolYear}")
-  @Operation(summary = "Získat plány pro předmět a školní rok", description = "Vrátí všechny předmětové plány pro zadaný předmět a školní rok.")
+  @Operation(summary = "Získat plány pro předmět a školní rok", description = "Vrátí všechny výukové plány pro zadaný předmět a školní rok.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Seznam plánů vrácen"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
@@ -80,7 +80,7 @@ public class SubjectPlanController {
   }
 
   @DeleteMapping("/{id}")
-  @Operation(summary = "Smazat předmětový plán", description = "Smaže předmětový plán včetně všech jeho verzí.")
+  @Operation(summary = "Smazat výukový plán", description = "Smaže výukový plán včetně všech jeho verzí.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "204", description = "Plán smazán"),
       @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
