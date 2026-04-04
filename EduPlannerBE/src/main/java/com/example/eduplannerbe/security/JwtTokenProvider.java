@@ -33,6 +33,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtTokenProvider {
 
+  private static final String CLAIM_ROLES = "roles";
+  private static final String CLAIM_EMAIL = "email";
+  private static final String CLAIM_USER_ID = "userId";
+  private static final String CLAIM_NAME = "name";
+  private static final String CLAIM_SUBJECT_IDS = "subjectIds";
+
   @Value("${jwt.private-key}")
   private String privateKeyPath;
 
@@ -90,14 +96,14 @@ public class JwtTokenProvider {
     List<String> roles = userDetails.getAuthorities().stream()
         .map(GrantedAuthority::getAuthority)
         .collect(Collectors.toList());
-    extraClaims.put("roles", roles);
+    extraClaims.put(CLAIM_ROLES, roles);
 
     // Add email, userId, name and subjectIds to JWT claims if User instance
     if (userDetails instanceof User user) {
-      extraClaims.put("email", user.getEmail());
-      extraClaims.put("userId", user.getId());
-      extraClaims.put("name", user.getName());
-      extraClaims.put("subjectIds", user.getSubjectIds() != null ? user.getSubjectIds() : List.of());
+      extraClaims.put(CLAIM_EMAIL, user.getEmail());
+      extraClaims.put(CLAIM_USER_ID, user.getId());
+      extraClaims.put(CLAIM_NAME, user.getName());
+      extraClaims.put(CLAIM_SUBJECT_IDS, user.getSubjectIds() != null ? user.getSubjectIds() : List.of());
     }
 
     return Jwts
@@ -130,15 +136,15 @@ public class JwtTokenProvider {
 
       Claims claims = extractAllClaims(token);
       String username = claims.getSubject();
-      String email = claims.get("email", String.class);
-      String userId = claims.get("userId", String.class);
-      String name = claims.get("name", String.class);
+      String email = claims.get(CLAIM_EMAIL, String.class);
+      String userId = claims.get(CLAIM_USER_ID, String.class);
+      String name = claims.get(CLAIM_NAME, String.class);
 
       @SuppressWarnings("unchecked")
-      List<String> roleStrings = claims.get("roles", List.class);
+      List<String> roleStrings = claims.get(CLAIM_ROLES, List.class);
 
       @SuppressWarnings("unchecked")
-      List<String> subjectIds = claims.get("subjectIds", List.class);
+      List<String> subjectIds = claims.get(CLAIM_SUBJECT_IDS, List.class);
 
       // Convert role strings back to UserRole enum (remove "ROLE_" prefix)
       Set<UserRole> roles = roleStrings.stream()
