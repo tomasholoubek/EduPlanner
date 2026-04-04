@@ -1,6 +1,7 @@
 package com.example.eduplannerbe;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import com.example.eduplannerbe.configuration.ApiConfig;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.UserRole;
 import com.example.eduplannerbe.security.JwtTokenProvider;
@@ -40,7 +41,7 @@ public abstract class AbstractIntegrationTest {
   @Autowired
   protected JwtTokenProvider jwtTokenProvider;
   @Autowired
-  protected com.example.eduplannerbe.config.ApiConfig apiConfig;
+  protected ApiConfig apiConfig;
 
   @DynamicPropertySource
   static void registerMongoProperties(DynamicPropertyRegistry registry) {

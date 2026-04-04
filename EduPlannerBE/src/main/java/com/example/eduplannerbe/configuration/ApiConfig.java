@@ -1,4 +1,4 @@
-package com.example.eduplannerbe.config;
+package com.example.eduplannerbe.configuration;
 
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
