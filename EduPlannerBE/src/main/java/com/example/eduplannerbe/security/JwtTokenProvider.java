@@ -6,9 +6,7 @@ import com.example.eduplannerbe.util.TimeUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import jakarta.annotation.PostConstruct;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.PublicKey;
@@ -22,7 +20,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -38,21 +35,15 @@ public class JwtTokenProvider {
   private static final String CLAIM_USER_ID = "userId";
   private static final String CLAIM_NAME = "name";
   private static final String CLAIM_SUBJECT_IDS = "subjectIds";
-
+  private final ResourceLoader resourceLoader;
   @Value("${jwt.private-key}")
   private String privateKeyPath;
-
   @Value("${jwt.public-key}")
   private String publicKeyPath;
-
   @Value("${jwt.expiration-hours}")
   private long jwtExpirationHours;
-
   @Value("${jwt.refresh-expiration-hours}")
   private long refreshExpirationHours;
-
-  private final ResourceLoader resourceLoader;
-
   private PrivateKey privateKey;
   private PublicKey publicKey;
 
@@ -92,18 +83,18 @@ public class JwtTokenProvider {
       UserDetails userDetails,
       long expiration
   ) {
-    // Add roles to JWT claims
+
     List<String> roles = userDetails.getAuthorities().stream()
         .map(GrantedAuthority::getAuthority)
         .collect(Collectors.toList());
     extraClaims.put(CLAIM_ROLES, roles);
 
-    // Add email, userId, name and subjectIds to JWT claims if User instance
     if (userDetails instanceof User user) {
       extraClaims.put(CLAIM_EMAIL, user.getEmail());
       extraClaims.put(CLAIM_USER_ID, user.getId());
       extraClaims.put(CLAIM_NAME, user.getName());
-      extraClaims.put(CLAIM_SUBJECT_IDS, user.getSubjectIds() != null ? user.getSubjectIds() : List.of());
+      extraClaims.put(CLAIM_SUBJECT_IDS,
+          user.getSubjectIds() != null ? user.getSubjectIds() : List.of());
     }
 
     return Jwts
@@ -122,8 +113,8 @@ public class JwtTokenProvider {
   }
 
   /**
-   * Extracts user details directly from JWT token without database lookup.
-   * Returns null if token is invalid or expired.
+   * Extracts user details directly from JWT token without database lookup. Returns null if token is
+   * invalid or expired.
    *
    * @param token JWT token
    * @return UserDetails object or null if token is invalid
