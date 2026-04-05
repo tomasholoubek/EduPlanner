@@ -83,14 +83,13 @@ public abstract class AbstractIntegrationTest {
         .isActive(true)
         .build();
 
-    // Generate JWT token (no need to save user to database)
     String token = jwtTokenProvider.generateToken(user);
     return "Bearer " + token;
   }
 
   /**
-   * Creates a JWT authentication token for a specific user from the database.
-   * Use this when the service layer needs to access the current user with ID.
+   * Creates a JWT authentication token for a specific user from the database. Use this when the
+   * service layer needs to access the current user with ID.
    *
    * @param user the user entity (must be persisted in database with ID)
    * @return a Bearer token string
@@ -101,8 +100,8 @@ public abstract class AbstractIntegrationTest {
   }
 
   /**
-   * Creates a JWT token for a specific persisted user but with overridden subject IDs.
-   * Use this when the user already exists in DB but needs subject access for the token.
+   * Creates a JWT token for a specific persisted user but with overridden subject IDs. Use this
+   * when the user already exists in DB but needs subject access for the token.
    *
    * @param user       the persisted user entity (must have ID)
    * @param subjectIds the subject IDs to embed in the token
@@ -117,8 +116,8 @@ public abstract class AbstractIntegrationTest {
   }
 
   /**
-   * Creates a JWT authentication token with specified roles and subject assignments.
-   * Use this when testing subject access control for TEACHER role.
+   * Creates a JWT authentication token with specified roles and subject assignments. Use this when
+   * testing subject access control for TEACHER role.
    *
    * @param roles      the user roles to include in the token
    * @param subjectIds the list of subject IDs the user is assigned to
