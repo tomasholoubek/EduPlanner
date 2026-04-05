@@ -10,8 +10,8 @@ import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.entity.SubjectPlan;
 import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.User;
-import com.example.eduplannerbe.enums.SchoolMonth;
 import com.example.eduplannerbe.enums.Grade;
+import com.example.eduplannerbe.enums.SchoolMonth;
 import com.example.eduplannerbe.enums.Status;
 import com.example.eduplannerbe.enums.UserRole;
 import com.example.eduplannerbe.repository.SubjectPlanRepository;
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * Integration tests for SubjectPlanVersion approval workflow.
+ * Integrační testy pro schvalovací workflow verzí výukového plánu.
  */
 class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest {
 
@@ -47,7 +47,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldSubmitPlanForApproval() {
-    // Given - Create a teacher user and a draft plan
+    // Příprava - vytvoření učitele a plánu ve stavu DRAFT
     User teacher = UserTestBuilder.customUser("teacher1", "teacher1@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
@@ -58,7 +58,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     SubjectPlanVersion version = subjectPlanVersionRepository.save(
         SubjectPlanVersionTestBuilder.draft(subjectPlan, savedTeacher));
 
-    // When - Teacher submits the plan
+    // Akce - učitel odešle plán ke schválení
     SubjectPlanVersionDto responseBody = webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
         .header(AUTHORIZATION, getTokenForUserWithSubjects(savedTeacher, List.of(subject.getId())))
@@ -68,12 +68,13 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         .returnResult()
         .getResponseBody();
 
-    // Then - Status should be PENDING
+    // Ověření - stav musí být PENDING
     Assertions.assertNotNull(responseBody);
     Assertions.assertEquals(Status.PENDING, responseBody.getStatus());
 
-    // Verify in database
-    SubjectPlanVersion updated = subjectPlanVersionRepository.findById(version.getId()).orElseThrow();
+    // Ověření v databázi
+    SubjectPlanVersion updated = subjectPlanVersionRepository.findById(version.getId())
+        .orElseThrow();
     Assertions.assertEquals(Status.PENDING, updated.getStatus());
   }
 
@@ -100,12 +101,12 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldNotSubmitPlanCreatedByAnotherUser() {
-    // Given - Create a plan created by teacher1
+    // Příprava - vytvoření plánu od učitele 1
     User teacher1 = UserTestBuilder.customUser("teacher3", "teacher3@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher1 = userRepository.save(teacher1);
 
-    // Create a different teacher who will try to submit
+    // Vytvoření jiného učitele, který se pokusí plán odeslat
     User teacher2 = UserTestBuilder.customUser("teacher3b", "teacher3b@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher2 = userRepository.save(teacher2);
@@ -116,7 +117,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     SubjectPlanVersion version = subjectPlanVersionRepository.save(
         SubjectPlanVersionTestBuilder.draft(subjectPlan, savedTeacher1));
 
-    // When & Then - Teacher2 tries to submit, should fail with FORBIDDEN
+    // Akce a ověření - učitel 2 se pokusí odeslat plán, musí selhat s FORBIDDEN
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
         .header(AUTHORIZATION, getTokenForUser(savedTeacher2))
@@ -126,12 +127,13 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldApprovePlanAsHeadmaster() {
-    // Given - Create a pending plan
+    // Příprava - vytvoření plánu ve stavu PENDING
     User teacher = UserTestBuilder.customUser("teacher4", "teacher4@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
 
-    User headmaster = UserTestBuilder.customUser("headmaster1", "headmaster1@example.com", "password123",
+    User headmaster = UserTestBuilder.customUser("headmaster1", "headmaster1@example.com",
+        "password123",
         Set.of(UserRole.HEADMASTER));
     User savedHeadmaster = userRepository.save(headmaster);
 
@@ -145,7 +147,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         .approvalComment("Great plan!")
         .build();
 
-    // When - Headmaster approves
+    // Akce - ředitel schválí plán
     SubjectPlanVersionDto responseBody = webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/approve", version.getId())
         .header(AUTHORIZATION, getTokenForUser(savedHeadmaster))
@@ -156,7 +158,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         .returnResult()
         .getResponseBody();
 
-    // Then - Status should be APPROVED
+    // Ověření - stav musí být APPROVED
     Assertions.assertNotNull(responseBody);
     Assertions.assertEquals(Status.APPROVED, responseBody.getStatus());
     Assertions.assertTrue(responseBody.getApproved());
@@ -164,8 +166,9 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     Assertions.assertNotNull(responseBody.getApprovedBy());
     Assertions.assertNotNull(responseBody.getApprovedAt());
 
-    // Verify in database
-    SubjectPlanVersion updated = subjectPlanVersionRepository.findById(version.getId()).orElseThrow();
+    // Ověření v databázi
+    SubjectPlanVersion updated = subjectPlanVersionRepository.findById(version.getId())
+        .orElseThrow();
     Assertions.assertEquals(Status.APPROVED, updated.getStatus());
     Assertions.assertTrue(updated.getApproved());
     Assertions.assertEquals("Great plan!", updated.getApprovalComment());
@@ -173,7 +176,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldRejectPlanAsAdmin() {
-    // Given - Create a pending plan
+    // Příprava - vytvoření plánu ve stavu PENDING
     User teacher = UserTestBuilder.customUser("teacher5", "teacher5@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
@@ -192,7 +195,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         .rejectionReason("Missing learning outcomes")
         .build();
 
-    // When - Admin rejects
+    // Akce - administrátor zamítne plán
     SubjectPlanVersionDto responseBody = webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/reject", version.getId())
         .header(AUTHORIZATION, getTokenForUser(savedAdmin))
@@ -203,7 +206,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         .returnResult()
         .getResponseBody();
 
-    // Then - Status should be REJECTED
+    // Ověření - stav musí být REJECTED
     Assertions.assertNotNull(responseBody);
     Assertions.assertEquals(Status.REJECTED, responseBody.getStatus());
     Assertions.assertFalse(responseBody.getApproved());
@@ -211,8 +214,9 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     Assertions.assertNotNull(responseBody.getApprovedBy());
     Assertions.assertNotNull(responseBody.getApprovedAt());
 
-    // Verify in database
-    SubjectPlanVersion updated = subjectPlanVersionRepository.findById(version.getId()).orElseThrow();
+    // Ověření v databázi
+    SubjectPlanVersion updated = subjectPlanVersionRepository.findById(version.getId())
+        .orElseThrow();
     Assertions.assertEquals(Status.REJECTED, updated.getStatus());
     Assertions.assertFalse(updated.getApproved());
     Assertions.assertEquals("Missing learning outcomes", updated.getRejectionReason());
@@ -220,7 +224,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldFailToRejectWithoutReason() {
-    // Given - Create a pending plan
+    // Příprava - vytvoření plánu ve stavu PENDING
     User teacher = UserTestBuilder.customUser("teacher6", "teacher6@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
@@ -236,10 +240,10 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         SubjectPlanVersionTestBuilder.withStatus(subjectPlan, savedTeacher, Status.PENDING));
 
     RejectRequestDto rejectRequest = RejectRequestDto.builder()
-        .rejectionReason("")  // Empty reason
+        .rejectionReason("")  // Prázdný důvod zamítnutí
         .build();
 
-    // When & Then - Should fail with BAD_REQUEST
+    // Akce a ověření - musí selhat s BAD_REQUEST
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/reject", version.getId())
         .header(AUTHORIZATION, getTokenForUser(savedAdmin))
@@ -250,7 +254,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldFailApproveAsTeacher() {
-    // Given - Create a pending plan
+    // Příprava - vytvoření plánu ve stavu PENDING
     User teacher = UserTestBuilder.customUser("teacher7", "teacher7@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
@@ -269,7 +273,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         .approvalComment("Great plan!")
         .build();
 
-    // When & Then - Teacher tries to approve, should fail with FORBIDDEN
+    // Akce a ověření - učitel se pokusí schválit plán, musí selhat s FORBIDDEN
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/approve", version.getId())
         .header(AUTHORIZATION, getTokenForUser(savedTeacher2))
@@ -280,7 +284,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldGetPendingApprovalPlans() {
-    // Given - Create multiple plans with different statuses
+    // Příprava - vytvoření více plánů s různými stavy
     User teacher = UserTestBuilder.customUser("teacher8", "teacher8@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
@@ -298,11 +302,12 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     SubjectPlanVersion approvedVersion = subjectPlanVersionRepository.save(
         SubjectPlanVersionTestBuilder.withStatus(subjectPlan, savedTeacher, Status.APPROVED));
 
-    User headmaster = UserTestBuilder.customUser("headmaster2", "headmaster2@example.com", "password123",
+    User headmaster = UserTestBuilder.customUser("headmaster2", "headmaster2@example.com",
+        "password123",
         Set.of(UserRole.HEADMASTER));
     User savedHeadmaster = userRepository.save(headmaster);
 
-    // When - Headmaster gets pending approval plans
+    // Akce - ředitel načte plány čekající na schválení
     List<SubjectPlanVersionDto> responseBody = webTestClient.get()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/pending-approval")
         .header(AUTHORIZATION, getTokenForUser(savedHeadmaster))
@@ -312,7 +317,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
         .returnResult()
         .getResponseBody();
 
-    // Then - Should return only pending plans
+    // Ověření - musí vrátit pouze plány ve stavu PENDING
     Assertions.assertNotNull(responseBody);
     Assertions.assertEquals(2, responseBody.size());
     Assertions.assertTrue(responseBody.stream()
@@ -321,7 +326,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldNotSubmitPlanWithEmptyMonthlyPlans() {
-    // Given - Create a draft plan with empty monthly plans
+    // Příprava - vytvoření plánu ve stavu DRAFT s prázdnými měsíčními plány
     User teacher = UserTestBuilder.customUser("teacher10", "teacher10@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
@@ -332,7 +337,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     SubjectPlanVersion version = subjectPlanVersionRepository.save(
         SubjectPlanVersionTestBuilder.withMonthlyPlans(subjectPlan, savedTeacher, List.of()));
 
-    // When & Then - Should fail with BAD_REQUEST
+    // Akce a ověření - musí selhat s BAD_REQUEST
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
         .header(AUTHORIZATION, getTokenForUserWithSubjects(savedTeacher, List.of(subject.getId())))
@@ -342,7 +347,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldNotSubmitPlanWithMonthlyPlanWithoutTopics() {
-    // Given - Create a draft plan where one monthly plan has no topics
+    // Příprava - vytvoření plánu ve stavu DRAFT, kde jeden měsíční plán nemá témata
     User teacher = UserTestBuilder.customUser("teacher11", "teacher11@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
@@ -363,7 +368,7 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
     SubjectPlanVersion version = subjectPlanVersionRepository.save(
         SubjectPlanVersionTestBuilder.withMonthlyPlans(subjectPlan, savedTeacher, monthlyPlans));
 
-    // When & Then - Should fail with BAD_REQUEST
+    // Akce a ověření - musí selhat s BAD_REQUEST
     webTestClient.post()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/{id}/submit", version.getId())
         .header(AUTHORIZATION, getTokenForUserWithSubjects(savedTeacher, List.of(subject.getId())))
@@ -373,12 +378,12 @@ class SubjectPlanVersionApprovalIntegrationTest extends AbstractIntegrationTest 
 
   @Test
   void shouldFailGetPendingApprovalPlansAsTeacher() {
-    // Given - Create a teacher
+    // Příprava - vytvoření učitele
     User teacher = UserTestBuilder.customUser("teacher9", "teacher9@example.com", "password123",
         Set.of(UserRole.TEACHER));
     User savedTeacher = userRepository.save(teacher);
 
-    // When & Then - Teacher tries to get pending approval plans, should fail with FORBIDDEN
+    // Akce a ověření - učitel se pokusí načíst plány ke schválení, musí selhat s FORBIDDEN
     webTestClient.get()
         .uri(apiConfig.getApiPrefix() + "/subject-plan-version/pending-approval")
         .header(AUTHORIZATION, getTokenForUser(savedTeacher))

@@ -49,27 +49,27 @@ public class UserTestBuilder {
   }
 
   /**
-   * Creates a User with ADMIN role.
+   * Vytvoří uživatele s rolí ADMIN.
    *
-   * @return User with ADMIN role
+   * @return uživatel s rolí ADMIN
    */
   public static User admin() {
     return withRole(UserRole.ADMIN);
   }
 
   /**
-   * Creates a User with HEADMASTER role.
+   * Vytvoří uživatele s rolí HEADMASTER.
    *
-   * @return User with HEADMASTER role
+   * @return uživatel s rolí HEADMASTER
    */
   public static User headmaster() {
     return withRole(UserRole.HEADMASTER);
   }
 
   /**
-   * Creates a User with TEACHER role.
+   * Vytvoří uživatele s rolí TEACHER.
    *
-   * @return User with TEACHER role
+   * @return uživatel s rolí TEACHER
    */
   public static User teacher() {
     return withRole(UserRole.TEACHER);
