@@ -5,7 +5,7 @@ Webová aplikace pro tvorbu a správu školních vzdělávacích plánů (témat
 ## Požadavky
 
 - [Docker](https://www.docker.com/) a Docker Compose (pro backend)
-- [Node.js](https://nodejs.org/) (pro frontend)
+- [Node.js](https://nodejs.org/) 18 nebo novější (pro frontend)
 
 ## Spuštění
 
