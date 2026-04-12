@@ -39,7 +39,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles 
     const hasRequiredRole = allowedRoles.some(role => user.roles.includes(role));
 
     if (!hasRequiredRole) {
-      // User doesn't have required role, redirect to dashboard
+      // Uzivatel nema pozadovanou roli a je presmerovan na domovskou stranku
       return <Navigate to="/" replace />;
     }
   }

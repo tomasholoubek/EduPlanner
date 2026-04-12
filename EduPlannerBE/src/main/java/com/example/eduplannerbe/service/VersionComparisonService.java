@@ -278,7 +278,6 @@ public class VersionComparisonService {
 
     List<TopicDiffDto> diffs = new ArrayList<>();
 
-    // Process source topics (UNCHANGED, MODIFIED, REMOVED)
     for (Map.Entry<String, Topic> entry : sourceByTitle.entrySet()) {
       String title = entry.getKey();
       Topic sourceTopic = entry.getValue();
@@ -308,7 +307,6 @@ public class VersionComparisonService {
       }
     }
 
-    // Process added topics (only in target)
     for (Map.Entry<String, Topic> entry : targetByTitle.entrySet()) {
       if (!sourceByTitle.containsKey(entry.getKey())) {
         diffs.add(TopicDiffDto.builder()
