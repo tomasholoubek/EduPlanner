@@ -22,4 +22,5 @@ public class ExportConfig extends AbstractEntity {
   private TitlePageSettings titlePageSettings;
   private Boolean includePageNumbers;
   private PageOrientation pageOrientation;
+  private String introductionContent;
 }

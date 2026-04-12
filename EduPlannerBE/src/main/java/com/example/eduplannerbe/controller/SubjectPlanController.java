@@ -1,9 +1,11 @@
 package com.example.eduplannerbe.controller;
 
-import com.example.eduplannerbe.dto.SubjectPlanDto;
+import com.example.eduplannerbe.dto.subjectplan.SubjectPlanDto;
 import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.facade.SubjectPlanFacade;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -25,13 +27,24 @@ public class SubjectPlanController {
   private final SubjectPlanFacade facade;
 
   @GetMapping
-  @Operation(summary = "Get all subject plans", description = "Returns all subject plans. For TEACHER role, returns only plans for assigned subjects.")
+  @Operation(summary = "Získat všechny výukové plány", description = "Vrátí všechny výukové plány. Role TEACHER vidí pouze plány pro přiřazené předměty.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Seznam plánů vrácen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token")
+  })
   public ResponseEntity<List<SubjectPlanDto>> getAllSubjectPlans() {
     return ResponseEntity.ok(facade.getAllSubjectPlans());
   }
 
   @PostMapping("/subject/{subjectId}/school-year/{schoolYear}/grade/{grade}")
-  @Operation(summary = "Create a new subject plan", description = "Creates a new subject plan and returns its DTO.")
+  @Operation(summary = "Vytvořit výukový plán",
+      description = "Vytvoří nový výukový plán pro zadaný předmět, školní rok a ročník. Role TEACHER vyžaduje existenci záznamu v osnovách.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "201", description = "Plán vytvořen"),
+      @ApiResponse(responseCode = "400", description = "Neplatná data nebo plán pro tuto kombinaci již existuje"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Předmět/rok/ročník není v osnovách (pro TEACHER)")
+  })
   public ResponseEntity<SubjectPlanDto> createSubjectPlan(
       @PathVariable String subjectId,
       @PathVariable Integer schoolYear,
@@ -42,13 +55,24 @@ public class SubjectPlanController {
   }
 
   @GetMapping("/{id}")
-  @Operation(summary = "Get subject plan by ID", description = "Returns details of a subject plan with given id.")
+  @Operation(summary = "Získat výukový plán podle ID", description = "Vrátí detail výukového plánu se zadaným ID.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Plán nalezen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Předmět není přiřazen přihlášenému učiteli"),
+      @ApiResponse(responseCode = "404", description = "Plán nenalezen")
+  })
   public ResponseEntity<SubjectPlanDto> getSubjectPlanById(@PathVariable String id) {
     return ResponseEntity.ok(facade.getSubjectPlanById(id));
   }
 
   @GetMapping("/subject/{subjectId}/school-year/{schoolYear}")
-  @Operation(summary = "Get all subject plans by subject ID and school year", description = "Returns a list of all subject plans for a given subject and school year.")
+  @Operation(summary = "Získat plány pro předmět a školní rok", description = "Vrátí všechny výukové plány pro zadaný předmět a školní rok.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Seznam plánů vrácen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Předmět není přiřazen přihlášenému učiteli")
+  })
   public ResponseEntity<List<SubjectPlanDto>> getAllSubjectPlansBySubjectIdAndSchoolYear(
       @PathVariable String subjectId, @PathVariable Integer schoolYear) {
     return ResponseEntity.ok(
@@ -56,7 +80,13 @@ public class SubjectPlanController {
   }
 
   @DeleteMapping("/{id}")
-  @Operation(summary = "Delete subject plan by ID", description = "Deletes a subject plan with given id.")
+  @Operation(summary = "Smazat výukový plán", description = "Smaže výukový plán včetně všech jeho verzí.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "204", description = "Plán smazán"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Předmět není přiřazen přihlášenému učiteli"),
+      @ApiResponse(responseCode = "404", description = "Plán nenalezen")
+  })
   public ResponseEntity<Void> deleteSubjectPlan(@PathVariable String id) {
     facade.deleteSubjectPlan(id);
     return new ResponseEntity<>(HttpStatus.NO_CONTENT);

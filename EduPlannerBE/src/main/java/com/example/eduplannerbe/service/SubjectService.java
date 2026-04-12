@@ -20,6 +20,13 @@ public class SubjectService {
   private final SubjectRepository subjectRepository;
   private final SubjectAccessValidator subjectAccessValidator;
 
+  /**
+   * Vytvoří nový předmět. Ověří, že předmět se stejným názvem ještě neexistuje.
+   *
+   * @param subject předmět k vytvoření
+   * @return uložený předmět
+   * @throws EduPlannerException pokud předmět se stejným názvem již existuje (HTTP 409)
+   */
   public Subject createSubject(Subject subject) {
     Optional<Subject> existingSubject = subjectRepository.findByName(subject.getName());
     if (existingSubject.isPresent()) {
@@ -30,6 +37,12 @@ public class SubjectService {
     return subjectRepository.save(subject);
   }
 
+  /**
+   * Vrátí seznam všech předmětů seřazených dle české abecedy.
+   * Učitelé obdrží pouze předměty, které mají přiřazeny.
+   *
+   * @return seznam předmětů
+   */
   public List<Subject> getAllSubjects() {
     List<Subject> subjects = subjectRepository.findAll();
     if (AuthUtil.isCurrentUserTeacher()) {
@@ -43,6 +56,13 @@ public class SubjectService {
     return subjects;
   }
 
+  /**
+   * Vrátí předmět podle ID. Ověří přístupová práva aktuálního uživatele k danému předmětu.
+   *
+   * @param id ID předmětu
+   * @return nalezený předmět
+   * @throws EduPlannerException pokud předmět neexistuje (HTTP 404) nebo uživatel nemá přístup
+   */
   public Subject getSubjectById(String id) {
     Subject subject = subjectRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
@@ -51,6 +71,13 @@ public class SubjectService {
     return subject;
   }
 
+  /**
+   * Aktualizuje existující předmět. Ověří přístupová práva aktuálního uživatele.
+   *
+   * @param subject předmět s aktualizovanými daty (musí obsahovat platné ID)
+   * @return uložený předmět
+   * @throws EduPlannerException pokud uživatel nemá přístup k danému předmětu
+   */
   public Subject updateSubject(Subject subject) {
     subjectAccessValidator.validateSubjectAccess(subject.getId());
     return subjectRepository.save(subject);

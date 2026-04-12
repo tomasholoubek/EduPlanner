@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.mapper;
 
-import com.example.eduplannerbe.dto.SubjectDto;
+import com.example.eduplannerbe.dto.subject.SubjectDto;
 import com.example.eduplannerbe.dto.user.UserCreateDto;
 import com.example.eduplannerbe.dto.user.UserDto;
 import com.example.eduplannerbe.dto.user.UserUpdateDto;

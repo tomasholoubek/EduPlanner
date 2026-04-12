@@ -1,6 +1,7 @@
 package com.example.eduplannerbe;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import com.example.eduplannerbe.configuration.ApiConfig;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.UserRole;
 import com.example.eduplannerbe.security.JwtTokenProvider;
@@ -40,7 +41,7 @@ public abstract class AbstractIntegrationTest {
   @Autowired
   protected JwtTokenProvider jwtTokenProvider;
   @Autowired
-  protected com.example.eduplannerbe.config.ApiConfig apiConfig;
+  protected ApiConfig apiConfig;
 
   @DynamicPropertySource
   static void registerMongoProperties(DynamicPropertyRegistry registry) {
@@ -57,21 +58,21 @@ public abstract class AbstractIntegrationTest {
   }
 
   /**
-   * Creates a JWT authentication token for testing purposes with default TEACHER role. The token is
-   * self-contained and does not require a user to exist in the database.
+   * Vytvoří JWT autentizační token pro testovací účely s výchozí rolí TEACHER. Token je soběstačný
+   * a nevyžaduje existenci uživatele v databázi.
    *
-   * @return a Bearer token string
+   * @return Bearer token string
    */
   protected String getToken() {
     return getTokenWithRoles(Set.of(UserRole.TEACHER));
   }
 
   /**
-   * Creates a JWT authentication token for testing purposes with the specified roles. The token is
-   * self-contained and does not require a user to exist in the database.
+   * Vytvoří JWT autentizační token pro testovací účely se zadanými rolemi. Token je soběstačný a
+   * nevyžaduje existenci uživatele v databázi.
    *
-   * @param roles the user roles to include in the token
-   * @return a Bearer token string
+   * @param roles role uživatele vložené do tokenu
+   * @return Bearer token string
    */
   protected String getTokenWithRoles(Set<UserRole> roles) {
 
@@ -82,17 +83,16 @@ public abstract class AbstractIntegrationTest {
         .isActive(true)
         .build();
 
-    // Generate JWT token (no need to save user to database)
     String token = jwtTokenProvider.generateToken(user);
     return "Bearer " + token;
   }
 
   /**
-   * Creates a JWT authentication token for a specific user from the database.
-   * Use this when the service layer needs to access the current user with ID.
+   * Vytvoří JWT autentizační token pro konkrétního uživatele z databáze. Použijte, když servisní
+   * vrstva potřebuje přistupovat k aktuálnímu uživateli s ID.
    *
-   * @param user the user entity (must be persisted in database with ID)
-   * @return a Bearer token string
+   * @param user entita uživatele (musí být uložena v databázi s ID)
+   * @return Bearer token string
    */
   protected String getTokenForUser(User user) {
     String token = jwtTokenProvider.generateToken(user);
@@ -100,12 +100,12 @@ public abstract class AbstractIntegrationTest {
   }
 
   /**
-   * Creates a JWT token for a specific persisted user but with overridden subject IDs.
-   * Use this when the user already exists in DB but needs subject access for the token.
+   * Vytvoří JWT token pro konkrétního uloženého uživatele s přepsanými ID předmětů. Použijte, když
+   * uživatel již existuje v databázi, ale token potřebuje přístup k předmětům.
    *
-   * @param user       the persisted user entity (must have ID)
-   * @param subjectIds the subject IDs to embed in the token
-   * @return a Bearer token string
+   * @param user       uložená entita uživatele (musí mít ID)
+   * @param subjectIds ID předmětů vložená do tokenu
+   * @return Bearer token string
    */
   protected String getTokenForUserWithSubjects(User user, List<String> subjectIds) {
     User userWithSubjects = user.toBuilder()
@@ -116,12 +116,12 @@ public abstract class AbstractIntegrationTest {
   }
 
   /**
-   * Creates a JWT authentication token with specified roles and subject assignments.
-   * Use this when testing subject access control for TEACHER role.
+   * Vytvoří JWT autentizační token se zadanými rolemi a přiřazenými předměty. Použijte pro
+   * testování přístupového řízení k předmětům pro roli TEACHER.
    *
-   * @param roles      the user roles to include in the token
-   * @param subjectIds the list of subject IDs the user is assigned to
-   * @return a Bearer token string
+   * @param roles      role uživatele vložené do tokenu
+   * @param subjectIds seznam ID předmětů přiřazených uživateli
+   * @return Bearer token string
    */
   protected String getTokenWithRolesAndSubjects(Set<UserRole> roles, List<String> subjectIds) {
     User user = User.builder()

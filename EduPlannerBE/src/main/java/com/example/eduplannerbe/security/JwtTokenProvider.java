@@ -6,9 +6,7 @@ import com.example.eduplannerbe.util.TimeUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import jakarta.annotation.PostConstruct;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.PublicKey;
@@ -22,7 +20,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -33,20 +30,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtTokenProvider {
 
+  private static final String CLAIM_ROLES = "roles";
+  private static final String CLAIM_EMAIL = "email";
+  private static final String CLAIM_USER_ID = "userId";
+  private static final String CLAIM_NAME = "name";
+  private static final String CLAIM_SUBJECT_IDS = "subjectIds";
+  private final ResourceLoader resourceLoader;
   @Value("${jwt.private-key}")
   private String privateKeyPath;
-
   @Value("${jwt.public-key}")
   private String publicKeyPath;
-
   @Value("${jwt.expiration-hours}")
   private long jwtExpirationHours;
-
   @Value("${jwt.refresh-expiration-hours}")
   private long refreshExpirationHours;
-
-  private final ResourceLoader resourceLoader;
-
   private PrivateKey privateKey;
   private PublicKey publicKey;
 
@@ -86,18 +83,18 @@ public class JwtTokenProvider {
       UserDetails userDetails,
       long expiration
   ) {
-    // Add roles to JWT claims
+
     List<String> roles = userDetails.getAuthorities().stream()
         .map(GrantedAuthority::getAuthority)
         .collect(Collectors.toList());
-    extraClaims.put("roles", roles);
+    extraClaims.put(CLAIM_ROLES, roles);
 
-    // Add email, userId, name and subjectIds to JWT claims if User instance
     if (userDetails instanceof User user) {
-      extraClaims.put("email", user.getEmail());
-      extraClaims.put("userId", user.getId());
-      extraClaims.put("name", user.getName());
-      extraClaims.put("subjectIds", user.getSubjectIds() != null ? user.getSubjectIds() : List.of());
+      extraClaims.put(CLAIM_EMAIL, user.getEmail());
+      extraClaims.put(CLAIM_USER_ID, user.getId());
+      extraClaims.put(CLAIM_NAME, user.getName());
+      extraClaims.put(CLAIM_SUBJECT_IDS,
+          user.getSubjectIds() != null ? user.getSubjectIds() : List.of());
     }
 
     return Jwts
@@ -116,8 +113,8 @@ public class JwtTokenProvider {
   }
 
   /**
-   * Extracts user details directly from JWT token without database lookup.
-   * Returns null if token is invalid or expired.
+   * Extracts user details directly from JWT token without database lookup. Returns null if token is
+   * invalid or expired.
    *
    * @param token JWT token
    * @return UserDetails object or null if token is invalid
@@ -130,15 +127,15 @@ public class JwtTokenProvider {
 
       Claims claims = extractAllClaims(token);
       String username = claims.getSubject();
-      String email = claims.get("email", String.class);
-      String userId = claims.get("userId", String.class);
-      String name = claims.get("name", String.class);
+      String email = claims.get(CLAIM_EMAIL, String.class);
+      String userId = claims.get(CLAIM_USER_ID, String.class);
+      String name = claims.get(CLAIM_NAME, String.class);
 
       @SuppressWarnings("unchecked")
-      List<String> roleStrings = claims.get("roles", List.class);
+      List<String> roleStrings = claims.get(CLAIM_ROLES, List.class);
 
       @SuppressWarnings("unchecked")
-      List<String> subjectIds = claims.get("subjectIds", List.class);
+      List<String> subjectIds = claims.get(CLAIM_SUBJECT_IDS, List.class);
 
       // Convert role strings back to UserRole enum (remove "ROLE_" prefix)
       Set<UserRole> roles = roleStrings.stream()

@@ -18,10 +18,22 @@ public class ExportConfigService {
   private final ExportConfigRepository exportConfigRepository;
   private final ExportMapper exportMapper;
 
+  /**
+   * Vrátí aktuální konfiguraci exportu, pokud existuje.
+   *
+   * @return {@link Optional} s konfigurací exportu, nebo prázdný pokud konfigurace ještě nebyla vytvořena
+   */
   public Optional<ExportSettingsDto> getConfig() {
     return exportConfigRepository.findFirstBy().map(exportMapper::mapToDto);
   }
 
+  /**
+   * Vytvoří novou konfiguraci exportu. V systému může existovat nejvýše jedna konfigurace.
+   *
+   * @param settings DTO s nastavením exportu
+   * @return uložená konfigurace exportu
+   * @throws EduPlannerException pokud konfigurace již existuje (HTTP 409)
+   */
   public ExportSettingsDto createConfig(ExportSettingsDto settings) {
     if (exportConfigRepository.findFirstBy().isPresent()) {
       throw new EduPlannerException(HttpStatus.CONFLICT, EduPlannerErrorKey.GENERIC_ERROR,
@@ -31,6 +43,13 @@ public class ExportConfigService {
     return exportMapper.mapToDto(exportConfigRepository.save(config));
   }
 
+  /**
+   * Aktualizuje existující konfiguraci exportu.
+   *
+   * @param settings DTO s novým nastavením exportu
+   * @return aktualizovaná konfigurace exportu
+   * @throws EduPlannerException pokud konfigurace ještě neexistuje (HTTP 404)
+   */
   public ExportSettingsDto updateConfig(ExportSettingsDto settings) {
     ExportConfig config = exportConfigRepository.findFirstBy()
         .orElseThrow(() -> new EduPlannerException(HttpStatus.NOT_FOUND,

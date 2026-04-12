@@ -5,16 +5,16 @@ import com.example.eduplannerbe.enums.Grade;
 import java.util.List;
 
 /**
- * Test builder for Subject entity.
+ * Testovací builder pro entitu Subject.
  * <p>
- * Provides convenient methods to create Subject instances for testing.
+ * Poskytuje pomocné metody pro vytváření instancí Subject v testech.
  */
 public class SubjectTestBuilder {
 
   /**
-   * Creates a minimal Subject with all required fields for database persistence.
+   * Vytvoří minimální Subject se všemi povinnými poli pro uložení do databáze.
    *
-   * @return Subject with basic data
+   * @return Subject se základními daty
    */
   public static Subject minimal(String name) {
     return Subject.builder()

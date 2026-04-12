@@ -22,7 +22,7 @@ import {
 } from '@mui/icons-material';
 import {useVersionComparison} from '../hooks';
 import {getMonthLabel} from '../constants/months';
-import {DiffSegmentDto, MonthlyPlanDiffDto, TopicDiffDto} from '../types/versionComparison';
+import {DiffSegmentDto, FieldChangeDto, MonthlyPlanDiffDto, TopicDiffDto} from '../api/models';
 import {t} from '../utils';
 
 interface VersionComparisonDialogProps {
@@ -45,19 +45,20 @@ function groupDiffSegments(segments: DiffSegmentDto[]): GroupedSegment[] {
       ? result[result.length - 1] as {type: 'change'; deletes: string[]; inserts: string[]}
       : null;
 
+    const text = seg.text ?? '';
     if (seg.type === 'DELETE') {
-      if (lastChange) lastChange.deletes.push(seg.text);
-      else result.push({type: 'change', deletes: [seg.text], inserts: []});
+      if (lastChange) lastChange.deletes.push(text);
+      else result.push({type: 'change', deletes: [text], inserts: []});
     } else if (seg.type === 'INSERT') {
-      if (lastChange) lastChange.inserts.push(seg.text);
-      else result.push({type: 'change', deletes: [], inserts: [seg.text]});
+      if (lastChange) lastChange.inserts.push(text);
+      else result.push({type: 'change', deletes: [], inserts: [text]});
     } else {
       // Absorb whitespace-only gaps between changes so they render as one block
-      if (lastChange && /^\s+$/.test(seg.text) && i + 1 < segments.length && segments[i + 1].type !== 'EQUAL') {
-        lastChange.deletes.push(seg.text);
-        lastChange.inserts.push(seg.text);
+      if (lastChange && /^\s+$/.test(text) && i + 1 < segments.length && segments[i + 1].type !== 'EQUAL') {
+        lastChange.deletes.push(text);
+        lastChange.inserts.push(text);
       } else {
-        result.push({type: 'equal', text: seg.text});
+        result.push({type: 'equal', text});
       }
     }
   }
@@ -118,11 +119,11 @@ const InlineDiff: React.FC<{ segments: DiffSegmentDto[] }> = ({segments}) => {
   );
 };
 
-const FieldDiff: React.FC<{ label: string; field: { changed: boolean; sourceValue?: string; targetValue?: string; diffSegments?: DiffSegmentDto[] } }> = ({
+const FieldDiff: React.FC<{ label: string; field: FieldChangeDto | undefined }> = ({
   label,
   field,
 }) => {
-  if (!field.changed) return null;
+  if (!field?.changed) return null;
 
   return (
     <Box sx={{mb: 2}}>
@@ -195,7 +196,7 @@ const TopicDiffRow: React.FC<{ topic: TopicDiffDto }> = ({topic}) => {
     },
   };
 
-  const style = styleMap[topic.changeType] || styleMap.UNCHANGED;
+  const style = styleMap[topic.changeType ?? 'UNCHANGED'] || styleMap.UNCHANGED;
 
   return (
     <Box
@@ -294,12 +295,12 @@ const MonthDiff: React.FC<{ diff: MonthlyPlanDiffDto }> = ({diff}) => {
           field={diff.outcome}
         />
 
-        {diff.topicDiffs.length > 0 && (
+        {(diff.topicDiffs?.length ?? 0) > 0 && (
           <Box sx={{mt: 1}}>
             <Typography variant="subtitle2" color="text.secondary" sx={{mb: 1}}>
               {t('subjectPlanVersions.form.topics')}
             </Typography>
-            {diff.topicDiffs.map((topic, idx) => (
+            {diff.topicDiffs?.map((topic, idx) => (
               <TopicDiffRow key={idx} topic={topic}/>
             ))}
           </Box>
@@ -376,7 +377,7 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
             {/* Summary chips */}
             <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3}}>
               <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.added')}: ${data.summary.topicsAdded}`}
+                label={`${t('subjectPlanVersions.comparison.summary.added')}: ${data.summary?.topicsAdded}`}
                 size="small"
                 sx={{
                   fontWeight: 600,
@@ -385,7 +386,7 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
                 }}
               />
               <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.modified')}: ${data.summary.topicsModified}`}
+                label={`${t('subjectPlanVersions.comparison.summary.modified')}: ${data.summary?.topicsModified}`}
                 size="small"
                 sx={{
                   fontWeight: 600,
@@ -394,7 +395,7 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
                 }}
               />
               <Chip
-                label={`${t('subjectPlanVersions.comparison.summary.removed')}: ${data.summary.topicsRemoved}`}
+                label={`${t('subjectPlanVersions.comparison.summary.removed')}: ${data.summary?.topicsRemoved}`}
                 size="small"
                 sx={{
                   fontWeight: 600,
@@ -415,7 +416,7 @@ const VersionComparisonDialog: React.FC<VersionComparisonDialogProps> = ({
                 '&::-webkit-scrollbar-thumb': {bg: 'divider', borderRadius: '4px'},
               }}
             >
-              {data.monthlyPlanDiffs.map((diff, idx) => (
+              {data.monthlyPlanDiffs?.map((diff, idx) => (
                 <MonthDiff key={idx} diff={diff}/>
               ))}
             </Box>

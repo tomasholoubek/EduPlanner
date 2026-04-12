@@ -23,6 +23,11 @@ public class SubjectPlanService {
   private final SubjectAccessValidator subjectAccessValidator;
   private final CurriculumService curriculumService;
 
+  /**
+   * Vrátí seznam všech výukových plánů. Učitelé obdrží pouze plány pro předměty, které mají přiřazeny.
+   *
+   * @return seznam výukových plánů
+   */
   public List<SubjectPlan> getAllSubjectPlans() {
     if (AuthUtil.isCurrentUserTeacher()) {
       List<String> subjectIds = AuthUtil.getCurrentUserSubjectIds();
@@ -31,6 +36,14 @@ public class SubjectPlanService {
     return subjectPlanRepository.findAll();
   }
 
+  /**
+   * Vytvoří nový výukový plán. Ověří validitu plánu, přístup k předmětu a pro učitele
+   * také existenci záznamu v osnovách pro daný předmět, školní rok a ročník.
+   *
+   * @param subjectPlan plán k vytvoření
+   * @return uložený výukový plán
+   * @throws EduPlannerException při chybě validace nebo neexistenci záznamu v osnovách (HTTP 403)
+   */
   public SubjectPlan createSubjectPlan(SubjectPlan subjectPlan) {
     subjectPlanValidator.validateCreate(subjectPlan);
     subjectAccessValidator.validateSubjectAccess(subjectPlan.getSubject().getId());
@@ -44,6 +57,13 @@ public class SubjectPlanService {
     return subjectPlanRepository.save(subjectPlan);
   }
 
+  /**
+   * Vrátí výukový plán podle ID. Ověří přístupová práva aktuálního uživatele k danému předmětu.
+   *
+   * @param id ID výukového plánu
+   * @return nalezený výukový plán
+   * @throws EduPlannerException pokud plán neexistuje (HTTP 404) nebo uživatel nemá přístup
+   */
   public SubjectPlan getSubjectPlanById(String id) {
     SubjectPlan subjectPlan = subjectPlanRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
@@ -52,6 +72,14 @@ public class SubjectPlanService {
     return subjectPlan;
   }
 
+  /**
+   * Vrátí předmětové plány filtrované podle ID předmětu a školního roku.
+   *
+   * @param subjectId  ID předmětu
+   * @param schoolYear školní rok (např. 2024)
+   * @return seznam výukových plánů odpovídajících kritériím
+   * @throws EduPlannerException pokud uživatel nemá přístup k danému předmětu
+   */
   public List<SubjectPlan> getSubjectPlansBySubjectIdAndSchoolYear(String subjectId,
       Integer schoolYear) {
     subjectAccessValidator.validateSubjectAccess(subjectId);
@@ -59,6 +87,12 @@ public class SubjectPlanService {
   }
 
   @Transactional
+  /**
+   * Smaže výukový plán včetně všech jeho verzí.
+   *
+   * @param id ID výukového plánu k odstranění
+   * @throws EduPlannerException pokud plán neexistuje (HTTP 404) nebo uživatel nemá přístup k předmětu
+   */
   public void deleteSubjectPlan(String id) {
     SubjectPlan subjectPlan = subjectPlanRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,

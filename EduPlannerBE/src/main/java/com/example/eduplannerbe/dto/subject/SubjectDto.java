@@ -1,4 +1,4 @@
-package com.example.eduplannerbe.dto;
+package com.example.eduplannerbe.dto.subject;
 
 import com.example.eduplannerbe.enums.Grade;
 import jakarta.validation.constraints.NotBlank;

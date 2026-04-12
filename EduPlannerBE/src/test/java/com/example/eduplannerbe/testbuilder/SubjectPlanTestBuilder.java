@@ -8,17 +8,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Test builder for SubjectPlan entity.
+ * Testovací builder pro entitu SubjectPlan.
  *
- * Provides convenient methods to create SubjectPlan instances for testing.
+ * Poskytuje pomocné metody pro vytváření instancí SubjectPlan v testech.
  */
 public class SubjectPlanTestBuilder {
 
   /**
-   * Creates a minimal SubjectPlan with all required fields for database persistence.
+   * Vytvoří minimální SubjectPlan se všemi povinnými poli pro uložení do databáze.
    *
-   * @param subject the subject (must be persisted first)
-   * @return SubjectPlan with basic data
+   * @param subject předmět (musí být nejprve uložen do databáze)
+   * @return SubjectPlan se základními daty
    */
   public static SubjectPlan minimal(Subject subject) {
     return SubjectPlan.builder()
@@ -30,11 +30,11 @@ public class SubjectPlanTestBuilder {
   }
 
   /**
-   * Creates a SubjectPlan with specific school year.
+   * Vytvoří SubjectPlan s konkrétním školním rokem.
    *
-   * @param subject the subject
-   * @param schoolYear the school year
-   * @return SubjectPlan with specified school year
+   * @param subject    předmět
+   * @param schoolYear školní rok
+   * @return SubjectPlan se zadaným školním rokem
    */
   public static SubjectPlan withSchoolYear(Subject subject, Integer schoolYear) {
     return SubjectPlan.builder()
@@ -46,11 +46,11 @@ public class SubjectPlanTestBuilder {
   }
 
   /**
-   * Creates a SubjectPlan with specific grade.
+   * Vytvoří SubjectPlan s konkrétním ročníkem.
    *
-   * @param subject the subject
-   * @param grade the grade
-   * @return SubjectPlan with specified grade
+   * @param subject předmět
+   * @param grade   ročník
+   * @return SubjectPlan se zadaným ročníkem
    */
   public static SubjectPlan withGrade(Subject subject, Grade grade) {
     return SubjectPlan.builder()
@@ -62,11 +62,11 @@ public class SubjectPlanTestBuilder {
   }
 
   /**
-   * Creates a SubjectPlan with versions.
+   * Vytvoří SubjectPlan se seznamem verzí.
    *
-   * @param subject the subject
-   * @param versions the list of versions
-   * @return SubjectPlan with specified versions
+   * @param subject  předmět
+   * @param versions seznam verzí
+   * @return SubjectPlan se zadanými verzemi
    */
   public static SubjectPlan withVersions(Subject subject, List<SubjectPlanVersion> versions) {
     return SubjectPlan.builder()
@@ -78,12 +78,12 @@ public class SubjectPlanTestBuilder {
   }
 
   /**
-   * Creates a SubjectPlan with custom parameters.
+   * Vytvoří SubjectPlan s vlastními parametry.
    *
-   * @param subject the subject
-   * @param schoolYear the school year
-   * @param grade the grade
-   * @return SubjectPlan with specified parameters
+   * @param subject    předmět
+   * @param schoolYear školní rok
+   * @param grade      ročník
+   * @return SubjectPlan se zadanými parametry
    */
   public static SubjectPlan withParams(Subject subject, Integer schoolYear, Grade grade) {
     return SubjectPlan.builder()

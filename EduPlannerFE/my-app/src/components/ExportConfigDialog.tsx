@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -16,10 +16,13 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { Download as DownloadIcon, UploadFile as UploadFileIcon, Visibility as VisibilityIcon } from '@mui/icons-material';
 import { ExportControllerApi } from '../api/apis';
 import { ExportSettingsDto } from '../api/models';
 import { getApiConfig, getApiConfigSilent } from '../api/apiConfig';
 import { t } from '../utils';
+import PdfPreviewDialog from './PdfPreviewDialog';
+import { useExport } from '../hooks/useExport';
 
 interface ExportConfigDialogProps {
   open: boolean;
@@ -45,6 +48,9 @@ const ExportConfigDialog: React.FC<ExportConfigDialogProps> = ({ open, onClose }
   const [exists, setExists] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { previewIntroductionPdf, pdfUrl, clearPreview, loading: previewLoading, error: previewError } = useExport();
 
   useEffect(() => {
     if (!open) return;
@@ -83,6 +89,36 @@ const ExportConfigDialog: React.FC<ExportConfigDialogProps> = ({ open, onClose }
 
   const setField = (field: keyof ExportSettingsDto, value: unknown) =>
     setSettings(prev => ({ ...prev, [field]: value }));
+
+  const handleLoadFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setField('introductionContent', event.target?.result as string ?? '');
+    };
+    reader.readAsText(file, 'UTF-8');
+    e.target.value = '';
+  };
+
+  const handleDownloadTex = () => {
+    const content = settings.introductionContent ?? '';
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'uvod.tex';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePreview = async () => {
+    clearPreview();
+    setPreviewOpen(true);
+    await previewIntroductionPdf(settings.introductionContent ?? '');
+  };
 
   const setTitleField = (field: string, value: string) =>
     setSettings(prev => ({
@@ -182,9 +218,69 @@ const ExportConfigDialog: React.FC<ExportConfigDialogProps> = ({ open, onClose }
                 />
               </>
             )}
+            <Divider />
+            <Typography variant="subtitle2" color="text.secondary">
+              {t('exportConfig.introductionSection')}
+            </Typography>
+            <TextField
+              label={t('exportConfig.introductionContent')}
+              size="small"
+              multiline
+              rows={6}
+              placeholder={t('exportConfig.introductionPlaceholder')}
+              value={settings.introductionContent ?? ''}
+              onChange={e => setField('introductionContent', e.target.value)}
+              inputProps={{ style: { fontFamily: 'monospace', fontSize: 13 } }}
+            />
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".tex"
+                style={{ display: 'none' }}
+                onChange={handleLoadFile}
+              />
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<UploadFileIcon />}
+                onClick={() => fileInputRef.current?.click()}
+                sx={{ textTransform: 'none' }}
+              >
+                {t('exportConfig.introductionLoadFile')}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<DownloadIcon />}
+                onClick={handleDownloadTex}
+                disabled={!settings.introductionContent}
+                sx={{ textTransform: 'none' }}
+              >
+                {t('exportConfig.introductionDownload')}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<VisibilityIcon />}
+                onClick={handlePreview}
+                disabled={!settings.introductionContent || previewLoading}
+                sx={{ textTransform: 'none' }}
+              >
+                {t('exportConfig.introductionPreview')}
+              </Button>
+            </Box>
           </Box>
         )}
       </DialogContent>
+      <PdfPreviewDialog
+        open={previewOpen}
+        url={pdfUrl}
+        onClose={() => { setPreviewOpen(false); clearPreview(); }}
+        loading={previewLoading}
+        error={previewError}
+        title={t('exportConfig.introductionPreviewTitle')}
+      />
       <DialogActions>
         <Button onClick={onClose} sx={{ textTransform: 'none' }}>{t('common.actions.cancel')}</Button>
         <Button

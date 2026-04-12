@@ -34,4 +34,9 @@ public class ExportSettingsDto {
    * Page orientation (PORTRAIT or LANDSCAPE). Default is LANDSCAPE if not specified.
    */
   private PageOrientation pageOrientation;
+
+  /**
+   * LaTeX content for the introduction page inserted before grade sections in bulk export.
+   */
+  private String introductionContent;
 }

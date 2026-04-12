@@ -2,7 +2,7 @@ package com.example.eduplannerbe.controller;
 
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import com.example.eduplannerbe.AbstractIntegrationTest;
-import com.example.eduplannerbe.dto.SubjectDto;
+import com.example.eduplannerbe.dto.subject.SubjectDto;
 import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.enums.Grade;
 import com.example.eduplannerbe.enums.UserRole;

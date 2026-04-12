@@ -16,7 +16,7 @@ import {
   SubjectPlanDtoGradeEnum
 } from '../api';
 import {CurriculumControllerApi} from '../api/apis';
-import {getApiConfig} from '../api/apiConfig';
+import {getApiConfig, getApiConfigSilent} from '../api/apiConfig';
 import SubjectPlanCard from '../components/SubjectPlanCard';
 import SubjectPlanFormDialog from '../components/SubjectPlanFormDialog';
 import {useAuth} from '../contexts/AuthContext';
@@ -44,7 +44,7 @@ const SubjectPlans: React.FC = () => {
   const checkCurriculum = useCallback(async (year: number) => {
     if (!isTeacher) return;
     try {
-      const api = new CurriculumControllerApi(getApiConfig());
+      const api = new CurriculumControllerApi(getApiConfigSilent());
       await api.getCurriculum({ year });
       setHasCurriculum(true);
     } catch {

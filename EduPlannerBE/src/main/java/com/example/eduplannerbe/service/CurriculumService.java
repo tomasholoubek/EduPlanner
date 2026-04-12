@@ -33,10 +33,23 @@ public class CurriculumService {
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
   private final SubjectRepository subjectRepository;
 
+  /**
+   * Vrátí osnovy pro daný školní rok, pokud existují.
+   *
+   * @param schoolYear školní rok (např. 2024)
+   * @return {@link Optional} s osnovami, nebo prázdný pokud pro daný rok osnovy neexistují
+   */
   public Optional<Curriculum> getCurriculumByYear(Integer schoolYear) {
     return curriculumRepository.findBySchoolYear(schoolYear);
   }
 
+  /**
+   * Vytvoří nebo aktualizuje osnovy pro daný školní rok (upsert operace).
+   *
+   * @param schoolYear školní rok (např. 2024)
+   * @param entries    seznam položek osnov (předmět + ročník)
+   * @return uložené osnovy
+   */
   public Curriculum upsertCurriculum(Integer schoolYear, List<CurriculumEntryDto> entries) {
     List<CurriculumEntry> curriculumEntries = entries.stream()
         .map(dto -> CurriculumEntry.builder()
@@ -59,6 +72,12 @@ public class CurriculumService {
     return curriculumRepository.save(curriculum);
   }
 
+  /**
+   * Vrátí stav plnění osnov pro daný školní rok. Každá položka uvádí, zda existuje schválený plán.
+   *
+   * @param schoolYear školní rok (např. 2024)
+   * @return DTO se stavem plnění, seznamem položek a příznakem celkového splnění
+   */
   public CurriculumCompletionDto getCompletionStatus(Integer schoolYear) {
     Optional<Curriculum> curriculumOpt = curriculumRepository.findBySchoolYear(schoolYear);
     if (curriculumOpt.isEmpty()) {
@@ -85,6 +104,13 @@ public class CurriculumService {
         .build();
   }
 
+  /**
+   * Sestaví DTO stavu pro jednu položku osnov. Zjistí, zda existuje plán a schválená verze.
+   *
+   * @param entry      položka osnov (předmět + ročník)
+   * @param schoolYear školní rok
+   * @return DTO se stavem položky (NO_PLAN, NO_APPROVED_VERSION nebo APPROVED)
+   */
   private CurriculumStatusEntryDto buildStatusEntry(CurriculumEntry entry, Integer schoolYear) {
     String subjectName = subjectRepository.findById(entry.getSubjectId())
         .map(Subject::getName)
@@ -128,6 +154,16 @@ public class CurriculumService {
         .build();
   }
 
+  /**
+   * Ověří, že pro danou kombinaci předmětu, školního roku a ročníku existuje záznam v osnovách.
+   * Používá se při vytváření plánu učitelem.
+   *
+   * @param subjectId  ID předmětu
+   * @param schoolYear školní rok
+   * @param grade      ročník
+   * @throws EduPlannerException pokud osnovy pro školní rok neexistují (HTTP 403) nebo
+   *                             neobsahují požadovaný záznam (HTTP 403)
+   */
   public void validateEntryInCurriculum(String subjectId, Integer schoolYear, Grade grade) {
     Optional<Curriculum> curriculumOpt = curriculumRepository.findBySchoolYear(schoolYear);
     if (curriculumOpt.isEmpty()) {

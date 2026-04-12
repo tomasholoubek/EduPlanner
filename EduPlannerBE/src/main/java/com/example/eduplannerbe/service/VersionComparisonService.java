@@ -37,6 +37,14 @@ public class VersionComparisonService {
 
   private final SubjectPlanVersionService subjectPlanVersionService;
 
+  /**
+   * Porovná dvě verze předmětového plánu a vrátí detailní rozdíl po měsících.
+   *
+   * @param sourceVersionId ID zdrojové verze
+   * @param targetVersionId ID cílové verze
+   * @return DTO s porovnáním verzí včetně měsíčních rozdílů a souhrnných statistik
+   * @throws EduPlannerException pokud verze nepatří ke stejnému plánu (HTTP 400)
+   */
   public VersionComparisonDto compareVersions(String sourceVersionId, String targetVersionId) {
     SubjectPlanVersion source = subjectPlanVersionService.getSubjectPlanVersionById(sourceVersionId);
     SubjectPlanVersion target = subjectPlanVersionService.getSubjectPlanVersionById(targetVersionId);
@@ -118,6 +126,13 @@ public class VersionComparisonService {
         .build();
   }
 
+  /**
+   * Ověří, že obě verze patří ke stejnému předmětovému plánu.
+   *
+   * @param source zdrojová verze
+   * @param target cílová verze
+   * @throws EduPlannerException pokud verze patří k různým plánům (HTTP 400)
+   */
   private void validateSameSubjectPlan(SubjectPlanVersion source, SubjectPlanVersion target) {
     if (!source.getSubjectPlan().getId().equals(target.getSubjectPlan().getId())) {
       throw new EduPlannerException(
@@ -128,6 +143,12 @@ public class VersionComparisonService {
     }
   }
 
+  /**
+   * Indexuje seznam měsíčních plánů podle klíče {@link SchoolMonth}.
+   *
+   * @param monthlyPlans seznam měsíčních plánů
+   * @return mapa měsíc → měsíční plán; prázdná mapa pokud je vstup {@code null}
+   */
   private Map<SchoolMonth, MonthlyPlan> indexByMonth(List<MonthlyPlan> monthlyPlans) {
     if (Objects.isNull(monthlyPlans)) {
       return Collections.emptyMap();
@@ -141,6 +162,13 @@ public class VersionComparisonService {
         ));
   }
 
+  /**
+   * Porovná dvě textová pole a vrátí DTO popisující změnu včetně diff segmentů.
+   *
+   * @param sourceValue hodnota ve zdrojové verzi
+   * @param targetValue hodnota v cílové verzi
+   * @return DTO se stavem změny a diff segmenty (pouze pokud se hodnoty liší)
+   */
   FieldChangeDto compareFields(String sourceValue, String targetValue) {
     boolean changed = !Objects.equals(sourceValue, targetValue);
     List<DiffSegmentDto> diffSegments = changed ? generateDiffSegments(sourceValue, targetValue) : null;
@@ -152,6 +180,13 @@ public class VersionComparisonService {
         .build();
   }
 
+  /**
+   * Vygeneruje seznam diff segmentů mezi dvěma texty na úrovni slov.
+   *
+   * @param sourceValue zdrojový text
+   * @param targetValue cílový text
+   * @return seznam segmentů typu EQUAL, DELETE nebo INSERT
+   */
   private List<DiffSegmentDto> generateDiffSegments(String sourceValue, String targetValue) {
     String safeSource = Objects.nonNull(sourceValue) ? sourceValue : "";
     String safeTarget = Objects.nonNull(targetValue) ? targetValue : "";
@@ -199,6 +234,12 @@ public class VersionComparisonService {
     return segments;
   }
 
+  /**
+   * Rozdělí text na tokeny (slova a mezery) pro potřeby diff algoritmu.
+   *
+   * @param text vstupní text
+   * @return seznam tokenů; prázdný seznam pro prázdný vstup
+   */
   private List<String> tokenize(String text) {
     if (text.isEmpty()) {
       return Collections.emptyList();
@@ -207,6 +248,14 @@ public class VersionComparisonService {
     return Arrays.asList(text.split("(?<=\\s)|(?=\\s)"));
   }
 
+  /**
+   * Porovná seznamy témat zdrojové a cílové verze a vrátí seznam změn.
+   * Témata jsou porovnávána podle názvu – detekuje přidání, odebrání, změnu nebo beze změny.
+   *
+   * @param sourceTopics témata ve zdrojové verzi
+   * @param targetTopics témata v cílové verzi
+   * @return seznam DTO s typy změn pro každé téma
+   */
   private List<TopicDiffDto> compareTopics(List<Topic> sourceTopics, List<Topic> targetTopics) {
     List<Topic> safeSource = Objects.nonNull(sourceTopics) ? sourceTopics : Collections.emptyList();
     List<Topic> safeTarget = Objects.nonNull(targetTopics) ? targetTopics : Collections.emptyList();
@@ -229,7 +278,6 @@ public class VersionComparisonService {
 
     List<TopicDiffDto> diffs = new ArrayList<>();
 
-    // Process source topics (UNCHANGED, MODIFIED, REMOVED)
     for (Map.Entry<String, Topic> entry : sourceByTitle.entrySet()) {
       String title = entry.getKey();
       Topic sourceTopic = entry.getValue();
@@ -259,7 +307,6 @@ public class VersionComparisonService {
       }
     }
 
-    // Process added topics (only in target)
     for (Map.Entry<String, Topic> entry : targetByTitle.entrySet()) {
       if (!sourceByTitle.containsKey(entry.getKey())) {
         diffs.add(TopicDiffDto.builder()

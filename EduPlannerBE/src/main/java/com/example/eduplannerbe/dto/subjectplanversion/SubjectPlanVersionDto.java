@@ -1,5 +1,6 @@
-package com.example.eduplannerbe.dto;
+package com.example.eduplannerbe.dto.subjectplanversion;
 
+import com.example.eduplannerbe.dto.subjectplan.SubjectPlanDto;
 import com.example.eduplannerbe.entity.MonthlyPlan;
 import com.example.eduplannerbe.enums.Status;
 import java.util.List;

@@ -3,6 +3,7 @@ import { SubjectPlanVersionControllerApi } from '../api/apis/SubjectPlanVersionC
 import { getApiConfig } from '../api/apiConfig';
 import { SubjectPlanVersionDto } from '../api/models';
 import { formatApiError } from '../utils';
+import { planEventBus } from '../utils/planEventBus';
 
 interface UsePendingApprovalPlansReturn {
   plans: SubjectPlanVersionDto[];
@@ -35,6 +36,10 @@ export const usePendingApprovalPlans = (enabled: boolean = true): UsePendingAppr
 
   useEffect(() => {
     fetchPlans();
+  }, [enabled]);
+
+  useEffect(() => {
+    return planEventBus.subscribe(fetchPlans);
   }, [enabled]);
 
   return {

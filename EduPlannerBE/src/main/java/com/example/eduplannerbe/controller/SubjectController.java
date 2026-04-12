@@ -1,8 +1,10 @@
 package com.example.eduplannerbe.controller;
 
-import com.example.eduplannerbe.dto.SubjectDto;
+import com.example.eduplannerbe.dto.subject.SubjectDto;
 import com.example.eduplannerbe.facade.SubjectFacade;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -28,7 +30,14 @@ public class SubjectController {
 
   @PostMapping
   @PreAuthorize("hasRole('ADMIN') or hasRole('HEADMASTER')")
-  @Operation(summary = "Create a new subject", description = "Creates a new subject and returns its DTO. (Admin and Headmaster only)")
+  @Operation(summary = "Vytvořit předmět", description = "Vytvoří nový předmět. Název musí být unikátní. (Admin a Headmaster)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "201", description = "Předmět vytvořen"),
+      @ApiResponse(responseCode = "400", description = "Neplatná data"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "409", description = "Předmět s tímto názvem již existuje")
+  })
   public ResponseEntity<SubjectDto> createSubject(@Valid @RequestBody SubjectDto subjectDto) {
     return new ResponseEntity<>(facade.createSubject(subjectDto), HttpStatus.CREATED);
   }
@@ -36,20 +45,37 @@ public class SubjectController {
 
   @PatchMapping("/{id}")
   @PreAuthorize("hasRole('ADMIN') or hasRole('HEADMASTER')")
-  @Operation(summary = "Update an existing subject", description = "Updates a subject of given id.")
+  @Operation(summary = "Aktualizovat předmět", description = "Aktualizuje název a metadata předmětu. (Admin a Headmaster)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Předmět aktualizován"),
+      @ApiResponse(responseCode = "400", description = "Neplatná data"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění"),
+      @ApiResponse(responseCode = "404", description = "Předmět nenalezen")
+  })
   public ResponseEntity<SubjectDto> updateSubject(@PathVariable String id,
       @Valid @RequestBody SubjectDto subjectDto) {
     return ResponseEntity.ok(facade.updateSubject(id, subjectDto));
   }
 
   @GetMapping("/{id}")
-  @Operation(summary = "Get subject by ID", description = "Returns details of a subject with given id.")
+  @Operation(summary = "Získat předmět podle ID", description = "Vrátí detail předmětu se zadaným ID.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Předmět nalezen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Předmět není přiřazen přihlášenému učiteli"),
+      @ApiResponse(responseCode = "404", description = "Předmět nenalezen")
+  })
   public ResponseEntity<SubjectDto> getSubjectById(@PathVariable String id) {
     return ResponseEntity.ok(facade.getSubjectById(id));
   }
 
   @GetMapping
-  @Operation(summary = "Get all subjects", description = "Returns a list of all subjects.")
+  @Operation(summary = "Získat všechny předměty", description = "Vrátí seznam předmětů seřazených dle české abecedy. Role TEACHER vidí pouze přiřazené předměty.")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Seznam předmětů vrácen"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token")
+  })
   public ResponseEntity<List<SubjectDto>> getAllSubjects() {
     return ResponseEntity.ok(facade.getAllSubjects());
   }

@@ -93,7 +93,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         throw new Error('Invalid response from server');
       }
 
-      // Store tokens
+      // ulozeni tokenu
       localStorage.setItem('accessToken', response.token);
       if (response.refreshToken) {
         localStorage.setItem('refreshToken', response.refreshToken);

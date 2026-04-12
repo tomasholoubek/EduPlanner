@@ -53,7 +53,7 @@
     "myProfile": "Můj profil"
   },
   "layout": {
-    "footer": "2025 EduPlanner - Bakalářská práce"
+    "footer": "2026 EduPlanner - Bakalářská práce"
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -209,7 +209,14 @@
     "fieldSchoolYear": "Školní rok",
     "fieldAdditionalInfo": "Doplňující informace",
     "saveCreate": "Vytvořit",
-    "saveUpdate": "Uložit změny"
+    "saveUpdate": "Uložit změny",
+    "introductionSection": "Úvod (uvod.tex)",
+    "introductionContent": "LaTeX obsah úvodu",
+    "introductionPlaceholder": "% Sem vložte LaTeX obsah úvodu...",
+    "introductionLoadFile": "Načíst ze souboru",
+    "introductionDownload": "Stáhnout .tex",
+    "introductionPreview": "Náhled PDF",
+    "introductionPreviewTitle": "Náhled úvodu"
   },
   "curriculum": {
     "title": "Kurikulum",

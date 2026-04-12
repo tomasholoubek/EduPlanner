@@ -13,6 +13,13 @@ public class CustomUserDetailsService implements UserDetailsService {
 
   private final UserRepository userRepository;
 
+  /**
+   * Načte uživatele podle uživatelského jména pro potřeby Spring Security autentizace.
+   *
+   * @param username uživatelské jméno
+   * @return {@link UserDetails} reprezentující nalezeného uživatele
+   * @throws UsernameNotFoundException pokud uživatel s daným jménem neexistuje
+   */
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     return userRepository.findByUsername(username)

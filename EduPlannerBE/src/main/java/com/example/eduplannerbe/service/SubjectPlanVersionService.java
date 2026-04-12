@@ -22,6 +22,12 @@ public class SubjectPlanVersionService {
   private final SubjectPlanVersionRepository subjectPlanVersionRepository;
   private final SubjectPlanService subjectPlanService;
 
+  /**
+   * Vytvoří novou verzi výukového plánu. Nastaví čas vytvoření a autora dle přihlášeného uživatele.
+   *
+   * @param subjectPlanVersion verze k vytvoření (musí obsahovat referenci na existující plán)
+   * @return uložená verze výukového plánu
+   */
   public SubjectPlanVersion createSubjectPlanVersion(SubjectPlanVersion subjectPlanVersion) {
     // getSubjectPlanById already validates subject access
     SubjectPlan subjectPlan = subjectPlanService.getSubjectPlanById(
@@ -34,6 +40,13 @@ public class SubjectPlanVersionService {
     return subjectPlanVersionRepository.save(subjectPlanVersion);
   }
 
+  /**
+   * Vrátí verzi výukového plánu podle ID. Zároveň ověří přístup k nadřazenému plánu.
+   *
+   * @param id ID verze
+   * @return nalezená verze výukového plánu
+   * @throws EduPlannerException pokud verze neexistuje (HTTP 404)
+   */
   public SubjectPlanVersion getSubjectPlanVersionById(String id) {
     SubjectPlanVersion version = subjectPlanVersionRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
@@ -43,6 +56,12 @@ public class SubjectPlanVersionService {
     return version;
   }
 
+  /**
+   * Vrátí všechny verze daného výukového plánu. Učitelé vidí pouze vlastní verze.
+   *
+   * @param subjectPlanId ID výukového plánu
+   * @return seznam verzí; učitelé obdrží pouze verze, které sami vytvořili
+   */
   public List<SubjectPlanVersion> getAllSubjectPlanVersionsBySubjectPlanId(String subjectPlanId) {
     // getSubjectPlanById validates subject access
     subjectPlanService.getSubjectPlanById(subjectPlanId);
@@ -56,6 +75,12 @@ public class SubjectPlanVersionService {
     return versions;
   }
 
+  /**
+   * Smaže verzi výukového plánu podle ID.
+   *
+   * @param id ID verze k odstranění
+   * @throws EduPlannerException pokud verze neexistuje (HTTP 404)
+   */
   public void deleteSubjectPlanVersion(String id) {
     SubjectPlanVersion version = subjectPlanVersionRepository.findById(id).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
@@ -65,6 +90,16 @@ public class SubjectPlanVersionService {
     subjectPlanVersionRepository.deleteById(id);
   }
 
+  /**
+   * Odešle verzi výukového plánu ke schválení (přechod DRAFT → PENDING).
+   * Ověří, že verzi odesílá její autor a že je ve stavu DRAFT.
+   * Vyžaduje alespoň jeden měsíční plán a každý měsíční plán musí mít alespoň jedno téma.
+   *
+   * @param id ID verze
+   * @return aktualizovaná verze ve stavu PENDING
+   * @throws EduPlannerException pokud uživatel není autorem (HTTP 403), verze není ve stavu DRAFT
+   *                             (HTTP 400), nebo plán nemá měsíční plány / témata (HTTP 400)
+   */
   public SubjectPlanVersion submitForApproval(String id) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
     User currentUser = AuthUtil.getCurrentUser();
@@ -102,6 +137,14 @@ public class SubjectPlanVersionService {
     return subjectPlanVersionRepository.save(version);
   }
 
+  /**
+   * Stáhne verzi výukového plánu zpět do stavu DRAFT (přechod PENDING → DRAFT).
+   * Ověří, že verzi stahuje její autor a že je ve stavu PENDING.
+   *
+   * @param id ID verze
+   * @return aktualizovaná verze ve stavu DRAFT
+   * @throws EduPlannerException pokud uživatel není autorem (HTTP 403) nebo verze není ve stavu PENDING (HTTP 400)
+   */
   public SubjectPlanVersion withdrawApproval(String id) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
     User currentUser = AuthUtil.getCurrentUser();
@@ -123,6 +166,15 @@ public class SubjectPlanVersionService {
     return subjectPlanVersionRepository.save(version);
   }
 
+  /**
+   * Schválí verzi výukového plánu (přechod PENDING → APPROVED).
+   * Zaznamená schvalovatele, čas schválení a volitelný komentář.
+   *
+   * @param id              ID verze
+   * @param approvalComment volitelný komentář ke schválení
+   * @return aktualizovaná verze ve stavu APPROVED
+   * @throws EduPlannerException pokud verze není ve stavu PENDING (HTTP 400)
+   */
   public SubjectPlanVersion approvePlan(String id, String approvalComment) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
     User currentUser = AuthUtil.getCurrentUser();
@@ -143,6 +195,15 @@ public class SubjectPlanVersionService {
     return subjectPlanVersionRepository.save(version);
   }
 
+  /**
+   * Zamítne verzi výukového plánu (přechod PENDING → REJECTED).
+   * Zaznamená zamítajícího uživatele, čas zamítnutí a důvod zamítnutí.
+   *
+   * @param id              ID verze
+   * @param rejectionReason důvod zamítnutí
+   * @return aktualizovaná verze ve stavu REJECTED
+   * @throws EduPlannerException pokud verze není ve stavu PENDING (HTTP 400)
+   */
   public SubjectPlanVersion rejectPlan(String id, String rejectionReason) {
     SubjectPlanVersion version = getSubjectPlanVersionById(id);
     User currentUser = AuthUtil.getCurrentUser();
@@ -163,6 +224,11 @@ public class SubjectPlanVersionService {
     return subjectPlanVersionRepository.save(version);
   }
 
+  /**
+   * Vrátí všechny verze výukových plánů čekající na schválení (stav PENDING).
+   *
+   * @return seznam verzí ve stavu PENDING
+   */
   public List<SubjectPlanVersion> getPendingApprovalPlans() {
     return subjectPlanVersionRepository.findByStatus(Status.PENDING);
   }

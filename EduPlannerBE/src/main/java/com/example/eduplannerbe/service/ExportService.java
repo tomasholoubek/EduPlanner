@@ -7,8 +7,10 @@ import com.example.eduplannerbe.entity.SubjectPlanVersion;
 import com.example.eduplannerbe.entity.Topic;
 import com.example.eduplannerbe.entity.User;
 import com.example.eduplannerbe.enums.Grade;
+import com.example.eduplannerbe.enums.PageOrientation;
 import com.example.eduplannerbe.util.AuthUtil;
 import java.io.BufferedReader;
+import java.text.Normalizer;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -77,19 +79,19 @@ public class ExportService {
         .map(subjectPlanVersionService::getSubjectPlanVersionById)
         .toList();
 
-    Map<Grade, List<SubjectPlanVersion>> byGrade = versions.stream()
-        .collect(Collectors.groupingBy(v -> v.getSubjectPlan().getGrade()));
+    Map<String, List<SubjectPlanVersion>> bySubject = versions.stream()
+        .collect(Collectors.groupingBy(v -> v.getSubjectPlan().getSubject().getName()));
 
-    List<Grade> sortedGrades = byGrade.keySet().stream()
-        .sorted(Comparator.comparingInt(Grade::ordinal))
+    List<String> sortedSubjects = bySubject.keySet().stream()
+        .sorted()
         .toList();
 
     String orientation = ", landscape";
-    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+    String tableColumns = "|>{{\\centering\\arraybackslash}}m{2cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{10cm}|>{{\\raggedright\\arraybackslash}}m{7cm}|";
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
       if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
         orientation = "";
-        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+        tableColumns = "|>{{\\centering\\arraybackslash}}m{1.5cm}|>{{\\raggedright\\arraybackslash}}m{4cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{4.5cm}|";
       }
     }
 
@@ -115,10 +117,17 @@ public class ExportService {
       mainContent.append(generateTitlePageContent(settings.getTitlePageSettings(), versions));
     }
 
-    for (int i = 0; i < sortedGrades.size(); i++) {
-      String filename = gradeFilename(sortedGrades.get(i));
+    if (Objects.nonNull(settings.getIntroductionContent()) && !settings.getIntroductionContent().isBlank()) {
+      mainContent.append("\\pagestyle{empty}\n");
+      mainContent.append("\\input{uvod}\n");
+      mainContent.append("\\newpage\n");
+      mainContent.append("\\pagestyle{fancy}\n");
+    }
+
+    for (int i = 0; i < sortedSubjects.size(); i++) {
+      String filename = subjectFilename(sortedSubjects.get(i));
       mainContent.append("\\input{").append(filename).append("}\n");
-      if (i < sortedGrades.size() - 1) {
+      if (i < sortedSubjects.size() - 1) {
         mainContent.append("\\newpage\n");
       }
     }
@@ -130,24 +139,47 @@ public class ExportService {
     try (ZipOutputStream zos = new ZipOutputStream(baos)) {
       addZipEntry(zos, "main.tex", mainContent.toString().getBytes(StandardCharsets.UTF_8));
 
-      for (Grade grade : sortedGrades) {
-        List<SubjectPlanVersion> gradeVersions = byGrade.get(grade).stream()
-            .sorted(Comparator.comparing(v -> v.getSubjectPlan().getSubject().getName()))
+      if (Objects.nonNull(settings.getIntroductionContent()) && !settings.getIntroductionContent().isBlank()) {
+        addZipEntry(zos, "uvod.tex", settings.getIntroductionContent().getBytes(StandardCharsets.UTF_8));
+      }
+
+      for (String subjectName : sortedSubjects) {
+        List<SubjectPlanVersion> subjectVersions = bySubject.get(subjectName).stream()
+            .sorted(Comparator.comparingInt(v -> v.getSubjectPlan().getGrade().ordinal()))
             .toList();
 
-        String gradeContent = generateGradeLatexFragment(gradeVersions, tableColumns);
-        addZipEntry(zos, gradeFilename(grade) + ".tex",
-            gradeContent.getBytes(StandardCharsets.UTF_8));
+        String subjectContent = generateGradeLatexFragment(subjectVersions, tableColumns);
+        addZipEntry(zos, subjectFilename(subjectName) + ".tex",
+            subjectContent.getBytes(StandardCharsets.UTF_8));
       }
     }
 
     return baos.toByteArray();
   }
 
-  private String gradeFilename(Grade grade) {
-    return "rocnik_" + grade.getRomanNumeral().replace(".", "");
+  /**
+   * Převede název předmětu na bezpečný název souboru pro LaTeX (bez diakritiky a speciálních znaků).
+   *
+   * @param subjectName název předmětu
+   * @return název souboru bez přípony (např. {@code predmet_cesky_jazyk})
+   */
+  private String subjectFilename(String subjectName) {
+    String normalized = Normalizer.normalize(subjectName.toLowerCase(), Normalizer.Form.NFD)
+        .replaceAll("\\p{InCombiningDiacriticalMarks}", "");
+    return "predmet_" + normalized
+        .replaceAll("[^a-z0-9]", "_")
+        .replaceAll("_+", "_")
+        .replaceAll("^_|_$", "");
   }
 
+  /**
+   * Přidá jednu položku do ZIP archivu.
+   *
+   * @param zos     výstupní ZIP stream
+   * @param name    název položky v archivu (název souboru)
+   * @param content obsah souboru jako pole bajtů
+   * @throws IOException při chybě zápisu do ZIP streamu
+   */
   private void addZipEntry(ZipOutputStream zos, String name, byte[] content) throws IOException {
     zos.putNextEntry(new ZipEntry(name));
     zos.write(content);
@@ -172,25 +204,34 @@ public class ExportService {
           .append(escapeLatex(getUserDisplayName(version.getCreatedBy()))).append("}}\n\n");
 
       content.append("\\centering\n");
-      content.append("\\renewcommand{\\arraystretch}{1.5}\n");
-      content.append("\\textbf{\\huge{Tématický plán - ")
-          .append(version.getSubjectPlan().getSchoolYear()).append("}}\n\n");
+      content.append("\\renewcommand{\\arraystretch}{1.6}\n");
+      content.append("\\setlength{\\extrarowheight}{2pt}\n");
+      content.append("{\\LARGE\\textbf{Tématický plán}}\\\\\n");
+      content.append("[0.3cm]{\\large ")
+          .append(escapeLatex(version.getSubjectPlan().getSubject().getName()))
+          .append(" --- ročník ")
+          .append(version.getSubjectPlan().getGrade().getRomanNumeral())
+          .append(" --- školní rok ")
+          .append(version.getSubjectPlan().getSchoolYear()).append("}\n\n");
+      content.append("\\vspace{0.4cm}\n\n");
 
-      content.append("{\n");
       content.append("\\begin{longtable}{").append(tableColumns).append("}\n");
       content.append("\\hline\n");
       content.append(
-          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
-      content.append("\\hline\n");
+          "\\textbf{Měsíc} & \\textbf{Témata -- hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\[2pt]\n");
+      content.append("\\hline\\hline\n");
       content.append("\\endfirsthead\n");
       content.append("\\hline\n");
       content.append(
-          "\\textbf{Měsíc} & \\textbf{Témata - hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\\n");
+          "\\textbf{Měsíc} & \\textbf{Témata -- hodinová dotace} & \\textbf{Popis} & \\textbf{Výstupy} \\\\[2pt]\n");
+      content.append("\\hline\\hline\n");
+      content.append("\\endhead\n");
       content.append("\\hline\n");
-      content.append("\\endhead\n\n");
+      content.append("\\endfoot\n");
+      content.append("\\hline\n");
+      content.append("\\endlastfoot\n\n");
       content.append(generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
       content.append("\\end{longtable}\n");
-      content.append("}\n");
 
       if (i < versions.size() - 1) {
         content.append("\n\\newpage\n\n");
@@ -300,13 +341,13 @@ public class ExportService {
     // Determine orientation and column widths
     // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
     String orientation = ", landscape";
-    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+    String tableColumns = "|>{{\\centering\\arraybackslash}}m{2cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{10cm}|>{{\\raggedright\\arraybackslash}}m{7cm}|";
 
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
       if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
         // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
         orientation = "";
-        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+        tableColumns = "|>{{\\centering\\arraybackslash}}m{1.5cm}|>{{\\raggedright\\arraybackslash}}m{4cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{4.5cm}|";
       }
     }
 
@@ -321,6 +362,12 @@ public class ExportService {
             generateTableRowsForSingleTemplate(version.getMonthlyPlans()));
   }
 
+  /**
+   * Formátuje školní rok ve tvaru {@code RRRR/RRRR+1} (např. {@code 2024/2025}).
+   *
+   * @param year počáteční rok školního roku
+   * @return formátovaný řetězec školního roku, nebo prázdný řetězec pro {@code null}
+   */
   private String formatSchoolYear(Integer year) {
     if (Objects.isNull(year)) {
       return "";
@@ -342,10 +389,10 @@ public class ExportService {
 
       List<Topic> topics = monthlyPlan.getTopics();
       if (topics != null && !topics.isEmpty()) {
-        tableRows.append("\\begin{itemize}\n");
+        tableRows.append("\\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=*]\n");
         for (Topic topic : topics) {
-          tableRows.append("\\item ").append(escapeLatex(topic.getTitle())).append(" - ")
-              .append(topic.getEstimatedLessons()).append("h\n");
+          tableRows.append("\\item ").append(escapeLatex(topic.getTitle())).append(" -- ")
+              .append(topic.getEstimatedLessons()).append("~h\n");
         }
         tableRows.append("\\end{itemize}");
       }
@@ -377,13 +424,13 @@ public class ExportService {
     // Determine orientation and column widths
     // Default: LANDSCAPE with 25cm total width (2cm | 6cm | 10cm | 7cm)
     String orientation = ", landscape";
-    String tableColumns = "|p{2cm}|p{6cm}|p{10cm}|p{7cm}|";
+    String tableColumns = "|>{{\\centering\\arraybackslash}}m{2cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{10cm}|>{{\\raggedright\\arraybackslash}}m{7cm}|";
 
     if (Objects.nonNull(settings) && Objects.nonNull(settings.getPageOrientation())) {
       if (settings.getPageOrientation().toString().equalsIgnoreCase("portrait")) {
         // PORTRAIT: 16cm usable width (1.5cm | 4cm | 6cm | 4.5cm)
         orientation = "";
-        tableColumns = "|p{1.5cm}|p{4cm}|p{6cm}|p{4.5cm}|";
+        tableColumns = "|>{{\\centering\\arraybackslash}}m{1.5cm}|>{{\\raggedright\\arraybackslash}}m{4cm}|>{{\\raggedright\\arraybackslash}}m{6cm}|>{{\\raggedright\\arraybackslash}}m{4.5cm}|";
       }
     }
 
@@ -524,6 +571,12 @@ public class ExportService {
     return titlePage.toString();
   }
 
+  /**
+   * Vrátí zobrazované jméno uživatele. Preferuje celé jméno, jinak uživatelské jméno.
+   *
+   * @param user uživatel; může být {@code null}
+   * @return zobrazované jméno, nebo prázdný řetězec pokud je uživatel {@code null}
+   */
   private String getUserDisplayName(User user) {
     if (Objects.isNull(user)) {
       return "";
@@ -552,6 +605,37 @@ public class ExportService {
         .replace("}", "\\}")
         .replace("~", "\\textasciitilde{}")
         .replace("^", "\\textasciicircum{}");
+  }
+
+  /**
+   * Compiles the given introduction LaTeX content to PDF using the base template preamble.
+   *
+   * @param latexContent raw LaTeX content (without preamble or document tags)
+   * @return PDF as byte array
+   * @throws IOException          if compilation fails
+   * @throws InterruptedException if compilation is interrupted
+   */
+  public byte[] previewIntroductionPdf(String latexContent, PageOrientation orientation)
+      throws IOException, InterruptedException {
+    String orientationValue = Objects.nonNull(orientation)
+        && orientation.toString().equalsIgnoreCase("portrait") ? "" : ", landscape";
+    String baseTemplate = loadLatexTemplate();
+    baseTemplate = baseTemplate
+        .replace("<<ORIENTATION>>", orientationValue)
+        .replace("<<PREDMET>>", "")
+        .replace("<<ROCNIK>>", "")
+        .replace("<<AUTOR>>", "")
+        .replace("<<ROK>>", "");
+    int documentStartIndex = baseTemplate.indexOf("\\begin{document}");
+    String preamble = baseTemplate.substring(0, documentStartIndex);
+
+    String fullContent = preamble
+        + "\\begin{document}\n"
+        + "\\pagestyle{empty}\n\n"
+        + latexContent
+        + "\n\\end{document}\n";
+
+    return compileLatexToPdf(fullContent);
   }
 
   /**

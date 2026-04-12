@@ -3,6 +3,8 @@ package com.example.eduplannerbe.controller;
 import com.example.eduplannerbe.dto.dashboard.DashboardStatsDto;
 import com.example.eduplannerbe.service.DashboardService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +23,14 @@ public class DashboardController {
 
   @GetMapping("/stats")
   @Operation(
-      summary = "Get dashboard statistics",
-      description = "Returns statistics of subject plans by completion status. A plan is considered complete when it has at least one approved version. TEACHER role sees only their own plans, while HEADMASTER and ADMIN see all plans."
+      summary = "Statistiky dashboardu",
+      description = "Vrátí statistiky výukových plánů podle stavu dokončení. Plán je považován za dokončený, pokud má alespoň jednu schválenou verzi. Role TEACHER vidí pouze vlastní plány, role HEADMASTER a ADMIN vidí všechny plány."
   )
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Statistiky vráceny"),
+      @ApiResponse(responseCode = "401", description = "Chybí nebo neplatný JWT token"),
+      @ApiResponse(responseCode = "403", description = "Nedostatečná oprávnění")
+  })
   @PreAuthorize("hasAnyRole('TEACHER', 'HEADMASTER', 'ADMIN')")
   public ResponseEntity<DashboardStatsDto> getDashboardStats() {
     return ResponseEntity.ok(dashboardService.getDashboardStats());

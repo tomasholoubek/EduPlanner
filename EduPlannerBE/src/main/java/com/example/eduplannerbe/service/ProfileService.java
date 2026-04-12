@@ -18,12 +18,27 @@ public class ProfileService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
 
+  /**
+   * Vrátí profil uživatele podle ID.
+   *
+   * @param userId ID uživatele
+   * @return entita uživatele
+   * @throws EduPlannerException pokud uživatel neexistuje (HTTP 404)
+   */
   public User getProfile(String userId) {
     return userRepository.findById(userId).orElseThrow(() ->
         new EduPlannerException(HttpStatus.NOT_FOUND, EduPlannerErrorKey.ENTITY_NOT_FOUND,
             "User not found"));
   }
 
+  /**
+   * Aktualizuje profil uživatele. Při změně e-mailu ověří, že nový e-mail není obsazen jiným uživatelem.
+   *
+   * @param user          uživatel s aktualizovanými daty
+   * @param originalEmail původní e-mail před změnou (pro detekci změny)
+   * @return uložená entita uživatele
+   * @throws EduPlannerException pokud je nový e-mail již použit jiným uživatelem (HTTP 409)
+   */
   public User updateProfile(User user, String originalEmail) {
     if (Objects.nonNull(user.getEmail()) && !user.getEmail().equals(originalEmail)) {
       Optional<User> existingUserWithEmail = userRepository.findByEmail(user.getEmail());
@@ -37,6 +52,14 @@ public class ProfileService {
     return userRepository.save(user);
   }
 
+  /**
+   * Změní heslo uživatele po ověření stávajícího hesla.
+   *
+   * @param userId          ID uživatele
+   * @param currentPassword aktuální heslo v plaintextu
+   * @param newPassword     nové heslo v plaintextu (bude zakódováno před uložením)
+   * @throws EduPlannerException pokud aktuální heslo není správné (HTTP 400)
+   */
   public void changePassword(String userId, String currentPassword, String newPassword) {
     User user = getProfile(userId);
 

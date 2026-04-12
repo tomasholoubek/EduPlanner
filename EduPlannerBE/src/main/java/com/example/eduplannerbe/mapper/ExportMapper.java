@@ -24,6 +24,7 @@ public class ExportMapper {
     dto.setIncludePageNumbers(config.getIncludePageNumbers());
     dto.setPageOrientation(config.getPageOrientation());
     dto.setTitlePageSettings(mapTitlePageToDto(config.getTitlePageSettings()));
+    dto.setIntroductionContent(config.getIntroductionContent());
     return dto;
   }
 
@@ -32,6 +33,7 @@ public class ExportMapper {
     config.setIncludePageNumbers(dto.getIncludePageNumbers());
     config.setPageOrientation(dto.getPageOrientation());
     config.setTitlePageSettings(mapTitlePageToEntity(dto.getTitlePageSettings()));
+    config.setIntroductionContent(dto.getIntroductionContent());
   }
 
   public ExportConfig mapToEntity(ExportSettingsDto dto) {
@@ -44,6 +46,7 @@ public class ExportMapper {
         .includePageNumbers(dto.getIncludePageNumbers())
         .pageOrientation(dto.getPageOrientation())
         .titlePageSettings(mapTitlePageToEntity(dto.getTitlePageSettings()))
+        .introductionContent(dto.getIntroductionContent())
         .build();
   }
 

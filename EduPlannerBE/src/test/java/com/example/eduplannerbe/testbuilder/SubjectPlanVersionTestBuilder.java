@@ -12,18 +12,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Test builder for SubjectPlanVersion entity.
+ * Testovací builder pro entitu SubjectPlanVersion.
  *
- * Provides convenient methods to create SubjectPlanVersion instances for testing.
+ * Poskytuje pomocné metody pro vytváření instancí SubjectPlanVersion v testech.
  */
 public class SubjectPlanVersionTestBuilder {
 
   /**
-   * Creates a minimal SubjectPlanVersion with all required fields for database persistence.
+   * Vytvoří minimální SubjectPlanVersion se všemi povinnými poli pro uložení do databáze.
    *
-   * @param subjectPlan the subject plan (must be persisted first)
-   * @param createdBy the user who created the version (must be persisted first)
-   * @return SubjectPlanVersion with basic data
+   * @param subjectPlan výukový plán (musí být nejprve uložen do databáze)
+   * @param createdBy   uživatel, který verzi vytvořil (musí být nejprve uložen do databáze)
+   * @return SubjectPlanVersion se základními daty
    */
   public static SubjectPlanVersion minimal(SubjectPlan subjectPlan, User createdBy) {
     return SubjectPlanVersion.builder()
@@ -38,12 +38,12 @@ public class SubjectPlanVersionTestBuilder {
   }
 
   /**
-   * Creates a SubjectPlanVersion with specific status.
+   * Vytvoří SubjectPlanVersion s konkrétním stavem.
    *
-   * @param subjectPlan the subject plan
-   * @param createdBy the creator
-   * @param status the status
-   * @return SubjectPlanVersion with specified status
+   * @param subjectPlan výukový plán
+   * @param createdBy   autor verze
+   * @param status      stav
+   * @return SubjectPlanVersion se zadaným stavem
    */
   public static SubjectPlanVersion withStatus(SubjectPlan subjectPlan, User createdBy, Status status) {
     return SubjectPlanVersion.builder()
@@ -58,12 +58,12 @@ public class SubjectPlanVersionTestBuilder {
   }
 
   /**
-   * Creates a SubjectPlanVersion with specific label.
+   * Vytvoří SubjectPlanVersion s konkrétním označením.
    *
-   * @param subjectPlan the subject plan
-   * @param createdBy the creator
-   * @param label the version label
-   * @return SubjectPlanVersion with specified label
+   * @param subjectPlan výukový plán
+   * @param createdBy   autor verze
+   * @param label       označení verze
+   * @return SubjectPlanVersion se zadaným označením
    */
   public static SubjectPlanVersion withLabel(SubjectPlan subjectPlan, User createdBy, String label) {
     return SubjectPlanVersion.builder()
@@ -78,11 +78,11 @@ public class SubjectPlanVersionTestBuilder {
   }
 
   /**
-   * Creates an approved SubjectPlanVersion.
+   * Vytvoří schválenou SubjectPlanVersion.
    *
-   * @param subjectPlan the subject plan
-   * @param createdBy the creator
-   * @return Approved SubjectPlanVersion
+   * @param subjectPlan výukový plán
+   * @param createdBy   autor verze
+   * @return schválená SubjectPlanVersion
    */
   public static SubjectPlanVersion approved(SubjectPlan subjectPlan, User createdBy) {
     return SubjectPlanVersion.builder()
@@ -97,11 +97,11 @@ public class SubjectPlanVersionTestBuilder {
   }
 
   /**
-   * Creates a draft SubjectPlanVersion.
+   * Vytvoří SubjectPlanVersion ve stavu DRAFT.
    *
-   * @param subjectPlan the subject plan
-   * @param createdBy the creator
-   * @return Draft SubjectPlanVersion
+   * @param subjectPlan výukový plán
+   * @param createdBy   autor verze
+   * @return SubjectPlanVersion ve stavu DRAFT
    */
   public static SubjectPlanVersion draft(SubjectPlan subjectPlan, User createdBy) {
     return SubjectPlanVersion.builder()
@@ -116,12 +116,12 @@ public class SubjectPlanVersionTestBuilder {
   }
 
   /**
-   * Creates a SubjectPlanVersion with custom monthly plans.
+   * Vytvoří SubjectPlanVersion s vlastními měsíčními plány.
    *
-   * @param subjectPlan the subject plan
-   * @param createdBy the creator
-   * @param monthlyPlans the list of monthly plans
-   * @return SubjectPlanVersion with specified monthly plans
+   * @param subjectPlan  výukový plán
+   * @param createdBy    autor verze
+   * @param monthlyPlans seznam měsíčních plánů
+   * @return SubjectPlanVersion se zadanými měsíčními plány
    */
   public static SubjectPlanVersion withMonthlyPlans(SubjectPlan subjectPlan, User createdBy,
                                                      List<MonthlyPlan> monthlyPlans) {
@@ -137,9 +137,9 @@ public class SubjectPlanVersionTestBuilder {
   }
 
   /**
-   * Creates default monthly plans for testing purposes.
+   * Vytvoří výchozí měsíční plány pro testovací účely.
    *
-   * @return List of monthly plans with basic topics
+   * @return seznam měsíčních plánů se základními tématy
    */
   private static List<MonthlyPlan> createDefaultMonthlyPlans() {
     List<MonthlyPlan> monthlyPlans = new ArrayList<>();
@@ -172,12 +172,12 @@ public class SubjectPlanVersionTestBuilder {
   }
 
   /**
-   * Creates a single MonthlyPlan for testing.
+   * Vytvoří jednotlivý měsíční plán pro testování.
    *
-   * @param month the school month
-   * @param topicTitle the topic title
-   * @param estimatedLessons the estimated lessons
-   * @return MonthlyPlan instance
+   * @param month            školní měsíc
+   * @param topicTitle       název tématu
+   * @param estimatedLessons odhadovaný počet hodin
+   * @return instance MonthlyPlan
    */
   public static MonthlyPlan createMonthlyPlan(SchoolMonth month, String topicTitle, Integer estimatedLessons) {
     return MonthlyPlan.builder()

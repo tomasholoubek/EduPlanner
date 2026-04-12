@@ -1,4 +1,4 @@
-package com.example.eduplannerbe.dto;
+package com.example.eduplannerbe.dto.subjectplanversion;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

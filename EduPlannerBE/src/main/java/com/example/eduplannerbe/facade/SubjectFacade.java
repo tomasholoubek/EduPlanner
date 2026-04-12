@@ -1,6 +1,6 @@
 package com.example.eduplannerbe.facade;
 
-import com.example.eduplannerbe.dto.SubjectDto;
+import com.example.eduplannerbe.dto.subject.SubjectDto;
 import com.example.eduplannerbe.entity.Subject;
 import com.example.eduplannerbe.mapper.SubjectMapper;
 import com.example.eduplannerbe.service.SubjectService;
