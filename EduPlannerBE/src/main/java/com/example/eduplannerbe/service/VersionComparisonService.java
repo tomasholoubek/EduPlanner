@@ -38,7 +38,7 @@ public class VersionComparisonService {
   private final SubjectPlanVersionService subjectPlanVersionService;
 
   /**
-   * Porovná dvě verze předmětového plánu a vrátí detailní rozdíl po měsících.
+   * Porovná dvě verze předmětového plánu a vrátí detailní rozdíl po měsících
    *
    * @param sourceVersionId ID zdrojové verze
    * @param targetVersionId ID cílové verze
